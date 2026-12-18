@@ -1,0 +1,142 @@
+{
+  "schema": "luminumbra.game.history-reset-triggers.v1",
+  "engine_revision": "c5285042e1b5ee30417a412a2f91ff4a32f1c363",
+  "triggers": [
+    {
+      "id": "avatar-appearance-swap",
+      "gameplay_trigger": "The avatar changes body mesh and rig, for example after a character edit or a generated avatar swap.",
+      "reasons": [
+        "mesh_change",
+        "skeleton_change"
+      ],
+      "scope": "set",
+      "fixture": "avatar-skeleton-change",
+      "engine_gap": null,
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "avatar-respawn",
+      "gameplay_trigger": "The avatar respawns or fast-travels to a point far from its last position.",
+      "reasons": [
+        "teleport"
+      ],
+      "scope": "set",
+      "fixture": "avatar-respawn-teleport",
+      "engine_gap": null,
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "display-mode-change",
+      "gameplay_trigger": "The player switches between windowed, borderless and fullscreen.",
+      "reasons": [
+        "window_mode_change"
+      ],
+      "scope": "all",
+      "fixture": "window-mode-change",
+      "engine_gap": null,
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "graphics-device-lost",
+      "gameplay_trigger": "The graphics device is lost and recreated.",
+      "reasons": [
+        "device_reset"
+      ],
+      "scope": "all",
+      "fixture": "device-reset",
+      "engine_gap": null,
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "photo-mode-camera",
+      "gameplay_trigger": "The player enters photo mode or another camera that jumps rather than blends.",
+      "reasons": [
+        "camera_cut"
+      ],
+      "scope": "all",
+      "fixture": "camera-cut-photo-mode",
+      "engine_gap": null,
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "render-scale-setting",
+      "gameplay_trigger": "The render scale or dynamic resolution changes while the output size stays the same.",
+      "reasons": [
+        "render_scale_change"
+      ],
+      "scope": "all",
+      "fixture": "render-scale-change",
+      "engine_gap": null,
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "wildlife-lod-swap",
+      "gameplay_trigger": "A wildlife instance switches level-of-detail mesh on the same rig.",
+      "reasons": [
+        "mesh_change"
+      ],
+      "scope": "set",
+      "fixture": "wildlife-lod-mesh-swap",
+      "engine_gap": null,
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "wildlife-pool-recycle",
+      "gameplay_trigger": "A pooled wildlife slot is reused for a different creature.",
+      "reasons": [
+        "reuse",
+        "mesh_change",
+        "skeleton_change"
+      ],
+      "scope": "set",
+      "fixture": "wildlife-entity-reuse",
+      "engine_gap": null,
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "wildlife-spawn-into-view",
+      "gameplay_trigger": "A wildlife instance becomes visible for the first time or after being culled.",
+      "reasons": [
+        "first_visibility"
+      ],
+      "scope": "set",
+      "fixture": "wildlife-first-visibility",
+      "engine_gap": null,
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "window-resize",
+      "gameplay_trigger": "The window or output resolution changes size.",
+      "reasons": [
+        "resize"
+      ],
+      "scope": "all",
+      "fixture": "window-resize",
+      "engine_gap": null,
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "world-replacement",
+      "gameplay_trigger": "The loaded world is replaced, for example when joining a server or loading a save.",
+      "reasons": [
+        "teleport",
+        "camera_cut"
+      ],
+      "scope": "all",
+      "fixture": "world-replacement",
+      "engine_gap": "The engine has no world-replacement reset reason; the game maps it to camera_cut plus teleport until the engine decides.",
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    }
+  ]
+}
