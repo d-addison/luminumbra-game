@@ -118,7 +118,6 @@ h2-candidate/
   bundle/
     export-receipt.json
     runtime/
-      data/common/sim/distant_policy.json
       data/common/sim/region_population.json
       data/common/items/items.json
 ```
