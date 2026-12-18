@@ -1,0 +1,2464 @@
+{
+  "schema": "luminumbra.game.motion-fixtures.v1",
+  "engine_revision": "c5285042e1b5ee30417a412a2f91ff4a32f1c363",
+  "frame_count": 7,
+  "teleport_threshold_mm": 2000,
+  "fixtures": [
+    {
+      "id": "avatar-idle-breathe",
+      "issue": 20,
+      "motion": "skinned",
+      "engine_reference": "gait",
+      "base": {
+        "subject": {
+          "kind": "avatar",
+          "id": "reference-avatar"
+        },
+        "entity": 1,
+        "mesh": "avatar-body-lod0",
+        "skeleton": "biped-v1",
+        "visible": true,
+        "root_mm": [
+          0,
+          0,
+          0
+        ],
+        "yaw_mdeg": 0,
+        "pose": {
+          "clip": "idle",
+          "phase_permille": 0
+        },
+        "camera": "follow",
+        "render_size": [
+          1280,
+          720
+        ],
+        "output_size": [
+          1920,
+          1080
+        ],
+        "window_mode": "windowed",
+        "world": "world-a",
+        "device_epoch": 1
+      },
+      "frames": [
+        {
+          "pose": {
+            "clip": "idle",
+            "phase_permille": 0
+          }
+        },
+        {
+          "pose": {
+            "clip": "idle",
+            "phase_permille": 40
+          }
+        },
+        {
+          "pose": {
+            "clip": "idle",
+            "phase_permille": 80
+          }
+        },
+        {
+          "pose": {
+            "clip": "idle",
+            "phase_permille": 120
+          }
+        },
+        {
+          "pose": {
+            "clip": "idle",
+            "phase_permille": 160
+          }
+        },
+        {
+          "pose": {
+            "clip": "idle",
+            "phase_permille": 200
+          }
+        },
+        {
+          "pose": {
+            "clip": "idle",
+            "phase_permille": 240
+          }
+        }
+      ],
+      "resets": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "expect_gameplay_hash_change": false
+    },
+    {
+      "id": "avatar-respawn-teleport",
+      "issue": 21,
+      "motion": "skinned",
+      "engine_reference": "teleport",
+      "base": {
+        "subject": {
+          "kind": "avatar",
+          "id": "reference-avatar"
+        },
+        "entity": 1,
+        "mesh": "avatar-body-lod0",
+        "skeleton": "biped-v1",
+        "visible": true,
+        "root_mm": [
+          0,
+          0,
+          0
+        ],
+        "yaw_mdeg": 0,
+        "pose": {
+          "clip": "walk",
+          "phase_permille": 0
+        },
+        "camera": "follow",
+        "render_size": [
+          1280,
+          720
+        ],
+        "output_size": [
+          1920,
+          1080
+        ],
+        "window_mode": "windowed",
+        "world": "world-a",
+        "device_epoch": 1
+      },
+      "frames": [
+        {
+          "root_mm": [
+            0,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 0
+          }
+        },
+        {
+          "root_mm": [
+            23,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 125
+          }
+        },
+        {
+          "root_mm": [
+            46,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 250
+          }
+        },
+        {
+          "root_mm": [
+            64069,
+            0,
+            -12000
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 375
+          }
+        },
+        {
+          "root_mm": [
+            64092,
+            0,
+            -12000
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 500
+          }
+        },
+        {
+          "root_mm": [
+            64115,
+            0,
+            -12000
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 625
+          }
+        },
+        {
+          "root_mm": [
+            64138,
+            0,
+            -12000
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 750
+          }
+        }
+      ],
+      "resets": [
+        [],
+        [],
+        [],
+        [
+          "teleport"
+        ],
+        [],
+        [],
+        []
+      ],
+      "expect_gameplay_hash_change": false
+    },
+    {
+      "id": "avatar-run-accelerate",
+      "issue": 20,
+      "motion": "skinned",
+      "engine_reference": "run_cycle",
+      "base": {
+        "subject": {
+          "kind": "avatar",
+          "id": "reference-avatar"
+        },
+        "entity": 1,
+        "mesh": "avatar-body-lod0",
+        "skeleton": "biped-v1",
+        "visible": true,
+        "root_mm": [
+          0,
+          0,
+          0
+        ],
+        "yaw_mdeg": 0,
+        "pose": {
+          "clip": "run",
+          "phase_permille": 0
+        },
+        "camera": "follow",
+        "render_size": [
+          1280,
+          720
+        ],
+        "output_size": [
+          1920,
+          1080
+        ],
+        "window_mode": "windowed",
+        "world": "world-a",
+        "device_epoch": 1
+      },
+      "frames": [
+        {
+          "root_mm": [
+            0,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "run",
+            "phase_permille": 0
+          }
+        },
+        {
+          "root_mm": [
+            44,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "run",
+            "phase_permille": 200
+          }
+        },
+        {
+          "root_mm": [
+            95,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "run",
+            "phase_permille": 400
+          }
+        },
+        {
+          "root_mm": [
+            153,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "run",
+            "phase_permille": 600
+          }
+        },
+        {
+          "root_mm": [
+            218,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "run",
+            "phase_permille": 800
+          }
+        },
+        {
+          "root_mm": [
+            290,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "run",
+            "phase_permille": 0
+          }
+        },
+        {
+          "root_mm": [
+            369,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "run",
+            "phase_permille": 200
+          }
+        }
+      ],
+      "resets": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "expect_gameplay_hash_change": false
+    },
+    {
+      "id": "avatar-skeleton-change",
+      "issue": 21,
+      "motion": "skinned",
+      "engine_reference": "skeleton_change",
+      "base": {
+        "subject": {
+          "kind": "avatar",
+          "id": "reference-avatar"
+        },
+        "entity": 1,
+        "mesh": "avatar-body-lod0",
+        "skeleton": "biped-v1",
+        "visible": true,
+        "root_mm": [
+          0,
+          0,
+          0
+        ],
+        "yaw_mdeg": 0,
+        "pose": {
+          "clip": "walk",
+          "phase_permille": 0
+        },
+        "camera": "follow",
+        "render_size": [
+          1280,
+          720
+        ],
+        "output_size": [
+          1920,
+          1080
+        ],
+        "window_mode": "windowed",
+        "world": "world-a",
+        "device_epoch": 1
+      },
+      "frames": [
+        {
+          "root_mm": [
+            0,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 0
+          }
+        },
+        {
+          "root_mm": [
+            23,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 125
+          }
+        },
+        {
+          "root_mm": [
+            46,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 250
+          }
+        },
+        {
+          "root_mm": [
+            69,
+            0,
+            0
+          ],
+          "skeleton": "biped-v2",
+          "mesh": "avatar-body-v2-lod0",
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 375
+          }
+        },
+        {
+          "root_mm": [
+            92,
+            0,
+            0
+          ],
+          "skeleton": "biped-v2",
+          "mesh": "avatar-body-v2-lod0",
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 500
+          }
+        },
+        {
+          "root_mm": [
+            115,
+            0,
+            0
+          ],
+          "skeleton": "biped-v2",
+          "mesh": "avatar-body-v2-lod0",
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 625
+          }
+        },
+        {
+          "root_mm": [
+            138,
+            0,
+            0
+          ],
+          "skeleton": "biped-v2",
+          "mesh": "avatar-body-v2-lod0",
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 750
+          }
+        }
+      ],
+      "resets": [
+        [],
+        [],
+        [],
+        [
+          "mesh_change",
+          "skeleton_change"
+        ],
+        [],
+        [],
+        []
+      ],
+      "expect_gameplay_hash_change": false
+    },
+    {
+      "id": "avatar-turn-in-place",
+      "issue": 20,
+      "motion": "skinned",
+      "engine_reference": "gait",
+      "base": {
+        "subject": {
+          "kind": "avatar",
+          "id": "reference-avatar"
+        },
+        "entity": 1,
+        "mesh": "avatar-body-lod0",
+        "skeleton": "biped-v1",
+        "visible": true,
+        "root_mm": [
+          0,
+          0,
+          0
+        ],
+        "yaw_mdeg": 0,
+        "pose": {
+          "clip": "turn",
+          "phase_permille": 0
+        },
+        "camera": "follow",
+        "render_size": [
+          1280,
+          720
+        ],
+        "output_size": [
+          1920,
+          1080
+        ],
+        "window_mode": "windowed",
+        "world": "world-a",
+        "device_epoch": 1
+      },
+      "frames": [
+        {
+          "yaw_mdeg": 0,
+          "pose": {
+            "clip": "turn",
+            "phase_permille": 0
+          }
+        },
+        {
+          "yaw_mdeg": 15000,
+          "pose": {
+            "clip": "turn",
+            "phase_permille": 100
+          }
+        },
+        {
+          "yaw_mdeg": 30000,
+          "pose": {
+            "clip": "turn",
+            "phase_permille": 200
+          }
+        },
+        {
+          "yaw_mdeg": 45000,
+          "pose": {
+            "clip": "turn",
+            "phase_permille": 300
+          }
+        },
+        {
+          "yaw_mdeg": 60000,
+          "pose": {
+            "clip": "turn",
+            "phase_permille": 400
+          }
+        },
+        {
+          "yaw_mdeg": 75000,
+          "pose": {
+            "clip": "turn",
+            "phase_permille": 500
+          }
+        },
+        {
+          "yaw_mdeg": 90000,
+          "pose": {
+            "clip": "turn",
+            "phase_permille": 600
+          }
+        }
+      ],
+      "resets": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "expect_gameplay_hash_change": false
+    },
+    {
+      "id": "avatar-walk",
+      "issue": 20,
+      "motion": "skinned",
+      "engine_reference": "gait",
+      "base": {
+        "subject": {
+          "kind": "avatar",
+          "id": "reference-avatar"
+        },
+        "entity": 1,
+        "mesh": "avatar-body-lod0",
+        "skeleton": "biped-v1",
+        "visible": true,
+        "root_mm": [
+          0,
+          0,
+          0
+        ],
+        "yaw_mdeg": 0,
+        "pose": {
+          "clip": "walk",
+          "phase_permille": 0
+        },
+        "camera": "follow",
+        "render_size": [
+          1280,
+          720
+        ],
+        "output_size": [
+          1920,
+          1080
+        ],
+        "window_mode": "windowed",
+        "world": "world-a",
+        "device_epoch": 1
+      },
+      "frames": [
+        {
+          "root_mm": [
+            0,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 0
+          }
+        },
+        {
+          "root_mm": [
+            23,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 125
+          }
+        },
+        {
+          "root_mm": [
+            46,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 250
+          }
+        },
+        {
+          "root_mm": [
+            69,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 375
+          }
+        },
+        {
+          "root_mm": [
+            92,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 500
+          }
+        },
+        {
+          "root_mm": [
+            115,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 625
+          }
+        },
+        {
+          "root_mm": [
+            138,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 750
+          }
+        }
+      ],
+      "resets": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "expect_gameplay_hash_change": false
+    },
+    {
+      "id": "camera-cut-photo-mode",
+      "issue": 21,
+      "motion": "skinned",
+      "engine_reference": "camera_cut",
+      "base": {
+        "subject": {
+          "kind": "avatar",
+          "id": "reference-avatar"
+        },
+        "entity": 1,
+        "mesh": "avatar-body-lod0",
+        "skeleton": "biped-v1",
+        "visible": true,
+        "root_mm": [
+          0,
+          0,
+          0
+        ],
+        "yaw_mdeg": 0,
+        "pose": {
+          "clip": "walk",
+          "phase_permille": 0
+        },
+        "camera": "follow",
+        "render_size": [
+          1280,
+          720
+        ],
+        "output_size": [
+          1920,
+          1080
+        ],
+        "window_mode": "windowed",
+        "world": "world-a",
+        "device_epoch": 1
+      },
+      "frames": [
+        {
+          "root_mm": [
+            0,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 0
+          }
+        },
+        {
+          "root_mm": [
+            23,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 125
+          }
+        },
+        {
+          "root_mm": [
+            46,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 250
+          }
+        },
+        {
+          "root_mm": [
+            69,
+            0,
+            0
+          ],
+          "camera": "photo",
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 375
+          }
+        },
+        {
+          "root_mm": [
+            92,
+            0,
+            0
+          ],
+          "camera": "photo",
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 500
+          }
+        },
+        {
+          "root_mm": [
+            115,
+            0,
+            0
+          ],
+          "camera": "photo",
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 625
+          }
+        },
+        {
+          "root_mm": [
+            138,
+            0,
+            0
+          ],
+          "camera": "photo",
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 750
+          }
+        }
+      ],
+      "resets": [
+        [],
+        [],
+        [],
+        [
+          "camera_cut"
+        ],
+        [],
+        [],
+        []
+      ],
+      "expect_gameplay_hash_change": false
+    },
+    {
+      "id": "device-reset",
+      "issue": 21,
+      "motion": "skinned",
+      "engine_reference": "device_reset",
+      "base": {
+        "subject": {
+          "kind": "avatar",
+          "id": "reference-avatar"
+        },
+        "entity": 1,
+        "mesh": "avatar-body-lod0",
+        "skeleton": "biped-v1",
+        "visible": true,
+        "root_mm": [
+          0,
+          0,
+          0
+        ],
+        "yaw_mdeg": 0,
+        "pose": {
+          "clip": "walk",
+          "phase_permille": 0
+        },
+        "camera": "follow",
+        "render_size": [
+          1280,
+          720
+        ],
+        "output_size": [
+          1920,
+          1080
+        ],
+        "window_mode": "windowed",
+        "world": "world-a",
+        "device_epoch": 1
+      },
+      "frames": [
+        {
+          "root_mm": [
+            0,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 0
+          }
+        },
+        {
+          "root_mm": [
+            23,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 125
+          }
+        },
+        {
+          "root_mm": [
+            46,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 250
+          }
+        },
+        {
+          "root_mm": [
+            69,
+            0,
+            0
+          ],
+          "device_epoch": 2,
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 375
+          }
+        },
+        {
+          "root_mm": [
+            92,
+            0,
+            0
+          ],
+          "device_epoch": 2,
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 500
+          }
+        },
+        {
+          "root_mm": [
+            115,
+            0,
+            0
+          ],
+          "device_epoch": 2,
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 625
+          }
+        },
+        {
+          "root_mm": [
+            138,
+            0,
+            0
+          ],
+          "device_epoch": 2,
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 750
+          }
+        }
+      ],
+      "resets": [
+        [],
+        [],
+        [],
+        [
+          "device_reset"
+        ],
+        [],
+        [],
+        []
+      ],
+      "expect_gameplay_hash_change": false
+    },
+    {
+      "id": "render-scale-change",
+      "issue": 21,
+      "motion": "skinned",
+      "engine_reference": "render_scale_change",
+      "base": {
+        "subject": {
+          "kind": "avatar",
+          "id": "reference-avatar"
+        },
+        "entity": 1,
+        "mesh": "avatar-body-lod0",
+        "skeleton": "biped-v1",
+        "visible": true,
+        "root_mm": [
+          0,
+          0,
+          0
+        ],
+        "yaw_mdeg": 0,
+        "pose": {
+          "clip": "walk",
+          "phase_permille": 0
+        },
+        "camera": "follow",
+        "render_size": [
+          1280,
+          720
+        ],
+        "output_size": [
+          1920,
+          1080
+        ],
+        "window_mode": "windowed",
+        "world": "world-a",
+        "device_epoch": 1
+      },
+      "frames": [
+        {
+          "root_mm": [
+            0,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 0
+          }
+        },
+        {
+          "root_mm": [
+            23,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 125
+          }
+        },
+        {
+          "root_mm": [
+            46,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 250
+          }
+        },
+        {
+          "root_mm": [
+            69,
+            0,
+            0
+          ],
+          "render_size": [
+            960,
+            540
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 375
+          }
+        },
+        {
+          "root_mm": [
+            92,
+            0,
+            0
+          ],
+          "render_size": [
+            960,
+            540
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 500
+          }
+        },
+        {
+          "root_mm": [
+            115,
+            0,
+            0
+          ],
+          "render_size": [
+            960,
+            540
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 625
+          }
+        },
+        {
+          "root_mm": [
+            138,
+            0,
+            0
+          ],
+          "render_size": [
+            960,
+            540
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 750
+          }
+        }
+      ],
+      "resets": [
+        [],
+        [],
+        [],
+        [
+          "render_scale_change"
+        ],
+        [],
+        [],
+        []
+      ],
+      "expect_gameplay_hash_change": false
+    },
+    {
+      "id": "rigid-item-toss",
+      "issue": 20,
+      "motion": "rigid",
+      "engine_reference": "quads",
+      "base": {
+        "subject": {
+          "kind": "rigid",
+          "id": "farming-seed"
+        },
+        "entity": 1,
+        "mesh": "farming-seed-drop",
+        "skeleton": null,
+        "visible": true,
+        "root_mm": [
+          0,
+          0,
+          0
+        ],
+        "yaw_mdeg": 0,
+        "pose": null,
+        "camera": "follow",
+        "render_size": [
+          1280,
+          720
+        ],
+        "output_size": [
+          1920,
+          1080
+        ],
+        "window_mode": "windowed",
+        "world": "world-a",
+        "device_epoch": 1
+      },
+      "frames": [
+        {
+          "root_mm": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "root_mm": [
+            41,
+            52,
+            0
+          ]
+        },
+        {
+          "root_mm": [
+            82,
+            88,
+            0
+          ]
+        },
+        {
+          "root_mm": [
+            123,
+            108,
+            0
+          ]
+        },
+        {
+          "root_mm": [
+            164,
+            112,
+            0
+          ]
+        },
+        {
+          "root_mm": [
+            205,
+            100,
+            0
+          ]
+        },
+        {
+          "root_mm": [
+            246,
+            72,
+            0
+          ]
+        }
+      ],
+      "resets": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "expect_gameplay_hash_change": false
+    },
+    {
+      "id": "wildlife-entity-reuse",
+      "issue": 21,
+      "motion": "skinned",
+      "engine_reference": "reuse",
+      "base": {
+        "subject": {
+          "kind": "wildlife",
+          "id": "grovestrider"
+        },
+        "entity": 1,
+        "mesh": "grovestrider-lod0",
+        "skeleton": "quadruped-v1",
+        "visible": true,
+        "root_mm": [
+          0,
+          0,
+          0
+        ],
+        "yaw_mdeg": 0,
+        "pose": {
+          "clip": "walk",
+          "phase_permille": 0
+        },
+        "camera": "follow",
+        "render_size": [
+          1280,
+          720
+        ],
+        "output_size": [
+          1920,
+          1080
+        ],
+        "window_mode": "windowed",
+        "world": "world-a",
+        "device_epoch": 1
+      },
+      "frames": [
+        {
+          "root_mm": [
+            0,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 0
+          }
+        },
+        {
+          "root_mm": [
+            23,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 125
+          }
+        },
+        {
+          "root_mm": [
+            46,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 250
+          }
+        },
+        {
+          "root_mm": [
+            69,
+            0,
+            0
+          ],
+          "entity": 2,
+          "subject": {
+            "kind": "wildlife",
+            "id": "ember_skink"
+          },
+          "mesh": "ember-skink-lod0",
+          "skeleton": "lizard-v1",
+          "pose": {
+            "clip": "dart",
+            "phase_permille": 375
+          }
+        },
+        {
+          "root_mm": [
+            92,
+            0,
+            0
+          ],
+          "entity": 2,
+          "subject": {
+            "kind": "wildlife",
+            "id": "ember_skink"
+          },
+          "mesh": "ember-skink-lod0",
+          "skeleton": "lizard-v1",
+          "pose": {
+            "clip": "dart",
+            "phase_permille": 500
+          }
+        },
+        {
+          "root_mm": [
+            115,
+            0,
+            0
+          ],
+          "entity": 2,
+          "subject": {
+            "kind": "wildlife",
+            "id": "ember_skink"
+          },
+          "mesh": "ember-skink-lod0",
+          "skeleton": "lizard-v1",
+          "pose": {
+            "clip": "dart",
+            "phase_permille": 625
+          }
+        },
+        {
+          "root_mm": [
+            138,
+            0,
+            0
+          ],
+          "entity": 2,
+          "subject": {
+            "kind": "wildlife",
+            "id": "ember_skink"
+          },
+          "mesh": "ember-skink-lod0",
+          "skeleton": "lizard-v1",
+          "pose": {
+            "clip": "dart",
+            "phase_permille": 750
+          }
+        }
+      ],
+      "resets": [
+        [],
+        [],
+        [],
+        [
+          "reuse",
+          "mesh_change",
+          "skeleton_change"
+        ],
+        [],
+        [],
+        []
+      ],
+      "expect_gameplay_hash_change": false
+    },
+    {
+      "id": "wildlife-first-visibility",
+      "issue": 21,
+      "motion": "skinned",
+      "engine_reference": "first_visibility",
+      "base": {
+        "subject": {
+          "kind": "wildlife",
+          "id": "grovestrider"
+        },
+        "entity": 1,
+        "mesh": "grovestrider-lod0",
+        "skeleton": "quadruped-v1",
+        "visible": true,
+        "root_mm": [
+          0,
+          0,
+          0
+        ],
+        "yaw_mdeg": 0,
+        "pose": {
+          "clip": "walk",
+          "phase_permille": 0
+        },
+        "camera": "follow",
+        "render_size": [
+          1280,
+          720
+        ],
+        "output_size": [
+          1920,
+          1080
+        ],
+        "window_mode": "windowed",
+        "world": "world-a",
+        "device_epoch": 1
+      },
+      "frames": [
+        {
+          "root_mm": [
+            0,
+            0,
+            0
+          ],
+          "visible": false,
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 0
+          }
+        },
+        {
+          "root_mm": [
+            23,
+            0,
+            0
+          ],
+          "visible": false,
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 125
+          }
+        },
+        {
+          "root_mm": [
+            46,
+            0,
+            0
+          ],
+          "visible": false,
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 250
+          }
+        },
+        {
+          "root_mm": [
+            69,
+            0,
+            0
+          ],
+          "visible": true,
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 375
+          }
+        },
+        {
+          "root_mm": [
+            92,
+            0,
+            0
+          ],
+          "visible": true,
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 500
+          }
+        },
+        {
+          "root_mm": [
+            115,
+            0,
+            0
+          ],
+          "visible": true,
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 625
+          }
+        },
+        {
+          "root_mm": [
+            138,
+            0,
+            0
+          ],
+          "visible": true,
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 750
+          }
+        }
+      ],
+      "resets": [
+        [],
+        [],
+        [],
+        [
+          "first_visibility"
+        ],
+        [],
+        [],
+        []
+      ],
+      "expect_gameplay_hash_change": false
+    },
+    {
+      "id": "wildlife-glimmer-finch-flight",
+      "issue": 20,
+      "motion": "skinned",
+      "engine_reference": "run_cycle",
+      "base": {
+        "subject": {
+          "kind": "wildlife",
+          "id": "glimmer_finch"
+        },
+        "entity": 1,
+        "mesh": "glimmer-finch-lod0",
+        "skeleton": "avian-v1",
+        "visible": true,
+        "root_mm": [
+          0,
+          0,
+          0
+        ],
+        "yaw_mdeg": 0,
+        "pose": {
+          "clip": "flap",
+          "phase_permille": 0
+        },
+        "camera": "follow",
+        "render_size": [
+          1280,
+          720
+        ],
+        "output_size": [
+          1920,
+          1080
+        ],
+        "window_mode": "windowed",
+        "world": "world-a",
+        "device_epoch": 1
+      },
+      "frames": [
+        {
+          "root_mm": [
+            0,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "flap",
+            "phase_permille": 0
+          }
+        },
+        {
+          "root_mm": [
+            95,
+            40,
+            0
+          ],
+          "pose": {
+            "clip": "flap",
+            "phase_permille": 333
+          }
+        },
+        {
+          "root_mm": [
+            190,
+            70,
+            0
+          ],
+          "pose": {
+            "clip": "flap",
+            "phase_permille": 666
+          }
+        },
+        {
+          "root_mm": [
+            285,
+            40,
+            0
+          ],
+          "pose": {
+            "clip": "flap",
+            "phase_permille": 999
+          }
+        },
+        {
+          "root_mm": [
+            380,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "flap",
+            "phase_permille": 332
+          }
+        },
+        {
+          "root_mm": [
+            475,
+            -40,
+            0
+          ],
+          "pose": {
+            "clip": "flap",
+            "phase_permille": 665
+          }
+        },
+        {
+          "root_mm": [
+            570,
+            -70,
+            0
+          ],
+          "pose": {
+            "clip": "flap",
+            "phase_permille": 998
+          }
+        }
+      ],
+      "resets": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "expect_gameplay_hash_change": false
+    },
+    {
+      "id": "wildlife-grovestrider-walk",
+      "issue": 20,
+      "motion": "skinned",
+      "engine_reference": "gait",
+      "base": {
+        "subject": {
+          "kind": "wildlife",
+          "id": "grovestrider"
+        },
+        "entity": 1,
+        "mesh": "grovestrider-lod0",
+        "skeleton": "quadruped-v1",
+        "visible": true,
+        "root_mm": [
+          0,
+          0,
+          0
+        ],
+        "yaw_mdeg": 0,
+        "pose": {
+          "clip": "walk",
+          "phase_permille": 0
+        },
+        "camera": "follow",
+        "render_size": [
+          1280,
+          720
+        ],
+        "output_size": [
+          1920,
+          1080
+        ],
+        "window_mode": "windowed",
+        "world": "world-a",
+        "device_epoch": 1
+      },
+      "frames": [
+        {
+          "root_mm": [
+            0,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 0
+          }
+        },
+        {
+          "root_mm": [
+            31,
+            0,
+            9
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 150
+          }
+        },
+        {
+          "root_mm": [
+            62,
+            0,
+            18
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 300
+          }
+        },
+        {
+          "root_mm": [
+            93,
+            0,
+            27
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 450
+          }
+        },
+        {
+          "root_mm": [
+            124,
+            0,
+            36
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 600
+          }
+        },
+        {
+          "root_mm": [
+            155,
+            0,
+            45
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 750
+          }
+        },
+        {
+          "root_mm": [
+            186,
+            0,
+            54
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 900
+          }
+        }
+      ],
+      "resets": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "expect_gameplay_hash_change": false
+    },
+    {
+      "id": "wildlife-lod-mesh-swap",
+      "issue": 21,
+      "motion": "skinned",
+      "engine_reference": "mesh_change",
+      "base": {
+        "subject": {
+          "kind": "wildlife",
+          "id": "grovestrider"
+        },
+        "entity": 1,
+        "mesh": "grovestrider-lod0",
+        "skeleton": "quadruped-v1",
+        "visible": true,
+        "root_mm": [
+          0,
+          0,
+          0
+        ],
+        "yaw_mdeg": 0,
+        "pose": {
+          "clip": "walk",
+          "phase_permille": 0
+        },
+        "camera": "follow",
+        "render_size": [
+          1280,
+          720
+        ],
+        "output_size": [
+          1920,
+          1080
+        ],
+        "window_mode": "windowed",
+        "world": "world-a",
+        "device_epoch": 1
+      },
+      "frames": [
+        {
+          "root_mm": [
+            0,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 0
+          }
+        },
+        {
+          "root_mm": [
+            23,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 125
+          }
+        },
+        {
+          "root_mm": [
+            46,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 250
+          }
+        },
+        {
+          "root_mm": [
+            69,
+            0,
+            0
+          ],
+          "mesh": "grovestrider-lod1",
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 375
+          }
+        },
+        {
+          "root_mm": [
+            92,
+            0,
+            0
+          ],
+          "mesh": "grovestrider-lod1",
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 500
+          }
+        },
+        {
+          "root_mm": [
+            115,
+            0,
+            0
+          ],
+          "mesh": "grovestrider-lod1",
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 625
+          }
+        },
+        {
+          "root_mm": [
+            138,
+            0,
+            0
+          ],
+          "mesh": "grovestrider-lod1",
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 750
+          }
+        }
+      ],
+      "resets": [
+        [],
+        [],
+        [],
+        [
+          "mesh_change"
+        ],
+        [],
+        [],
+        []
+      ],
+      "expect_gameplay_hash_change": false
+    },
+    {
+      "id": "wildlife-tide-grazer-graze",
+      "issue": 20,
+      "motion": "skinned",
+      "engine_reference": "gait",
+      "base": {
+        "subject": {
+          "kind": "wildlife",
+          "id": "tide_grazer"
+        },
+        "entity": 1,
+        "mesh": "tide-grazer-lod0",
+        "skeleton": "quadruped-v1",
+        "visible": true,
+        "root_mm": [
+          0,
+          0,
+          0
+        ],
+        "yaw_mdeg": 0,
+        "pose": {
+          "clip": "graze",
+          "phase_permille": 0
+        },
+        "camera": "follow",
+        "render_size": [
+          1280,
+          720
+        ],
+        "output_size": [
+          1920,
+          1080
+        ],
+        "window_mode": "windowed",
+        "world": "world-a",
+        "device_epoch": 1
+      },
+      "frames": [
+        {
+          "root_mm": [
+            0,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "graze",
+            "phase_permille": 0
+          }
+        },
+        {
+          "root_mm": [
+            4,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "graze",
+            "phase_permille": 60
+          }
+        },
+        {
+          "root_mm": [
+            8,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "graze",
+            "phase_permille": 120
+          }
+        },
+        {
+          "root_mm": [
+            12,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "graze",
+            "phase_permille": 180
+          }
+        },
+        {
+          "root_mm": [
+            16,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "graze",
+            "phase_permille": 240
+          }
+        },
+        {
+          "root_mm": [
+            20,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "graze",
+            "phase_permille": 300
+          }
+        },
+        {
+          "root_mm": [
+            24,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "graze",
+            "phase_permille": 360
+          }
+        }
+      ],
+      "resets": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "expect_gameplay_hash_change": false
+    },
+    {
+      "id": "window-mode-change",
+      "issue": 21,
+      "motion": "skinned",
+      "engine_reference": "window_mode_change",
+      "base": {
+        "subject": {
+          "kind": "avatar",
+          "id": "reference-avatar"
+        },
+        "entity": 1,
+        "mesh": "avatar-body-lod0",
+        "skeleton": "biped-v1",
+        "visible": true,
+        "root_mm": [
+          0,
+          0,
+          0
+        ],
+        "yaw_mdeg": 0,
+        "pose": {
+          "clip": "walk",
+          "phase_permille": 0
+        },
+        "camera": "follow",
+        "render_size": [
+          1280,
+          720
+        ],
+        "output_size": [
+          1920,
+          1080
+        ],
+        "window_mode": "windowed",
+        "world": "world-a",
+        "device_epoch": 1
+      },
+      "frames": [
+        {
+          "root_mm": [
+            0,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 0
+          }
+        },
+        {
+          "root_mm": [
+            23,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 125
+          }
+        },
+        {
+          "root_mm": [
+            46,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 250
+          }
+        },
+        {
+          "root_mm": [
+            69,
+            0,
+            0
+          ],
+          "window_mode": "fullscreen",
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 375
+          }
+        },
+        {
+          "root_mm": [
+            92,
+            0,
+            0
+          ],
+          "window_mode": "fullscreen",
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 500
+          }
+        },
+        {
+          "root_mm": [
+            115,
+            0,
+            0
+          ],
+          "window_mode": "fullscreen",
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 625
+          }
+        },
+        {
+          "root_mm": [
+            138,
+            0,
+            0
+          ],
+          "window_mode": "fullscreen",
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 750
+          }
+        }
+      ],
+      "resets": [
+        [],
+        [],
+        [],
+        [
+          "window_mode_change"
+        ],
+        [],
+        [],
+        []
+      ],
+      "expect_gameplay_hash_change": false
+    },
+    {
+      "id": "window-resize",
+      "issue": 21,
+      "motion": "skinned",
+      "engine_reference": "resize",
+      "base": {
+        "subject": {
+          "kind": "avatar",
+          "id": "reference-avatar"
+        },
+        "entity": 1,
+        "mesh": "avatar-body-lod0",
+        "skeleton": "biped-v1",
+        "visible": true,
+        "root_mm": [
+          0,
+          0,
+          0
+        ],
+        "yaw_mdeg": 0,
+        "pose": {
+          "clip": "walk",
+          "phase_permille": 0
+        },
+        "camera": "follow",
+        "render_size": [
+          1280,
+          720
+        ],
+        "output_size": [
+          1920,
+          1080
+        ],
+        "window_mode": "windowed",
+        "world": "world-a",
+        "device_epoch": 1
+      },
+      "frames": [
+        {
+          "root_mm": [
+            0,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 0
+          }
+        },
+        {
+          "root_mm": [
+            23,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 125
+          }
+        },
+        {
+          "root_mm": [
+            46,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 250
+          }
+        },
+        {
+          "root_mm": [
+            69,
+            0,
+            0
+          ],
+          "render_size": [
+            1600,
+            900
+          ],
+          "output_size": [
+            2560,
+            1440
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 375
+          }
+        },
+        {
+          "root_mm": [
+            92,
+            0,
+            0
+          ],
+          "render_size": [
+            1600,
+            900
+          ],
+          "output_size": [
+            2560,
+            1440
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 500
+          }
+        },
+        {
+          "root_mm": [
+            115,
+            0,
+            0
+          ],
+          "render_size": [
+            1600,
+            900
+          ],
+          "output_size": [
+            2560,
+            1440
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 625
+          }
+        },
+        {
+          "root_mm": [
+            138,
+            0,
+            0
+          ],
+          "render_size": [
+            1600,
+            900
+          ],
+          "output_size": [
+            2560,
+            1440
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 750
+          }
+        }
+      ],
+      "resets": [
+        [],
+        [],
+        [],
+        [
+          "resize"
+        ],
+        [],
+        [],
+        []
+      ],
+      "expect_gameplay_hash_change": false
+    },
+    {
+      "id": "world-replacement",
+      "issue": 21,
+      "motion": "skinned",
+      "engine_reference": "camera_cut",
+      "base": {
+        "subject": {
+          "kind": "avatar",
+          "id": "reference-avatar"
+        },
+        "entity": 1,
+        "mesh": "avatar-body-lod0",
+        "skeleton": "biped-v1",
+        "visible": true,
+        "root_mm": [
+          0,
+          0,
+          0
+        ],
+        "yaw_mdeg": 0,
+        "pose": {
+          "clip": "walk",
+          "phase_permille": 0
+        },
+        "camera": "follow",
+        "render_size": [
+          1280,
+          720
+        ],
+        "output_size": [
+          1920,
+          1080
+        ],
+        "window_mode": "windowed",
+        "world": "world-a",
+        "device_epoch": 1
+      },
+      "frames": [
+        {
+          "root_mm": [
+            0,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 0
+          }
+        },
+        {
+          "root_mm": [
+            23,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 125
+          }
+        },
+        {
+          "root_mm": [
+            46,
+            0,
+            0
+          ],
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 250
+          }
+        },
+        {
+          "root_mm": [
+            0,
+            0,
+            0
+          ],
+          "world": "world-b",
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 375
+          }
+        },
+        {
+          "root_mm": [
+            0,
+            0,
+            0
+          ],
+          "world": "world-b",
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 500
+          }
+        },
+        {
+          "root_mm": [
+            0,
+            0,
+            0
+          ],
+          "world": "world-b",
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 625
+          }
+        },
+        {
+          "root_mm": [
+            0,
+            0,
+            0
+          ],
+          "world": "world-b",
+          "pose": {
+            "clip": "walk",
+            "phase_permille": 750
+          }
+        }
+      ],
+      "resets": [
+        [],
+        [],
+        [],
+        [
+          "teleport",
+          "camera_cut"
+        ],
+        [],
+        [],
+        []
+      ],
+      "expect_gameplay_hash_change": false
+    }
+  ]
+}

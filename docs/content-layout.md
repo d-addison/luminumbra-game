@@ -13,6 +13,7 @@ content/
   workloads/    workload definitions
   sim/          simulation parameters
   items/        item definitions
+  motion/       motion-history fixtures and history-reset trigger catalogue
 tools/
   lumlib/       stdlib-only helpers shared by the scripts (schema loading, identity, traversal)
   validators/   content validator registry (one module per content family)
@@ -157,3 +158,6 @@ their frozen revision 6 fixtures and pins.
 H1 species and biome content instead use the separately reviewed S5/S6 inventory
 pin `4c15419e9ba064c94e2933df73106991d92f1623` in
 `tools/lumlib/engine_inventory.json`; it does not repin existing terrain/workloads.
+
+Motion-history fixtures in `content/motion/` pin the engine motion contract
+revision separately; see [motion-history fixtures](motion-history-fixtures.md).
