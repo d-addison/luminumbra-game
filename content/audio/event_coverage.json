@@ -319,13 +319,13 @@
     {
       "id": "weather-fog",
       "category": "weather",
-      "event": null,
-      "bank_status": "not-implemented",
-      "soundscape_ref": null,
-      "trigger": "Fog weather category at the listener has no cue yet.",
-      "offline_status": "not-implemented",
+      "event": "ambient_fog",
+      "bank_status": "missing-from-bank",
+      "soundscape_ref": "fog",
+      "trigger": "Fog weather category at the listener (fog layer density 0.4) rises above 0.2; stops below 0.1. Placeholder event the bank lacks.",
+      "offline_status": "untested",
       "offline_refs": [],
-      "native_status": "not-implemented",
+      "native_status": "pending-owner-window",
       "native_evidence": null
     },
     {
@@ -345,13 +345,13 @@
     {
       "id": "weather-snow",
       "category": "weather",
-      "event": null,
-      "bank_status": "not-implemented",
-      "soundscape_ref": null,
-      "trigger": "Snow weather category or snow weather event has no cue yet.",
-      "offline_status": "not-implemented",
+      "event": "ambient_snow",
+      "bank_status": "missing-from-bank",
+      "soundscape_ref": "snow",
+      "trigger": "Snowfall at the listener (snow category precipitation) rises above 0.18; stops below 0.08. Placeholder event the bank lacks.",
+      "offline_status": "untested",
       "offline_refs": [],
-      "native_status": "not-implemented",
+      "native_status": "pending-owner-window",
       "native_evidence": null
     }
   ]

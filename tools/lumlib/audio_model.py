@@ -10,6 +10,11 @@ tools/lumlib/engine_audio_inventory.json:
   clamp(magnitude, 0, 1) / (1 + distance / 600).
 - src/luminumbra_client/app/FrameAudio.cpp: a scheduled thunder cue fires
   after distance / 343 seconds.
+- src/luminumbra_common/systems/WeatherSystem.h and
+  src/luminumbra_client/rendering/WeatherRenderBridge.h: a weather sample has a
+  category (clear, overcast, rain, snow, fog), a precipitation intensity and a
+  storm intensity. Precipitation in the snow category is snowfall, and the fog
+  category adds a weather fog layer of density 0.4.
 
 These functions measure authored data offline. They do not play audio and do
 not show what a device outputs.
@@ -23,6 +28,8 @@ PROXY_DECAY_HALF_S = 1.2
 THUNDER_HALF_GAIN_M = 600.0
 SPEED_OF_SOUND_M_S = 343.0
 MINUS_60_DB = 1.0e-3
+WEATHER_CATEGORIES = ("clear", "overcast", "rain", "snow", "fog")
+FOG_LAYER_DENSITY = 0.4
 
 
 def _clamp01(value):
@@ -62,3 +69,22 @@ def thunder_gain(magnitude, distance_m, half_gain_m=THUNDER_HALF_GAIN_M):
 def thunder_delay_s(distance_m, speed_m_s=SPEED_OF_SOUND_M_S):
     """Seconds between a strike and its cue at the listener."""
     return max(float(distance_m), 0.0) / float(speed_m_s)
+
+
+def weather_inputs(category, precip_intensity, storm_intensity):
+    """Levels of the soundscape weather loop inputs for one weather sample at the listener.
+
+    precipitation and storm are the sample's clamped intensities in every
+    category, as the engine's rain ambience uses them today. snow is the
+    precipitation intensity only in the snow category, and fog is the weather
+    fog layer density only in the fog category.
+    """
+    if category not in WEATHER_CATEGORIES:
+        raise ValueError("unknown weather category: %r" % (category,))
+    precip = _clamp01(float(precip_intensity))
+    return {
+        "precipitation": precip,
+        "storm": _clamp01(float(storm_intensity)),
+        "snow": precip if category == "snow" else 0.0,
+        "fog": FOG_LAYER_DENSITY if category == "fog" else 0.0,
+    }
