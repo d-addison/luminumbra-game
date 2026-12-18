@@ -13,6 +13,9 @@ content/
   workloads/    workload definitions
   sim/          simulation parameters
   items/        item definitions
+  ui/           game screen and HUD registrations
+  diagnostics/  game commands, widgets, inspectors and capture context
+  rules/        rule and content composition
 tools/
   lumlib/       stdlib-only helpers shared by the scripts (schema loading, identity, traversal)
   validators/   content validator registry (one module per content family)
@@ -34,6 +37,11 @@ H1 simulation authoring uses the accepted engine policy identifier
 for its separate inventory pin, exact schemas, export transaction and runtime gates.
 H2 uses `luminumbra.game.items.v1`; see [item authoring](items-authoring.md) for its
 type identities, strict catalogue limits, shared export and pending runtime gates.
+The screen, diagnostics and composition manifests describe what the game will
+register through engine services; see [engine surfaces](engine-surfaces.md).
+Composition is checked against the engine SystemConfig pin in
+`tools/lumlib/engine_config_inventory.json`, refreshed with
+`tools/pin_engine_config.py`.
 
 ## Validator registry
 

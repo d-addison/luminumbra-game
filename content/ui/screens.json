@@ -1,0 +1,209 @@
+{
+  "schema": "luminumbra.game.ui-screens.v1",
+  "status": "pending-engine-seam",
+  "blocked_by": [
+    "d-addison/luminumbra#76",
+    "d-addison/luminumbra#79"
+  ],
+  "mirrors": {
+    "engine_revision": "c5285042e1b5ee30417a412a2f91ff4a32f1c363",
+    "sources": [
+      "src/luminumbra_client/app/GameScreens.h",
+      "src/luminumbra_client/app/UiInputRouter.cpp",
+      "src/luminumbra_client/ui/Rml_UIManager.h"
+    ]
+  },
+  "screens": [
+    {
+      "id": "main_menu",
+      "document": "main_menu.rml",
+      "title": "Main menu",
+      "layer": "menu",
+      "first_focus": "new_world_btn",
+      "back": null,
+      "elements": [],
+      "input": {
+        "owner": "rml_ui",
+        "cursor": "visible",
+        "text_entry": false
+      },
+      "host_services": []
+    },
+    {
+      "id": "world_selection",
+      "document": "world_selection.rml",
+      "title": "Saved worlds",
+      "layer": "menu",
+      "first_focus": "new_world_btn",
+      "back": "main_menu",
+      "elements": [],
+      "input": {
+        "owner": "rml_ui",
+        "cursor": "visible",
+        "text_entry": false
+      },
+      "host_services": [
+        "load_world",
+        "saved_world_list"
+      ]
+    },
+    {
+      "id": "world_creation",
+      "document": "world_creation.rml",
+      "title": "Create world",
+      "layer": "menu",
+      "first_focus": "world_name",
+      "back": "main_menu",
+      "elements": [],
+      "input": {
+        "owner": "rml_ui",
+        "cursor": "visible",
+        "text_entry": true
+      },
+      "host_services": [
+        "world_creation",
+        "world_params",
+        "world_presets"
+      ]
+    },
+    {
+      "id": "pause",
+      "document": "pause.rml",
+      "title": "Pause",
+      "layer": "modal",
+      "first_focus": "resume_btn",
+      "back": null,
+      "elements": [],
+      "input": {
+        "owner": "rml_ui",
+        "cursor": "visible",
+        "text_entry": false
+      },
+      "host_services": [
+        "pause_action"
+      ]
+    },
+    {
+      "id": "settings",
+      "document": "settings.rml",
+      "title": "Settings",
+      "layer": "menu",
+      "first_focus": "tab_display",
+      "back": "main_menu",
+      "elements": [
+        "perf_hud_toggle",
+        "open_developer_console",
+        "developer_help_btn",
+        "window_mode_prev",
+        "window_mode_next",
+        "vsync_toggle",
+        "graphics_reset",
+        "graphics_detect",
+        "graphics_retry_save",
+        "settings_defaults",
+        "settings_revert",
+        "apply_settings_btn",
+        "back_btn",
+        "kb_TogglePhotoMode",
+        "kb_Shutter",
+        "kb_MoveForward",
+        "kb_MoveBack",
+        "kb_Jump",
+        "kb_Sprint"
+      ],
+      "input": {
+        "owner": "rml_ui",
+        "cursor": "visible",
+        "text_entry": false
+      },
+      "host_services": [
+        "settings_bridge"
+      ]
+    },
+    {
+      "id": "gallery",
+      "document": "gallery.rml",
+      "title": "Photo gallery",
+      "layer": "menu",
+      "first_focus": "back_btn",
+      "back": "main_menu",
+      "elements": [],
+      "input": {
+        "owner": "rml_ui",
+        "cursor": "visible",
+        "text_entry": false
+      },
+      "host_services": [
+        "gallery_capture_source"
+      ]
+    },
+    {
+      "id": "hud",
+      "document": "hud.rml",
+      "title": "Heads-up display",
+      "layer": "hud",
+      "first_focus": null,
+      "back": null,
+      "elements": [
+        "tutorial_hint",
+        "obj_progress",
+        "obj_count",
+        "obj_title",
+        "farming_panel",
+        "farm_inv",
+        "farm_crop"
+      ],
+      "input": {
+        "owner": "gameplay",
+        "cursor": "captured",
+        "text_entry": false
+      },
+      "host_services": []
+    },
+    {
+      "id": "photo_mode",
+      "document": "photo_mode.rml",
+      "title": "Camera",
+      "layer": "overlay",
+      "first_focus": null,
+      "back": "hud",
+      "elements": [],
+      "input": {
+        "owner": "photo_tools",
+        "cursor": "captured",
+        "text_entry": false
+      },
+      "host_services": []
+    },
+    {
+      "id": "codex",
+      "document": "codex.rml",
+      "title": "Codex",
+      "layer": "modal",
+      "first_focus": null,
+      "back": "hud",
+      "elements": [],
+      "input": {
+        "owner": "rml_ui",
+        "cursor": "visible",
+        "text_entry": false
+      },
+      "host_services": []
+    },
+    {
+      "id": "window",
+      "document": "window.rml",
+      "title": "Content window",
+      "layer": "content",
+      "first_focus": null,
+      "back": "main_menu",
+      "elements": [],
+      "input": {
+        "owner": "rml_ui",
+        "cursor": "visible",
+        "text_entry": false
+      },
+      "host_services": []
+    }
+  ]
+}
