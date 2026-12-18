@@ -626,7 +626,7 @@ class TemporaryProjectTests(unittest.TestCase):
             verify_engine_fixture(self.root / "absent-engine")
         copy = self.root / "engine"
         shutil.copytree(ENGINE, copy)
-        (copy / "luminumbra_author/meshgen_config.py").write_text("changed\n", encoding="utf-8")
+        (copy / "luminumbra_author/meshgen_config.py").write_text("changed\n", encoding="utf-8", newline="\n")
         with self.assertRaisesRegex(RuntimeError, "changed fixture member"):
             verify_engine_fixture(copy)
 
@@ -638,7 +638,7 @@ class TemporaryProjectTests(unittest.TestCase):
             target = staging / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ENGINE / name, target)
-        (staging / "__main__.py").write_text("from luminumbra_author.__main__ import main\nraise SystemExit(main())\n", encoding="utf-8")
+        (staging / "__main__.py").write_text("from luminumbra_author.__main__ import main\nraise SystemExit(main())\n", encoding="utf-8", newline="\n")
         archive = self.root / "service-fixture.pyz"
         zipapp.create_archive(staging, archive, compressed=True)
         with zipfile.ZipFile(archive) as package:
@@ -656,7 +656,7 @@ class TemporaryProjectTests(unittest.TestCase):
         project = read_project()
         paths = [self.root / name for name in ("worker-a.txt", "worker-b.txt")]
         for path in paths:
-            path.write_text("not executed\n", encoding="utf-8")
+            path.write_text("not executed\n", encoding="utf-8", newline="\n")
         digests = []
         for path in paths:
             local = {"workers": {"finisher": {"python": str(path)}}}
@@ -683,7 +683,7 @@ class TemporaryProjectTests(unittest.TestCase):
     def test_game_pins_transitive_modules_and_execution_recheck(self):
         pins = config.load_document(self.root / "authoring/meshgen/script-pins.json")
         processor = self.root / "processor-fixture.txt"
-        processor.write_text("not executed\n", encoding="utf-8")
+        processor.write_text("not executed\n", encoding="utf-8", newline="\n")
         manifest = self.root / "toolchain-fixture.json"
         manifest.write_text(json.dumps({"schema": "luminumbra.authoring.toolchain.v1", "id": "g1.fixture",
             "processor": processor.name, "files": {processor.name: sha(processor.read_bytes())}, **pins}), encoding="utf-8")

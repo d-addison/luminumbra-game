@@ -1,0 +1,101 @@
+{
+  "schema": "luminumbra.game.soundscape.v1",
+  "pack": {
+    "id": "environment-baseline",
+    "version": 1,
+    "tuning_state": "engine-baseline"
+  },
+  "engine_revision": "c5285042e1b5ee30417a412a2f91ff4a32f1c363",
+  "ambient_layers": [
+    {
+      "id": "day-bed",
+      "event": "ambient_birds",
+      "bus": "ambient",
+      "gate": "day",
+      "crossfade_tau_s": 2.5,
+      "wind_modulation": null
+    },
+    {
+      "id": "forest-bed",
+      "event": "ambient_forest",
+      "bus": "ambient",
+      "gate": "always",
+      "crossfade_tau_s": null,
+      "wind_modulation": null
+    },
+    {
+      "id": "night-bed",
+      "event": "ambient_night",
+      "bus": "ambient",
+      "gate": "night",
+      "crossfade_tau_s": 2.5,
+      "wind_modulation": null
+    },
+    {
+      "id": "stream-bed",
+      "event": "ambient_stream",
+      "bus": "ambient",
+      "gate": "near-water",
+      "crossfade_tau_s": null,
+      "wind_modulation": null
+    },
+    {
+      "id": "waterfall-bed",
+      "event": "waterfall_roar",
+      "bus": "ambient",
+      "gate": "near-waterfall",
+      "crossfade_tau_s": null,
+      "wind_modulation": null
+    },
+    {
+      "id": "wind-bed",
+      "event": "ambient_wind",
+      "bus": "ambient",
+      "gate": "always",
+      "crossfade_tau_s": null,
+      "wind_modulation": {
+        "calm_gain": 0.5,
+        "full_gain": 1.6,
+        "full_at_m_s": 6.0
+      }
+    }
+  ],
+  "weather_loops": [
+    {
+      "id": "rain",
+      "event": "ambient_rain",
+      "bus": "ambient",
+      "input": "precipitation",
+      "start_above": 0.18,
+      "stop_below": 0.08
+    }
+  ],
+  "thunder": {
+    "id": "thunder",
+    "event": "thunder",
+    "bus": "events",
+    "source": "strike-schedule",
+    "speed_of_sound_m_s": 343.0,
+    "half_gain_distance_m": 600.0,
+    "fallback": {
+      "precipitation_above": 0.4,
+      "interval_s": 22.0
+    }
+  },
+  "transitions": [
+    {
+      "id": "dawn",
+      "event": "time_dawn",
+      "bus": "events",
+      "music": "music_exploration",
+      "sun_elevation": 0.03
+    },
+    {
+      "id": "dusk",
+      "event": "time_dusk",
+      "bus": "events",
+      "music": "music_dusk",
+      "sun_elevation": -0.03
+    }
+  ]
+}

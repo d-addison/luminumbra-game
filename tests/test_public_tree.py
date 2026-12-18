@@ -482,14 +482,14 @@ class WalkAndListTest(_TreeTest):
         self.write("a.md", "one\n")
         self.write("bad.wav", "plain\n")
         listing = self.root / "list.txt"
-        listing.write_text("a.md\n\n", encoding="utf-8")
+        listing.write_text("a.md\n\n", encoding="utf-8", newline="\n")
         code, lines = self.run_guard("--list-from", str(listing))
         self.assertEqual(code, 0)
         self.assertEqual(lines, ["public tree ok (1 files)"])
 
     def test_list_from_missing_entry_is_reported(self):
         listing = self.root / "list.txt"
-        listing.write_text("missing.md\n", encoding="utf-8")
+        listing.write_text("missing.md\n", encoding="utf-8", newline="\n")
         code, lines = self.run_guard("--list-from", str(listing))
         self.assertEqual(code, 1)
         self.assertTrue(any(line.startswith("missing.md: cannot stat file") for line in lines))
