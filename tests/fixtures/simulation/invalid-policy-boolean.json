@@ -9,6 +9,11 @@
       "reproduce_cadences": 0
     }
   },
+  "population": {
+    "max_creatures": 16384,
+    "max_per_species": 16384,
+    "max_per_region": 16384
+  },
   "plant_species": {
     "wheat": {
       "max_cadence_shift": 8,

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Traversal workload tool: validate, emit, check, and identity.
 
-Workload sources are content/workloads/<id>.json. A committed traversal is
-content/workloads/traversal/<id>.traversal and must equal the emitted text of
-its pinned, event-free source byte for byte.
+Workload sources are content/workloads/<id>.json (workload.v1 or v2). A
+committed traversal is content/workloads/traversal/<id>.traversal (traversal v1
+or v2) and must equal the emitted text of its pinned source byte for byte.
 
 Usage:
   python3 -I tools/traversal_tool.py validate [--root DIR] [--allow-pending]

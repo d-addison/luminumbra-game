@@ -4,9 +4,9 @@ tick_rate 30
 speed_mps 8
 seed 424242
 preset default
-preset_revision 6
-preset_identity 026f24207a8ffc7e
-content_identity 16636010052247870746
+preset_revision 9
+preset_identity f204372e7e97450d
+content_identity 6842380690415991833
 expected_ticks 1800
 cold_cache true
 points 3

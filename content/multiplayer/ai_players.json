@@ -1,0 +1,72 @@
+{
+  "schema": "luminumbra.game.ai-players.v1",
+  "status": "pending-engine",
+  "blocked_by": [
+    "d-addison/luminumbra#81",
+    "d-addison/luminumbra#82",
+    "d-addison/luminumbra#83",
+    "d-addison/luminumbra#84",
+    "d-addison/luminumbra#2391"
+  ],
+  "client": {
+    "process": "separate-headless",
+    "admission": "ordinary",
+    "input": "body-intent",
+    "profile": "player-biped",
+    "counted_as": "bot",
+    "discovery_sources": ["direct", "lan"]
+  },
+  "limits": {
+    "max_bots_per_host": 16,
+    "decisions_per_tick": 1,
+    "max_waypoints": 32,
+    "max_replans": 4
+  },
+  "goals": [
+    {"id": "follow-human", "kind": "follow-nearest-human", "radius_m": 32, "waypoints": 4},
+    {"id": "shoreline", "kind": "wade-shoreline", "radius_m": 64, "waypoints": 8},
+    {"id": "visit-edits", "kind": "visit-edits", "radius_m": 96, "waypoints": 12},
+    {"id": "wander", "kind": "wander", "radius_m": 48, "waypoints": 8}
+  ],
+  "stuck_recovery": {
+    "window_ticks": 90,
+    "min_progress_mm": 250,
+    "steps": ["replan", "back-off", "pick-new-goal", "disconnect-reconnect"]
+  },
+  "scenarios": [
+    {
+      "id": "lockstep-bot-peer",
+      "session_model": "lockstep",
+      "seed": 97,
+      "humans": 1,
+      "bots": [{"goal": "wander", "count": 1}],
+      "reconnects": [{"bot": 0, "leave_tick": 1200, "rejoin_after_ticks": 60}],
+      "ticks": 3600
+    },
+    {
+      "id": "mixed-edits",
+      "session_model": "authoritative",
+      "seed": 41,
+      "humans": 2,
+      "bots": [
+        {"goal": "follow-human", "count": 1},
+        {"goal": "shoreline", "count": 2},
+        {"goal": "visit-edits", "count": 3}
+      ],
+      "reconnects": [
+        {"bot": 1, "leave_tick": 900, "rejoin_after_ticks": 90},
+        {"bot": 4, "leave_tick": 1800, "rejoin_after_ticks": 30}
+      ],
+      "ticks": 3600
+    },
+    {
+      "id": "pair-wander",
+      "session_model": "authoritative",
+      "seed": 17,
+      "humans": 1,
+      "bots": [{"goal": "wander", "count": 2}],
+      "reconnects": [{"bot": 0, "leave_tick": 900, "rejoin_after_ticks": 90}],
+      "ticks": 3600
+    }
+  ]
+}
