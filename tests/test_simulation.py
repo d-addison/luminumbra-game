@@ -88,6 +88,10 @@ class SimulationTests(unittest.TestCase):
                     del obj[key]
                 else:
                     obj["extra"] = 1
+                if operation == "missing" and key == "plant_species":
+                    # The engine reader treats plant_species as optional.
+                    sim.check_policy(obj, self.inventory)
+                    continue
                 with self.assertRaises(SchemaError):
                     sim.check_policy(obj, self.inventory)
         for collection, species in (("creature_species", "grovestrider"), ("plant_species", "wheat")):
@@ -109,6 +113,63 @@ class SimulationTests(unittest.TestCase):
             candidate = sim.parse_policy(b'{broken}\n', self.inventory)
             previous = candidate
         self.assertEqual(previous, before)
+
+    def test_population_limits_mirror_engine_reader(self):
+        self.assertEqual(sim.default_population(),
+                         {"max_creatures": 16384, "max_per_species": 16384, "max_per_region": 16384})
+        for creatures in (1, 2, sim.MAX_CREATURES):
+            for other in (1, creatures):
+                obj = copy.deepcopy(self.policy)
+                obj["population"] = {"max_creatures": creatures, "max_per_species": other,
+                                     "max_per_region": other}
+                with self.subTest(creatures=creatures, other=other):
+                    sim.check_policy(obj, self.inventory)
+        for field, value in (("max_creatures", 0), ("max_creatures", sim.MAX_CREATURES + 1),
+                             ("max_per_species", 0), ("max_per_region", 0),
+                             ("max_per_species", sim.MAX_CREATURES + 1),
+                             ("max_per_region", sim.MAX_CREATURES + 1),
+                             ("max_creatures", True), ("max_creatures", None), ("max_creatures", 1.0),
+                             ("max_per_region", "8")):
+            obj = copy.deepcopy(self.policy)
+            obj["population"][field] = value
+            with self.subTest(field=field, value=value):
+                with self.assertRaises(SchemaError):
+                    sim.check_policy(obj, self.inventory)
+        # Per-species and per-region caps may not exceed the global cap.
+        for field in ("max_per_species", "max_per_region"):
+            obj = copy.deepcopy(self.policy)
+            obj["population"] = {"max_creatures": 8, "max_per_species": 8, "max_per_region": 8}
+            obj["population"][field] = 9
+            with self.subTest(over=field):
+                with self.assertRaisesRegex(SchemaError, "1..8"):
+                    sim.check_policy(obj, self.inventory)
+        for operation in ("missing", "extra"):
+            obj = copy.deepcopy(self.policy)
+            if operation == "missing":
+                del obj["population"]["max_per_region"]
+            else:
+                obj["population"]["max_per_biome"] = 1
+            with self.subTest(operation=operation):
+                with self.assertRaises(SchemaError):
+                    sim.check_policy(obj, self.inventory)
+        legacy = {"schema": sim.POLICY_SCHEMA, "creature_species": {}, "plant_species": {}}
+        with self.assertRaises(SchemaError):
+            sim.check_policy(legacy, self.inventory)
+
+    def test_unauthored_policy_is_recognised_and_authored_tables_are_allowlists(self):
+        self.assertTrue(sim.is_unauthored(sim.empty_policy()))
+        without_plants = sim.empty_policy(); del without_plants["plant_species"]
+        self.assertTrue(sim.is_unauthored(sim.check_policy(without_plants, self.inventory)))
+        self.assertFalse(sim.is_unauthored(self.policy))
+        capped = sim.empty_policy(); capped["population"]["max_per_region"] = 64
+        self.assertFalse(sim.is_unauthored(capped))
+        plants_only = sim.empty_policy(); plants_only["plant_species"] = copy.deepcopy(self.policy["plant_species"])
+        # Delivering this would admit no distant creatures; it counts as authored.
+        self.assertFalse(sim.is_unauthored(plants_only))
+        ctx = Context(str(ROOT), True, False)
+        for obj in (capped, plants_only):
+            self.assertIn("remain empty", sim.validate_policy(sim.POLICY_PATH, obj, ctx)[0])
+        self.assertEqual(sim.validate_policy(sim.POLICY_PATH, without_plants, ctx), [])
 
     def test_complete_policy_inventory_entry_bounds(self):
         obj = sim.empty_policy()
