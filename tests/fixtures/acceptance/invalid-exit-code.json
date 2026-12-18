@@ -158,10 +158,10 @@
       "settled": true
     }
   ],
-  "schema": "luminumbra.game.acceptance-evidence.v2",
+  "schema": "luminumbra.game.acceptance-evidence.v3",
   "sessions": [
     {
-      "audio_mode": "null",
+      "audio_mode": "device",
       "command_sha256": "f504b06f724a5db9ac3918a27fca781db7fdb0bba8733e2f4dd748277f02c565",
       "exit_code": 1,
       "id": "create-world",
@@ -171,7 +171,7 @@
       "saved_master": 75
     },
     {
-      "audio_mode": "null",
+      "audio_mode": "device",
       "command_sha256": "afd0ea5f3520b9320bbd2581e8da43b6cd7d1989359e657c1b37354923796560",
       "exit_code": 0,
       "id": "edit-world",
@@ -181,7 +181,7 @@
       "saved_master": 75
     },
     {
-      "audio_mode": "null",
+      "audio_mode": "device",
       "command_sha256": "e2456b41580a6963da0ac54191e7e7eb7102adbd41602b0ae1fce5ac4155cf17",
       "exit_code": 0,
       "id": "save-world",
@@ -191,7 +191,7 @@
       "saved_master": 75
     },
     {
-      "audio_mode": "null",
+      "audio_mode": "device",
       "command_sha256": "230eeb2634fbce30ad9e61138d32f37eea3ffd6b045d3dc49b185325ddb6dbe9",
       "exit_code": 0,
       "id": "restart-world",
@@ -202,16 +202,16 @@
     },
     {
       "audio_mode": "null",
-      "command_sha256": "b4a87ce6d626375d18aaac0c6720dffbef5467cf13a81c1f0360d00f5a1893c7",
+      "command_sha256": "cb83926b3cfd61b6fd967361482350747c6e86de5bd48754523106140f191cad",
       "exit_code": 0,
       "id": "load-world",
-      "journal_sha256": "c239ad99ee16a7e3ab887e1a78c5159fc1bd9fbaef3784e3e540bcc265863a1d",
+      "journal_sha256": "41b12e66db9e5fd1ca219f101bf7e3bc730ab088b15242a6c82003332bde2259",
       "kind": "load",
-      "no_audio_flag": false,
+      "no_audio_flag": true,
       "saved_master": 75
     },
     {
-      "audio_mode": "null",
+      "audio_mode": "device",
       "command_sha256": "e144be9ef4bdc911b91322c52f7386a1cf2ab4e4fc96e793b5e14167617d0ef9",
       "exit_code": 0,
       "id": "switch-world-a",
@@ -221,7 +221,7 @@
       "saved_master": 75
     },
     {
-      "audio_mode": "null",
+      "audio_mode": "device",
       "command_sha256": "db4d60bbc0fd62a89dfc6f76b53aa16a070fa69c49e5a649520fd9559606377b",
       "exit_code": 0,
       "id": "switch-world-b",
@@ -231,7 +231,7 @@
       "saved_master": 75
     },
     {
-      "audio_mode": "null",
+      "audio_mode": "device",
       "command_sha256": "25b3545f8f09a0ba7633135b29d6b98519f84159b21de2f685ea4dfcfddd7ce7",
       "exit_code": 2,
       "id": "refusal-bad-save",
@@ -246,7 +246,7 @@
       "saves_unchanged": true
     },
     {
-      "audio_mode": "null",
+      "audio_mode": "device",
       "command_sha256": "96b7a5fc6cbcfb1dc83da59d05d4819b6de4296cbfa55c136fbd8f3ccce4032a",
       "exit_code": 3,
       "id": "refusal-bad-switch",
@@ -261,7 +261,7 @@
       "saves_unchanged": true
     },
     {
-      "audio_mode": "off",
+      "audio_mode": "null",
       "command_sha256": "41ba85f298184b5d2a433808773fa13fb1d1a20e63407407180c8caaee181e4f",
       "exit_code": 0,
       "id": "preview-launch",
@@ -271,7 +271,7 @@
       "saved_master": 75
     },
     {
-      "audio_mode": "off",
+      "audio_mode": "null",
       "command_sha256": "a42f0db7d1594672b8560f5293e4a68cc8155603a00d60205ffa251aa68a5b5a",
       "exit_code": 0,
       "id": "restart-no-audio",
@@ -282,8 +282,9 @@
     }
   ],
   "startup_checks": {
-    "no_audio_precedence_session": "restart-no-audio",
-    "null_audio_nonzero_master_session": "restart-world"
+    "no_audio_reversed_session": "load-world",
+    "no_audio_session": "restart-no-audio",
+    "ordinary_session": "restart-world"
   },
   "unresolved_diagnostics": []
 }
