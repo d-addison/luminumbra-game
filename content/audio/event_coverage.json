@@ -1,0 +1,358 @@
+{
+  "schema": "luminumbra.game.audio-event-coverage.v1",
+  "engine_revision": "c5285042e1b5ee30417a412a2f91ff4a32f1c363",
+  "rows": [
+    {
+      "id": "ambience-day-bed",
+      "category": "ambience",
+      "event": "ambient_birds",
+      "bank_status": "present",
+      "soundscape_ref": "day-bed",
+      "trigger": "Sun above the day edge; crossfades with the night bed through twilight.",
+      "offline_status": "engine-headless-test",
+      "offline_refs": [
+        "test/audio/environmental_audio_model_test.cpp"
+      ],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "ambience-forest-bed",
+      "category": "ambience",
+      "event": "ambient_forest",
+      "bank_status": "present",
+      "soundscape_ref": "forest-bed",
+      "trigger": "Starts at the spawn point when a world finishes loading and runs until teardown.",
+      "offline_status": "untested",
+      "offline_refs": [],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "ambience-night-bed",
+      "category": "ambience",
+      "event": "ambient_night",
+      "bank_status": "present",
+      "soundscape_ref": "night-bed",
+      "trigger": "Sun below the night edge; crossfades with the day bed through twilight.",
+      "offline_status": "engine-headless-test",
+      "offline_refs": [
+        "test/audio/environmental_audio_model_test.cpp"
+      ],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "ambience-stream-bed",
+      "category": "ambience",
+      "event": "ambient_stream",
+      "bank_status": "present",
+      "soundscape_ref": "stream-bed",
+      "trigger": "Standing water within the 14 m ring probe around the listener.",
+      "offline_status": "engine-headless-test",
+      "offline_refs": [
+        "test/audio/frame_audio_state_test.cpp"
+      ],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "ambience-waterfall-bed",
+      "category": "ambience",
+      "event": "waterfall_roar",
+      "bank_status": "present",
+      "soundscape_ref": "waterfall-bed",
+      "trigger": "Nearest baked waterfall sheet is audible; gain follows the drop height and distance.",
+      "offline_status": "engine-headless-test",
+      "offline_refs": [
+        "test/audio/frame_audio_state_test.cpp"
+      ],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "ambience-wind-bed",
+      "category": "ambience",
+      "event": "ambient_wind",
+      "bank_status": "present",
+      "soundscape_ref": "wind-bed",
+      "trigger": "Always on in a world; gain follows the local wind speed.",
+      "offline_status": "untested",
+      "offline_refs": [],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "footstep-crystal",
+      "category": "footstep",
+      "event": "footstep_crystal",
+      "bank_status": "present",
+      "soundscape_ref": null,
+      "trigger": "Player footstep on a crystal surface material.",
+      "offline_status": "untested",
+      "offline_refs": [],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "footstep-grass",
+      "category": "footstep",
+      "event": "footstep_grass",
+      "bank_status": "present",
+      "soundscape_ref": null,
+      "trigger": "Player footstep on a grass surface material.",
+      "offline_status": "untested",
+      "offline_refs": [],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "footstep-metal",
+      "category": "footstep",
+      "event": "footstep_metal",
+      "bank_status": "missing-from-bank",
+      "soundscape_ref": null,
+      "trigger": "Named by the environmental audio material map; the bank has no such event.",
+      "offline_status": "untested",
+      "offline_refs": [],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "footstep-sand",
+      "category": "footstep",
+      "event": "footstep_sand",
+      "bank_status": "present",
+      "soundscape_ref": null,
+      "trigger": "Player footstep on a sand surface material.",
+      "offline_status": "untested",
+      "offline_refs": [],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "footstep-soil",
+      "category": "footstep",
+      "event": "footstep_soil",
+      "bank_status": "present",
+      "soundscape_ref": null,
+      "trigger": "Player footstep on a soil surface material.",
+      "offline_status": "untested",
+      "offline_refs": [],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "footstep-stone",
+      "category": "footstep",
+      "event": "footstep_stone",
+      "bank_status": "present",
+      "soundscape_ref": null,
+      "trigger": "Player footstep on a stone surface material.",
+      "offline_status": "untested",
+      "offline_refs": [],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "footstep-water",
+      "category": "footstep",
+      "event": "footstep_water",
+      "bank_status": "present",
+      "soundscape_ref": null,
+      "trigger": "Player footstep on a water surface material.",
+      "offline_status": "untested",
+      "offline_refs": [],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "footstep-wood",
+      "category": "footstep",
+      "event": "footstep_wood",
+      "bank_status": "missing-from-bank",
+      "soundscape_ref": null,
+      "trigger": "Named by the environmental audio material map; the bank has no such event.",
+      "offline_status": "untested",
+      "offline_refs": [],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "music-day",
+      "category": "music",
+      "event": "music_exploration",
+      "bank_status": "present",
+      "soundscape_ref": null,
+      "trigger": "In-world music while the sun is up, swapped at dawn.",
+      "offline_status": "untested",
+      "offline_refs": [],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "music-menu",
+      "category": "music",
+      "event": "music_main_menu",
+      "bank_status": "present",
+      "soundscape_ref": null,
+      "trigger": "Main menu music, stopped when a world finishes loading.",
+      "offline_status": "untested",
+      "offline_refs": [],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "music-night",
+      "category": "music",
+      "event": "music_dusk",
+      "bank_status": "present",
+      "soundscape_ref": null,
+      "trigger": "In-world music while the sun is down, swapped at dusk.",
+      "offline_status": "untested",
+      "offline_refs": [],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "thunder-fallback",
+      "category": "thunder",
+      "event": "thunder",
+      "bank_status": "present",
+      "soundscape_ref": "thunder",
+      "trigger": "Live-weather bridge off: one cue every 22 s while precipitation stays above 0.4.",
+      "offline_status": "engine-headless-test",
+      "offline_refs": [
+        "test/audio/frame_audio_state_test.cpp"
+      ],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "thunder-strike",
+      "category": "thunder",
+      "event": "thunder",
+      "bank_status": "present",
+      "soundscape_ref": "thunder",
+      "trigger": "Live-weather bridge on: each scheduled strike fires after distance / 343 s, gain by magnitude and distance.",
+      "offline_status": "engine-headless-test",
+      "offline_refs": [
+        "test/rendering/LiveStrikeTracker_test.cpp"
+      ],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "transition-dawn",
+      "category": "transition",
+      "event": "time_dawn",
+      "bank_status": "present",
+      "soundscape_ref": "dawn",
+      "trigger": "Sun crosses the horizon upward and passes 0.03 elevation.",
+      "offline_status": "untested",
+      "offline_refs": [],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "transition-dusk",
+      "category": "transition",
+      "event": "time_dusk",
+      "bank_status": "present",
+      "soundscape_ref": "dusk",
+      "trigger": "Sun crosses the horizon downward and passes -0.03 elevation.",
+      "offline_status": "untested",
+      "offline_refs": [],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "transition-world-teardown",
+      "category": "transition",
+      "event": null,
+      "bank_status": "no-event",
+      "soundscape_ref": null,
+      "trigger": "World switch or exit stops every loop and releases the audio graph.",
+      "offline_status": "engine-headless-test",
+      "offline_refs": [
+        "test/audio/audio_shutdown_test.cpp"
+      ],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "ui-button-click",
+      "category": "ui",
+      "event": "ui_button_click",
+      "bank_status": "present",
+      "soundscape_ref": null,
+      "trigger": "Menu button click.",
+      "offline_status": "untested",
+      "offline_refs": [],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "ui-button-hover",
+      "category": "ui",
+      "event": "ui_button_hover",
+      "bank_status": "present",
+      "soundscape_ref": null,
+      "trigger": "Menu button hover.",
+      "offline_status": "untested",
+      "offline_refs": [],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "ui-world-loaded",
+      "category": "ui",
+      "event": "ui_world_loaded",
+      "bank_status": "present",
+      "soundscape_ref": null,
+      "trigger": "World generation completes and the player enters the world.",
+      "offline_status": "untested",
+      "offline_refs": [],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "weather-fog",
+      "category": "weather",
+      "event": null,
+      "bank_status": "not-implemented",
+      "soundscape_ref": null,
+      "trigger": "Fog weather category at the listener has no cue yet.",
+      "offline_status": "not-implemented",
+      "offline_refs": [],
+      "native_status": "not-implemented",
+      "native_evidence": null
+    },
+    {
+      "id": "weather-rain",
+      "category": "weather",
+      "event": "ambient_rain",
+      "bank_status": "present",
+      "soundscape_ref": "rain",
+      "trigger": "Precipitation at the listener rises above 0.18; stops below 0.08.",
+      "offline_status": "engine-headless-test",
+      "offline_refs": [
+        "test/audio/frame_audio_state_test.cpp"
+      ],
+      "native_status": "pending-owner-window",
+      "native_evidence": null
+    },
+    {
+      "id": "weather-snow",
+      "category": "weather",
+      "event": null,
+      "bank_status": "not-implemented",
+      "soundscape_ref": null,
+      "trigger": "Snow weather category or snow weather event has no cue yet.",
+      "offline_status": "not-implemented",
+      "offline_refs": [],
+      "native_status": "not-implemented",
+      "native_evidence": null
+    }
+  ]
+}
