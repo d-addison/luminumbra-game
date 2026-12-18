@@ -23,6 +23,8 @@ The initial tree source is [Tree Small 02](https://polyhaven.com/a/tree_small_02
 
 The [published pack verification](docs/asset-verification.md) records independent downloads,
 member checks and Linux/Windows acquisition results.
+[Pack distribution](docs/pack-distribution.md) lists the pack types the engine can
+install and the reproducible pack builder and checks.
 
 The [conversion instructions](assets/tree-small-02/CONVERSION.md) describe the source-derived leaf cards, mesh LODs and material processing. The engine acquisition manifest pins the published runtime archive and every required file. No engine dependency on this repository is required for building the engine.
 
