@@ -1,0 +1,530 @@
+{
+  "arguments": [
+    "--smoke-moving",
+    "--avail-trace",
+    "--ecology-roster",
+    "--planted-roster",
+    "--seed",
+    "1337",
+    "--preset",
+    "default",
+    "--ticks",
+    "90"
+  ],
+  "case": "populated-moving",
+  "engine": {
+    "repository": "d-addison/luminumbra",
+    "revision": "c5285042e1b5ee30417a412a2f91ff4a32f1c363"
+  },
+  "kind": "smoke",
+  "observed": {
+    "availability_trace": [
+      {
+        "avail": "9c950bc07243f4f2",
+        "tick": 1
+      },
+      {
+        "avail": "9c950bc07243f4f2",
+        "tick": 2
+      },
+      {
+        "avail": "9c950bc07243f4f2",
+        "tick": 3
+      },
+      {
+        "avail": "9c950bc07243f4f2",
+        "tick": 4
+      },
+      {
+        "avail": "9c950bc07243f4f2",
+        "tick": 5
+      },
+      {
+        "avail": "9c950bc07243f4f2",
+        "tick": 6
+      },
+      {
+        "avail": "9c950bc07243f4f2",
+        "tick": 7
+      },
+      {
+        "avail": "9c950bc07243f4f2",
+        "tick": 8
+      },
+      {
+        "avail": "71086d5cf823780a",
+        "tick": 9
+      },
+      {
+        "avail": "76a85077debf4ca1",
+        "tick": 10
+      },
+      {
+        "avail": "76a85077debf4ca1",
+        "tick": 11
+      },
+      {
+        "avail": "76a85077debf4ca1",
+        "tick": 12
+      },
+      {
+        "avail": "76a85077debf4ca1",
+        "tick": 13
+      },
+      {
+        "avail": "76a85077debf4ca1",
+        "tick": 14
+      },
+      {
+        "avail": "76a85077debf4ca1",
+        "tick": 15
+      },
+      {
+        "avail": "76a85077debf4ca1",
+        "tick": 16
+      },
+      {
+        "avail": "59ec0ed63cc4f9ad",
+        "tick": 17
+      },
+      {
+        "avail": "e6d0e3b93567962a",
+        "tick": 18
+      },
+      {
+        "avail": "1aee3690de644fba",
+        "tick": 19
+      },
+      {
+        "avail": "1aee3690de644fba",
+        "tick": 20
+      },
+      {
+        "avail": "1aee3690de644fba",
+        "tick": 21
+      },
+      {
+        "avail": "1aee3690de644fba",
+        "tick": 22
+      },
+      {
+        "avail": "1aee3690de644fba",
+        "tick": 23
+      },
+      {
+        "avail": "1aee3690de644fba",
+        "tick": 24
+      },
+      {
+        "avail": "1aee3690de644fba",
+        "tick": 25
+      },
+      {
+        "avail": "1aee3690de644fba",
+        "tick": 26
+      },
+      {
+        "avail": "e6d0e3b93567962a",
+        "tick": 27
+      },
+      {
+        "avail": "3963f5e0b41b3bfc",
+        "tick": 28
+      },
+      {
+        "avail": "3963f5e0b41b3bfc",
+        "tick": 29
+      },
+      {
+        "avail": "3963f5e0b41b3bfc",
+        "tick": 30
+      },
+      {
+        "avail": "3963f5e0b41b3bfc",
+        "tick": 31
+      },
+      {
+        "avail": "3963f5e0b41b3bfc",
+        "tick": 32
+      },
+      {
+        "avail": "3963f5e0b41b3bfc",
+        "tick": 33
+      },
+      {
+        "avail": "3963f5e0b41b3bfc",
+        "tick": 34
+      },
+      {
+        "avail": "3963f5e0b41b3bfc",
+        "tick": 35
+      },
+      {
+        "avail": "1530fba912a47f4a",
+        "tick": 36
+      },
+      {
+        "avail": "2b7f75cea1a6e97a",
+        "tick": 37
+      },
+      {
+        "avail": "2b7f75cea1a6e97a",
+        "tick": 38
+      },
+      {
+        "avail": "2b7f75cea1a6e97a",
+        "tick": 39
+      },
+      {
+        "avail": "2b7f75cea1a6e97a",
+        "tick": 40
+      },
+      {
+        "avail": "2b7f75cea1a6e97a",
+        "tick": 41
+      },
+      {
+        "avail": "2b7f75cea1a6e97a",
+        "tick": 42
+      },
+      {
+        "avail": "2b7f75cea1a6e97a",
+        "tick": 43
+      },
+      {
+        "avail": "2b7f75cea1a6e97a",
+        "tick": 44
+      },
+      {
+        "avail": "1530fba912a47f4a",
+        "tick": 45
+      },
+      {
+        "avail": "86796d94b03da4a2",
+        "tick": 46
+      },
+      {
+        "avail": "86796d94b03da4a2",
+        "tick": 47
+      },
+      {
+        "avail": "86796d94b03da4a2",
+        "tick": 48
+      },
+      {
+        "avail": "31aadc47e30eb188",
+        "tick": 49
+      },
+      {
+        "avail": "31aadc47e30eb188",
+        "tick": 50
+      },
+      {
+        "avail": "31aadc47e30eb188",
+        "tick": 51
+      },
+      {
+        "avail": "31aadc47e30eb188",
+        "tick": 52
+      },
+      {
+        "avail": "31aadc47e30eb188",
+        "tick": 53
+      },
+      {
+        "avail": "fc31e1eb4a9920ce",
+        "tick": 54
+      },
+      {
+        "avail": "84409b9d80ee37d9",
+        "tick": 55
+      },
+      {
+        "avail": "84409b9d80ee37d9",
+        "tick": 56
+      },
+      {
+        "avail": "84409b9d80ee37d9",
+        "tick": 57
+      },
+      {
+        "avail": "84409b9d80ee37d9",
+        "tick": 58
+      },
+      {
+        "avail": "84409b9d80ee37d9",
+        "tick": 59
+      },
+      {
+        "avail": "84409b9d80ee37d9",
+        "tick": 60
+      },
+      {
+        "avail": "84409b9d80ee37d9",
+        "tick": 61
+      },
+      {
+        "avail": "84409b9d80ee37d9",
+        "tick": 62
+      },
+      {
+        "avail": "fc31e1eb4a9920ce",
+        "tick": 63
+      },
+      {
+        "avail": "11dac43285d89d11",
+        "tick": 64
+      },
+      {
+        "avail": "11dac43285d89d11",
+        "tick": 65
+      },
+      {
+        "avail": "11dac43285d89d11",
+        "tick": 66
+      },
+      {
+        "avail": "11dac43285d89d11",
+        "tick": 67
+      },
+      {
+        "avail": "11dac43285d89d11",
+        "tick": 68
+      },
+      {
+        "avail": "11dac43285d89d11",
+        "tick": 69
+      },
+      {
+        "avail": "11dac43285d89d11",
+        "tick": 70
+      },
+      {
+        "avail": "11dac43285d89d11",
+        "tick": 71
+      },
+      {
+        "avail": "4ce2342c78d10e7a",
+        "tick": 72
+      },
+      {
+        "avail": "d625f92f5c2bcd9d",
+        "tick": 73
+      },
+      {
+        "avail": "d625f92f5c2bcd9d",
+        "tick": 74
+      },
+      {
+        "avail": "d625f92f5c2bcd9d",
+        "tick": 75
+      },
+      {
+        "avail": "d625f92f5c2bcd9d",
+        "tick": 76
+      },
+      {
+        "avail": "d625f92f5c2bcd9d",
+        "tick": 77
+      },
+      {
+        "avail": "d625f92f5c2bcd9d",
+        "tick": 78
+      },
+      {
+        "avail": "d625f92f5c2bcd9d",
+        "tick": 79
+      },
+      {
+        "avail": "d625f92f5c2bcd9d",
+        "tick": 80
+      },
+      {
+        "avail": "ca2004d7f924bb8b",
+        "tick": 81
+      },
+      {
+        "avail": "ed0335c49a4cb1f3",
+        "tick": 82
+      },
+      {
+        "avail": "ed0335c49a4cb1f3",
+        "tick": 83
+      },
+      {
+        "avail": "ed0335c49a4cb1f3",
+        "tick": 84
+      },
+      {
+        "avail": "ed0335c49a4cb1f3",
+        "tick": 85
+      },
+      {
+        "avail": "ed0335c49a4cb1f3",
+        "tick": 86
+      },
+      {
+        "avail": "ed0335c49a4cb1f3",
+        "tick": 87
+      },
+      {
+        "avail": "ed0335c49a4cb1f3",
+        "tick": 88
+      },
+      {
+        "avail": "ed0335c49a4cb1f3",
+        "tick": 89
+      },
+      {
+        "avail": "ca2004d7f924bb8b",
+        "tick": 90
+      }
+    ],
+    "availability_trace_first_divergent_tick": -1,
+    "availability_trace_match": true,
+    "collision_radius": 2,
+    "deterministic": true,
+    "effective_simulation": {
+      "active_regions": true,
+      "aether_state": true,
+      "ecology": true,
+      "erosion": true,
+      "finite_hydrology": true,
+      "foraging": true,
+      "hydrology_weather": true,
+      "plant_growth": true,
+      "reproduction": true,
+      "scavenging": true,
+      "thirst": true,
+      "water_high_res": true,
+      "weather_events": true,
+      "weather_rain": true,
+      "wildlife_foliage": true
+    },
+    "entity_count_end": 8,
+    "entity_count_end_replay": 8,
+    "entity_count_start": 8,
+    "entity_count_start_replay": 8,
+    "passed": true,
+    "preset": "default",
+    "runs": [
+      {
+        "autosave_passes": 0,
+        "autosave_writes": 0,
+        "chunks_streamed": 3554,
+        "entity_count_end": 8,
+        "entity_count_start": 8,
+        "frames_executed": 90,
+        "ok": true,
+        "shutdown_save": {
+          "chunks_dirty": 82,
+          "chunks_saved": 82,
+          "chunks_total": 82,
+          "saved": true
+        },
+        "simulated_seconds": 3,
+        "sub_hashes": {
+          "aether": "365ca701eeca1e2c",
+          "aether_state": "",
+          "creatures": "34977ec66baf5b9f",
+          "ecology": "ac3251f3216d2224",
+          "entities": "5735a5094c1e92a8",
+          "items": "",
+          "mesh": "84f7434d7eaf4a74",
+          "pages": "0c5ec4f26e1d6a27",
+          "plants": "3ef471c2e9810cbb",
+          "regions": "fdd26482ba6890c5",
+          "scents": "170839ed27ee372b",
+          "terrain": "76b46e38ea434688",
+          "water": "93c80693196ce21d",
+          "weather": "af0637fca07e2f7b",
+          "wind": "f0d68c739dc16ce8"
+        },
+        "ticks_executed": 90,
+        "world_hash": "8082bd74e0abf323"
+      },
+      {
+        "autosave_passes": 0,
+        "autosave_writes": 0,
+        "chunks_streamed": 3554,
+        "entity_count_end": 8,
+        "entity_count_start": 8,
+        "frames_executed": 90,
+        "ok": true,
+        "shutdown_save": {
+          "chunks_dirty": 82,
+          "chunks_saved": 82,
+          "chunks_total": 82,
+          "saved": true
+        },
+        "simulated_seconds": 3,
+        "sub_hashes": {
+          "aether": "365ca701eeca1e2c",
+          "aether_state": "",
+          "creatures": "34977ec66baf5b9f",
+          "ecology": "ac3251f3216d2224",
+          "entities": "5735a5094c1e92a8",
+          "items": "",
+          "mesh": "84f7434d7eaf4a74",
+          "pages": "0c5ec4f26e1d6a27",
+          "plants": "3ef471c2e9810cbb",
+          "regions": "fdd26482ba6890c5",
+          "scents": "170839ed27ee372b",
+          "terrain": "76b46e38ea434688",
+          "water": "93c80693196ce21d",
+          "weather": "af0637fca07e2f7b",
+          "wind": "f0d68c739dc16ce8"
+        },
+        "ticks_executed": 90,
+        "world_hash": "8082bd74e0abf323"
+      }
+    ],
+    "schema": "luminumbra.server_tick.v1",
+    "seed": "1337",
+    "sub_hashes": {
+      "aether": "365ca701eeca1e2c",
+      "aether_state": "",
+      "creatures": "34977ec66baf5b9f",
+      "ecology": "ac3251f3216d2224",
+      "entities": "5735a5094c1e92a8",
+      "items": "",
+      "mesh": "84f7434d7eaf4a74",
+      "pages": "0c5ec4f26e1d6a27",
+      "plants": "3ef471c2e9810cbb",
+      "regions": "fdd26482ba6890c5",
+      "scents": "170839ed27ee372b",
+      "terrain": "76b46e38ea434688",
+      "water": "93c80693196ce21d",
+      "weather": "af0637fca07e2f7b",
+      "wind": "f0d68c739dc16ce8"
+    },
+    "sub_hashes_match": true,
+    "sub_hashes_replay": {
+      "aether": "365ca701eeca1e2c",
+      "aether_state": "",
+      "creatures": "34977ec66baf5b9f",
+      "ecology": "ac3251f3216d2224",
+      "entities": "5735a5094c1e92a8",
+      "items": "",
+      "mesh": "84f7434d7eaf4a74",
+      "pages": "0c5ec4f26e1d6a27",
+      "plants": "3ef471c2e9810cbb",
+      "regions": "fdd26482ba6890c5",
+      "scents": "170839ed27ee372b",
+      "terrain": "76b46e38ea434688",
+      "water": "93c80693196ce21d",
+      "weather": "af0637fca07e2f7b",
+      "wind": "f0d68c739dc16ce8"
+    },
+    "surface_radius": 4,
+    "tick_rate_hz": 30,
+    "ticks_requested": 90,
+    "world_hash": "8082bd74e0abf323",
+    "world_hash_replay": "8082bd74e0abf323"
+  },
+  "observed_sha256": "27a14b82579952d7b27ca3065c9916ea5f3569577e6550efa81a4bac6cacf4de",
+  "pins": "Populated world with a moving streaming anchor and the per-tick chunk availability trace.",
+  "processes_compared": 2,
+  "producer": "luminumbra_server_app",
+  "schema": "luminumbra.game.engine-compat-run.v1"
+}

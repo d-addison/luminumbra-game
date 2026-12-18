@@ -1,0 +1,504 @@
+{
+  "engine": {
+    "repository": "d-addison/luminumbra",
+    "revision": "c5285042e1b5ee30417a412a2f91ff4a32f1c363"
+  },
+  "hash_order": [
+    "sim.plant_growth",
+    "sim.erosion",
+    "sim.ecology",
+    "sim.wildlife_foliage",
+    "sim.thirst",
+    "sim.scavenging",
+    "sim.reproduction",
+    "sim.foraging",
+    "sim.hydrology_weather",
+    "sim.weather_events",
+    "sim.aether_state",
+    "sim.water_high_res",
+    "sim.active_regions"
+  ],
+  "keys": [
+    {
+      "key": "sim.plant_growth",
+      "position": 0,
+      "proposed_owner": "game",
+      "residency": "hashed"
+    },
+    {
+      "key": "sim.erosion",
+      "position": 1,
+      "proposed_owner": "engine",
+      "residency": "hashed"
+    },
+    {
+      "key": "sim.ecology",
+      "position": 2,
+      "proposed_owner": "game",
+      "residency": "hashed"
+    },
+    {
+      "key": "sim.wildlife_foliage",
+      "position": 3,
+      "proposed_owner": "game",
+      "residency": "hashed"
+    },
+    {
+      "key": "sim.thirst",
+      "position": 4,
+      "proposed_owner": "game",
+      "residency": "hashed"
+    },
+    {
+      "key": "sim.scavenging",
+      "position": 5,
+      "proposed_owner": "game",
+      "residency": "hashed"
+    },
+    {
+      "key": "sim.reproduction",
+      "position": 6,
+      "proposed_owner": "game",
+      "residency": "hashed"
+    },
+    {
+      "key": "sim.foraging",
+      "position": 7,
+      "proposed_owner": "game",
+      "residency": "hashed"
+    },
+    {
+      "key": "sim.hydrology_weather",
+      "position": 8,
+      "proposed_owner": "engine",
+      "residency": "hashed"
+    },
+    {
+      "key": "sim.weather_events",
+      "position": 9,
+      "proposed_owner": "engine",
+      "residency": "hashed"
+    },
+    {
+      "key": "sim.aether_state",
+      "position": 10,
+      "proposed_owner": "game",
+      "residency": "hashed"
+    },
+    {
+      "key": "sim.water_high_res",
+      "position": 11,
+      "proposed_owner": "engine",
+      "residency": "hashed"
+    },
+    {
+      "key": "sim.active_regions",
+      "position": 12,
+      "proposed_owner": "engine",
+      "residency": "hashed"
+    },
+    {
+      "key": "render.moonlight",
+      "position": 13,
+      "proposed_owner": "unassigned",
+      "residency": "excluded"
+    },
+    {
+      "key": "render.tree_wind",
+      "position": 14,
+      "proposed_owner": "unassigned",
+      "residency": "excluded"
+    },
+    {
+      "key": "render.plant_procgen",
+      "position": 15,
+      "proposed_owner": "unassigned",
+      "residency": "excluded"
+    },
+    {
+      "key": "render.taau",
+      "position": 16,
+      "proposed_owner": "unassigned",
+      "residency": "excluded"
+    },
+    {
+      "key": "render.sky_lut_gpu",
+      "position": 17,
+      "proposed_owner": "unassigned",
+      "residency": "excluded"
+    },
+    {
+      "key": "render.circadian",
+      "position": 18,
+      "proposed_owner": "unassigned",
+      "residency": "excluded"
+    },
+    {
+      "key": "render.creature_spawn",
+      "position": 19,
+      "proposed_owner": "unassigned",
+      "residency": "excluded"
+    },
+    {
+      "key": "render.foraging_colony",
+      "position": 20,
+      "proposed_owner": "unassigned",
+      "residency": "excluded"
+    },
+    {
+      "key": "render.live_weather",
+      "position": 21,
+      "proposed_owner": "unassigned",
+      "residency": "excluded"
+    },
+    {
+      "key": "render.aether_tap",
+      "position": 22,
+      "proposed_owner": "unassigned",
+      "residency": "excluded"
+    },
+    {
+      "key": "render.snow_cover",
+      "position": 23,
+      "proposed_owner": "unassigned",
+      "residency": "excluded"
+    },
+    {
+      "key": "render.far_world_ladder",
+      "position": 24,
+      "proposed_owner": "unassigned",
+      "residency": "excluded"
+    }
+  ],
+  "params": [
+    {
+      "default": "0.05",
+      "key": "sim.plant_growth",
+      "name": "mutation_rate",
+      "position": 0,
+      "type": "scalar"
+    },
+    {
+      "default": "0.0",
+      "key": "render.moonlight",
+      "name": "strength",
+      "position": 1,
+      "type": "scalar"
+    },
+    {
+      "default": [
+        "0.6",
+        "0.7",
+        "1.0"
+      ],
+      "key": "render.moonlight",
+      "name": "color",
+      "position": 2,
+      "type": "vec3"
+    },
+    {
+      "default": "0.006",
+      "key": "sim.ecology",
+      "name": "energy_drain_per_second",
+      "position": 3,
+      "type": "scalar"
+    },
+    {
+      "default": "0.08",
+      "key": "sim.ecology",
+      "name": "energy_rest_recover",
+      "position": 4,
+      "type": "scalar"
+    },
+    {
+      "default": "0.16",
+      "key": "sim.ecology",
+      "name": "energy_sleep_recover",
+      "position": 5,
+      "type": "scalar"
+    },
+    {
+      "default": "0.02",
+      "key": "sim.ecology",
+      "name": "hunger_growth_per_second",
+      "position": 6,
+      "type": "scalar"
+    },
+    {
+      "default": "0.5",
+      "key": "sim.ecology",
+      "name": "hunger_graze_sate",
+      "position": 7,
+      "type": "scalar"
+    },
+    {
+      "default": "0.3",
+      "key": "sim.ecology",
+      "name": "stamina_rest_recover",
+      "position": 8,
+      "type": "scalar"
+    },
+    {
+      "default": "0.1",
+      "key": "sim.ecology",
+      "name": "stamina_move_drain",
+      "position": 9,
+      "type": "scalar"
+    },
+    {
+      "default": "0.8",
+      "key": "sim.ecology",
+      "name": "herd_weight",
+      "position": 10,
+      "type": "scalar"
+    },
+    {
+      "default": "0.5",
+      "key": "sim.ecology",
+      "name": "alignment_weight",
+      "position": 11,
+      "type": "scalar"
+    },
+    {
+      "default": "2.2",
+      "key": "sim.ecology",
+      "name": "catch_radius",
+      "position": 12,
+      "type": "scalar"
+    },
+    {
+      "default": "0.8",
+      "key": "sim.ecology",
+      "name": "catch_satiation",
+      "position": 13,
+      "type": "scalar"
+    },
+    {
+      "default": "12.0",
+      "key": "sim.ecology",
+      "name": "flock_neighbor_radius",
+      "position": 14,
+      "type": "scalar"
+    },
+    {
+      "default": "3.0",
+      "key": "sim.ecology",
+      "name": "flock_separation_radius",
+      "position": 15,
+      "type": "scalar"
+    },
+    {
+      "default": "0.6",
+      "key": "sim.ecology",
+      "name": "flock_cohesion_weight",
+      "position": 16,
+      "type": "scalar"
+    },
+    {
+      "default": "1.4",
+      "key": "sim.ecology",
+      "name": "flock_separation_weight",
+      "position": 17,
+      "type": "scalar"
+    },
+    {
+      "default": "3.0",
+      "key": "sim.wildlife_foliage",
+      "name": "graze_radius",
+      "position": 18,
+      "type": "scalar"
+    },
+    {
+      "default": "0.05",
+      "key": "sim.wildlife_foliage",
+      "name": "graze_per_creature",
+      "position": 19,
+      "type": "scalar"
+    },
+    {
+      "default": "0.01",
+      "key": "sim.wildlife_foliage",
+      "name": "regrow_per_tick",
+      "position": 20,
+      "type": "scalar"
+    },
+    {
+      "default": "0.02",
+      "key": "sim.wildlife_foliage",
+      "name": "feed_per_graze",
+      "position": 21,
+      "type": "scalar"
+    },
+    {
+      "default": "0.04",
+      "key": "sim.thirst",
+      "name": "rise_rate_per_second",
+      "position": 22,
+      "type": "scalar"
+    },
+    {
+      "default": "0.5",
+      "key": "sim.thirst",
+      "name": "drink_rate_per_second",
+      "position": 23,
+      "type": "scalar"
+    },
+    {
+      "default": "0.3",
+      "key": "sim.thirst",
+      "name": "seek_threshold",
+      "position": 24,
+      "type": "scalar"
+    },
+    {
+      "default": "0.3",
+      "key": "sim.scavenging",
+      "name": "hunger_threshold",
+      "position": 25,
+      "type": "scalar"
+    },
+    {
+      "default": "1.5",
+      "key": "sim.scavenging",
+      "name": "feed_radius",
+      "position": 26,
+      "type": "scalar"
+    },
+    {
+      "default": "0.05",
+      "key": "sim.scavenging",
+      "name": "feed_rate_per_tick",
+      "position": 27,
+      "type": "scalar"
+    },
+    {
+      "default": "90.0",
+      "key": "sim.reproduction",
+      "name": "maturity_ticks",
+      "position": 28,
+      "type": "scalar"
+    },
+    {
+      "default": "300.0",
+      "key": "sim.reproduction",
+      "name": "cooldown_ticks",
+      "position": 29,
+      "type": "scalar"
+    },
+    {
+      "default": "0.5",
+      "key": "sim.reproduction",
+      "name": "healthy_stamina",
+      "position": 30,
+      "type": "scalar"
+    },
+    {
+      "default": "45.0",
+      "key": "sim.reproduction",
+      "name": "mate_seek_radius",
+      "position": 31,
+      "type": "scalar"
+    },
+    {
+      "default": "2.6",
+      "key": "sim.reproduction",
+      "name": "courtship_radius",
+      "position": 32,
+      "type": "scalar"
+    },
+    {
+      "default": "90.0",
+      "key": "sim.reproduction",
+      "name": "courtship_ticks",
+      "position": 33,
+      "type": "scalar"
+    },
+    {
+      "default": "1.2",
+      "key": "sim.reproduction",
+      "name": "spawn_radius",
+      "position": 34,
+      "type": "scalar"
+    },
+    {
+      "default": "1.0",
+      "key": "sim.foraging",
+      "name": "deposit",
+      "position": 35,
+      "type": "scalar"
+    },
+    {
+      "default": "8.0",
+      "key": "sim.foraging",
+      "name": "trail_weight",
+      "position": 36,
+      "type": "scalar"
+    },
+    {
+      "default": "1.0",
+      "key": "sim.foraging",
+      "name": "goal_weight",
+      "position": 37,
+      "type": "scalar"
+    },
+    {
+      "default": "1.0",
+      "key": "render.circadian",
+      "name": "amplitude",
+      "position": 38,
+      "type": "scalar"
+    },
+    {
+      "default": "12.0",
+      "key": "render.creature_spawn",
+      "name": "herd_count",
+      "position": 39,
+      "type": "scalar"
+    },
+    {
+      "default": "4.0",
+      "key": "render.creature_spawn",
+      "name": "predator_speed",
+      "position": 40,
+      "type": "scalar"
+    },
+    {
+      "default": "2.6",
+      "key": "render.creature_spawn",
+      "name": "prey_speed",
+      "position": 41,
+      "type": "scalar"
+    },
+    {
+      "default": "0.2",
+      "key": "render.creature_spawn",
+      "name": "initial_hunger",
+      "position": 42,
+      "type": "scalar"
+    },
+    {
+      "default": "24.0",
+      "key": "render.foraging_colony",
+      "name": "ant_count",
+      "position": 43,
+      "type": "scalar"
+    },
+    {
+      "default": "1000000.0",
+      "key": "render.foraging_colony",
+      "name": "food_amount",
+      "position": 44,
+      "type": "scalar"
+    },
+    {
+      "default": "0.0",
+      "key": "render.far_world_ladder",
+      "name": "cave_field",
+      "position": 45,
+      "type": "scalar"
+    }
+  ],
+  "schema": "luminumbra.game.engine-compat-config.v1",
+  "source": "src/luminumbra_common/core/ConfigSchema.json",
+  "source_sha256": "204cc446466b91696ec94f0307f24bbcb5e3fa07b79936998bec3dd79adb0a1a"
+}
