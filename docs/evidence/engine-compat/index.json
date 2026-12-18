@@ -1,0 +1,37 @@
+{
+  "engine": {
+    "repository": "d-addison/luminumbra",
+    "revision": "c5285042e1b5ee30417a412a2f91ff4a32f1c363"
+  },
+  "fixtures": [
+    {
+      "file": "config-positions.json",
+      "sha256": "a7c8bc473a545be13a608c151632a5ddb5694bed99306afc2e9b4ccb17e6f0a2"
+    },
+    {
+      "file": "default-off.json",
+      "sha256": "fc20216411843fe11cc6c051519bcf4f014a9407bd9529b2a2903ddde4b011a1"
+    },
+    {
+      "file": "empty-default.json",
+      "sha256": "450f912e3644e4ba82b46b6fab40c86fd401302d47026085a743784d2ab8db73"
+    },
+    {
+      "file": "populated-continuation.json",
+      "sha256": "60b854cb3870d75d5aa63fd8a4c53933106852c319e93dd114cd3fbebc4e7e43"
+    },
+    {
+      "file": "populated-moving.json",
+      "sha256": "674dea1f9c22175ecb5c8488aa1a45c754c348b9adcefbcf333894f164db9025"
+    },
+    {
+      "file": "populated-water.json",
+      "sha256": "47d61735cad6a51f00830eed38335238c7d15ef61f0636df794b309d2ac0b698"
+    },
+    {
+      "file": "populated.json",
+      "sha256": "7a654dce883bdcd87b46635b97c00bf7e99e13c94faacbdfa682fdc71968103b"
+    }
+  ],
+  "schema": "luminumbra.game.engine-compat-index.v1"
+}

@@ -1,0 +1,1715 @@
+{
+  "arguments": [
+    "--populated-continuation",
+    "--seed",
+    "1337",
+    "--preset",
+    "default",
+    "--ticks",
+    "90"
+  ],
+  "case": "populated-continuation",
+  "engine": {
+    "repository": "d-addison/luminumbra",
+    "revision": "c5285042e1b5ee30417a412a2f91ff4a32f1c363"
+  },
+  "kind": "continuation",
+  "observed": {
+    "continued": {
+      "checkpoint": {
+        "ecology": "9b9c74edd7cdd31e",
+        "next_id": 3,
+        "projection": {
+          "entities": [
+            {
+              "components": {
+                "Coarse": {
+                  "data": {
+                    "age_cadences": 45,
+                    "courting_cadences": 0,
+                    "destination_x": 1,
+                    "destination_z": 0,
+                    "hunger_ppm": 0,
+                    "needs": [],
+                    "reproduce_cadences": 45,
+                    "reproduce_cooldown_cadences": 0,
+                    "thirst_ppm": 0,
+                    "tier": 1,
+                    "transition": 0,
+                    "travel_pending": true,
+                    "x_mm": 511850,
+                    "y_mm": 0,
+                    "z_mm": 256000
+                  },
+                  "version": 1
+                },
+                "Controller": {
+                  "data": {
+                    "physics_controlled": false
+                  },
+                  "version": 1
+                },
+                "Creature": {
+                  "data": {
+                    "eaten": false,
+                    "energy_bits": 1065353216,
+                    "hunger_bits": 0,
+                    "is_predator": false,
+                    "last_action": 0,
+                    "move_speed_bits": 1077936128,
+                    "species_id": 56165,
+                    "stamina_bits": 1065353216,
+                    "wish_x_bits": 0,
+                    "wish_z_bits": 0
+                  },
+                  "version": 1
+                },
+                "Genome": {
+                  "data": {
+                    "age_ticks": 0,
+                    "courting_ticks": 0,
+                    "female": false,
+                    "generation": 0,
+                    "hearing_range_bits": 1103101952,
+                    "hunger_threshold_bits": 1050253722,
+                    "move_speed_bits": 1077936128,
+                    "reproduce_cooldown": 17,
+                    "size_scale_bits": 1065353216,
+                    "vigilance_bits": 1056964608,
+                    "vision_cos_half_fov_bits": 1056964608,
+                    "vision_range_bits": 1101004800
+                  },
+                  "version": 1
+                },
+                "Region": {
+                  "data": {
+                    "owner_x": 0,
+                    "owner_z": 0,
+                    "persistent_id": 1,
+                    "region_stamp": 45
+                  },
+                  "version": 1
+                },
+                "Senses": {
+                  "data": {
+                    "nearest_food_source": {
+                      "id": 2,
+                      "kind": "creature"
+                    },
+                    "nearest_threat": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "nearest_water_source": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "threat_distance_bits": 3212836864
+                  },
+                  "version": 1
+                },
+                "Transform": {
+                  "data": {
+                    "position_x_bits": 1140845773,
+                    "position_y_bits": 0,
+                    "position_z_bits": 1132462080,
+                    "rotation_w_bits": 1065353216,
+                    "rotation_x_bits": 0,
+                    "rotation_y_bits": 0,
+                    "rotation_z_bits": 0,
+                    "scale_x_bits": 1065353216,
+                    "scale_y_bits": 1065353216,
+                    "scale_z_bits": 1065353216
+                  },
+                  "version": 1
+                }
+              },
+              "id": 1
+            },
+            {
+              "components": {
+                "Coarse": {
+                  "data": {
+                    "age_cadences": 45,
+                    "courting_cadences": 0,
+                    "destination_x": 0,
+                    "destination_z": 0,
+                    "hunger_ppm": 0,
+                    "needs": [],
+                    "reproduce_cadences": 45,
+                    "reproduce_cooldown_cadences": 0,
+                    "thirst_ppm": 0,
+                    "tier": 1,
+                    "transition": 0,
+                    "travel_pending": false,
+                    "x_mm": 450000,
+                    "y_mm": 0,
+                    "z_mm": 256000
+                  },
+                  "version": 1
+                },
+                "Controller": {
+                  "data": {
+                    "physics_controlled": false
+                  },
+                  "version": 1
+                },
+                "Creature": {
+                  "data": {
+                    "eaten": false,
+                    "energy_bits": 1065353216,
+                    "hunger_bits": 0,
+                    "is_predator": false,
+                    "last_action": 0,
+                    "move_speed_bits": 1077936128,
+                    "species_id": 56165,
+                    "stamina_bits": 1065353216,
+                    "wish_x_bits": 0,
+                    "wish_z_bits": 0
+                  },
+                  "version": 1
+                },
+                "Genome": {
+                  "data": {
+                    "age_ticks": 0,
+                    "courting_ticks": 0,
+                    "female": false,
+                    "generation": 0,
+                    "hearing_range_bits": 1103101952,
+                    "hunger_threshold_bits": 1050253722,
+                    "move_speed_bits": 1077936128,
+                    "reproduce_cooldown": 17,
+                    "size_scale_bits": 1065353216,
+                    "vigilance_bits": 1056964608,
+                    "vision_cos_half_fov_bits": 1056964608,
+                    "vision_range_bits": 1101004800
+                  },
+                  "version": 1
+                },
+                "Region": {
+                  "data": {
+                    "owner_x": 0,
+                    "owner_z": 0,
+                    "persistent_id": 2,
+                    "region_stamp": 45
+                  },
+                  "version": 1
+                },
+                "Senses": {
+                  "data": {
+                    "nearest_food_source": {
+                      "id": 1,
+                      "kind": "creature"
+                    },
+                    "nearest_threat": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "nearest_water_source": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "threat_distance_bits": 3212836864
+                  },
+                  "version": 1
+                },
+                "Transform": {
+                  "data": {
+                    "position_x_bits": 1138819072,
+                    "position_y_bits": 0,
+                    "position_z_bits": 1132462080,
+                    "rotation_w_bits": 1065353216,
+                    "rotation_x_bits": 0,
+                    "rotation_y_bits": 0,
+                    "rotation_z_bits": 0,
+                    "scale_x_bits": 1065353216,
+                    "scale_y_bits": 1065353216,
+                    "scale_z_bits": 1065353216
+                  },
+                  "version": 1
+                }
+              },
+              "id": 2
+            }
+          ],
+          "schema": "luminumbra.creature_entities.v1"
+        },
+        "tick": 45
+      },
+      "events": [
+        {
+          "from": [
+            0,
+            0
+          ],
+          "id": 1,
+          "tick": 1,
+          "tier_after": 1,
+          "tier_before": 0,
+          "to": [
+            0,
+            0
+          ]
+        },
+        {
+          "from": [
+            0,
+            0
+          ],
+          "id": 2,
+          "tick": 1,
+          "tier_after": 1,
+          "tier_before": 0,
+          "to": [
+            0,
+            0
+          ]
+        },
+        {
+          "from": [
+            0,
+            0
+          ],
+          "id": 1,
+          "tick": 47,
+          "tier_after": 1,
+          "tier_before": 1,
+          "to": [
+            1,
+            0
+          ]
+        },
+        {
+          "from": [
+            1,
+            0
+          ],
+          "id": 1,
+          "tick": 49,
+          "tier_after": 0,
+          "tier_before": 1,
+          "to": [
+            1,
+            0
+          ]
+        },
+        {
+          "from": [
+            0,
+            0
+          ],
+          "id": 2,
+          "tick": 49,
+          "tier_after": 0,
+          "tier_before": 1,
+          "to": [
+            0,
+            0
+          ]
+        }
+      ],
+      "final": {
+        "ecology": "5eae8a4377457fc8",
+        "next_id": 3,
+        "projection": {
+          "entities": [
+            {
+              "components": {
+                "Coarse": {
+                  "data": {
+                    "age_cadences": 48,
+                    "courting_cadences": 0,
+                    "destination_x": 1,
+                    "destination_z": 0,
+                    "hunger_ppm": 0,
+                    "needs": [],
+                    "reproduce_cadences": 48,
+                    "reproduce_cooldown_cadences": 0,
+                    "thirst_ppm": 0,
+                    "tier": 0,
+                    "transition": 0,
+                    "travel_pending": false,
+                    "x_mm": 512050,
+                    "y_mm": 0,
+                    "z_mm": 256000
+                  },
+                  "version": 1
+                },
+                "Controller": {
+                  "data": {
+                    "physics_controlled": false
+                  },
+                  "version": 1
+                },
+                "Creature": {
+                  "data": {
+                    "eaten": false,
+                    "energy_bits": 1065212306,
+                    "hunger_bits": 1021665347,
+                    "is_predator": false,
+                    "last_action": 0,
+                    "move_speed_bits": 1077936128,
+                    "species_id": 56165,
+                    "stamina_bits": 1063004408,
+                    "wish_x_bits": 1048927901,
+                    "wish_z_bits": 3225372254
+                  },
+                  "version": 1
+                },
+                "Genome": {
+                  "data": {
+                    "age_ticks": 42,
+                    "courting_ticks": 0,
+                    "female": false,
+                    "generation": 0,
+                    "hearing_range_bits": 1103101952,
+                    "hunger_threshold_bits": 1050253722,
+                    "move_speed_bits": 1077936128,
+                    "reproduce_cooldown": 0,
+                    "size_scale_bits": 1065353216,
+                    "vigilance_bits": 1056964608,
+                    "vision_cos_half_fov_bits": 1056964608,
+                    "vision_range_bits": 1101004800
+                  },
+                  "version": 1
+                },
+                "Region": {
+                  "data": {
+                    "owner_x": 1,
+                    "owner_z": 0,
+                    "persistent_id": 1,
+                    "region_stamp": 90
+                  },
+                  "version": 1
+                },
+                "Senses": {
+                  "data": {
+                    "nearest_food_source": {
+                      "id": 2,
+                      "kind": "creature"
+                    },
+                    "nearest_threat": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "nearest_water_source": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "threat_distance_bits": 3212836864
+                  },
+                  "version": 1
+                },
+                "Transform": {
+                  "data": {
+                    "position_x_bits": 1140857471,
+                    "position_y_bits": 0,
+                    "position_z_bits": 1132187862,
+                    "rotation_w_bits": 1065353216,
+                    "rotation_x_bits": 0,
+                    "rotation_y_bits": 0,
+                    "rotation_z_bits": 0,
+                    "scale_x_bits": 1065353216,
+                    "scale_y_bits": 1065353216,
+                    "scale_z_bits": 1065353216
+                  },
+                  "version": 1
+                }
+              },
+              "id": 1
+            },
+            {
+              "components": {
+                "Coarse": {
+                  "data": {
+                    "age_cadences": 48,
+                    "courting_cadences": 0,
+                    "destination_x": 0,
+                    "destination_z": 0,
+                    "hunger_ppm": 0,
+                    "needs": [],
+                    "reproduce_cadences": 48,
+                    "reproduce_cooldown_cadences": 0,
+                    "thirst_ppm": 0,
+                    "tier": 0,
+                    "transition": 0,
+                    "travel_pending": false,
+                    "x_mm": 450000,
+                    "y_mm": 0,
+                    "z_mm": 256000
+                  },
+                  "version": 1
+                },
+                "Controller": {
+                  "data": {
+                    "physics_controlled": false
+                  },
+                  "version": 1
+                },
+                "Creature": {
+                  "data": {
+                    "eaten": false,
+                    "energy_bits": 1065212306,
+                    "hunger_bits": 1021665347,
+                    "is_predator": false,
+                    "last_action": 0,
+                    "move_speed_bits": 1077936128,
+                    "species_id": 56165,
+                    "stamina_bits": 1063004408,
+                    "wish_x_bits": 1072275459,
+                    "wish_z_bits": 1075339414
+                  },
+                  "version": 1
+                },
+                "Genome": {
+                  "data": {
+                    "age_ticks": 42,
+                    "courting_ticks": 0,
+                    "female": false,
+                    "generation": 0,
+                    "hearing_range_bits": 1103101952,
+                    "hunger_threshold_bits": 1050253722,
+                    "move_speed_bits": 1077936128,
+                    "reproduce_cooldown": 0,
+                    "size_scale_bits": 1065353216,
+                    "vigilance_bits": 1056964608,
+                    "vision_cos_half_fov_bits": 1056964608,
+                    "vision_range_bits": 1101004800
+                  },
+                  "version": 1
+                },
+                "Region": {
+                  "data": {
+                    "owner_x": 0,
+                    "owner_z": 0,
+                    "persistent_id": 2,
+                    "region_stamp": 90
+                  },
+                  "version": 1
+                },
+                "Senses": {
+                  "data": {
+                    "nearest_food_source": {
+                      "id": 1,
+                      "kind": "creature"
+                    },
+                    "nearest_threat": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "nearest_water_source": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "threat_distance_bits": 3212836864
+                  },
+                  "version": 1
+                },
+                "Transform": {
+                  "data": {
+                    "position_x_bits": 1138902820,
+                    "position_y_bits": 0,
+                    "position_z_bits": 1132571322,
+                    "rotation_w_bits": 1065353216,
+                    "rotation_x_bits": 0,
+                    "rotation_y_bits": 0,
+                    "rotation_z_bits": 0,
+                    "scale_x_bits": 1065353216,
+                    "scale_y_bits": 1065353216,
+                    "scale_z_bits": 1065353216
+                  },
+                  "version": 1
+                }
+              },
+              "id": 2
+            }
+          ],
+          "schema": "luminumbra.creature_entities.v1"
+        },
+        "tick": 90
+      },
+      "initial": {
+        "ecology": "b9ca8001969094c4",
+        "next_id": 3,
+        "projection": {
+          "entities": [
+            {
+              "components": {
+                "Coarse": {
+                  "data": {
+                    "age_cadences": 0,
+                    "courting_cadences": 0,
+                    "destination_x": 0,
+                    "destination_z": 0,
+                    "hunger_ppm": 0,
+                    "needs": [],
+                    "reproduce_cadences": 0,
+                    "reproduce_cooldown_cadences": 0,
+                    "thirst_ppm": 0,
+                    "tier": 0,
+                    "transition": 0,
+                    "travel_pending": false,
+                    "x_mm": 0,
+                    "y_mm": 0,
+                    "z_mm": 0
+                  },
+                  "version": 1
+                },
+                "Controller": {
+                  "data": {
+                    "physics_controlled": false
+                  },
+                  "version": 1
+                },
+                "Creature": {
+                  "data": {
+                    "eaten": false,
+                    "energy_bits": 1065353216,
+                    "hunger_bits": 0,
+                    "is_predator": false,
+                    "last_action": 0,
+                    "move_speed_bits": 1077936128,
+                    "species_id": 56165,
+                    "stamina_bits": 1065353216,
+                    "wish_x_bits": 0,
+                    "wish_z_bits": 0
+                  },
+                  "version": 1
+                },
+                "Genome": {
+                  "data": {
+                    "age_ticks": 0,
+                    "courting_ticks": 0,
+                    "female": false,
+                    "generation": 0,
+                    "hearing_range_bits": 1103101952,
+                    "hunger_threshold_bits": 1050253722,
+                    "move_speed_bits": 1077936128,
+                    "reproduce_cooldown": 17,
+                    "size_scale_bits": 1065353216,
+                    "vigilance_bits": 1056964608,
+                    "vision_cos_half_fov_bits": 1056964608,
+                    "vision_range_bits": 1101004800
+                  },
+                  "version": 1
+                },
+                "Region": {
+                  "data": {
+                    "owner_x": 0,
+                    "owner_z": 0,
+                    "persistent_id": 1,
+                    "region_stamp": 0
+                  },
+                  "version": 1
+                },
+                "Senses": {
+                  "data": {
+                    "nearest_food_source": {
+                      "id": 2,
+                      "kind": "creature"
+                    },
+                    "nearest_threat": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "nearest_water_source": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "threat_distance_bits": 3212836864
+                  },
+                  "version": 1
+                },
+                "Transform": {
+                  "data": {
+                    "position_x_bits": 1140842496,
+                    "position_y_bits": 0,
+                    "position_z_bits": 1132462080,
+                    "rotation_w_bits": 1065353216,
+                    "rotation_x_bits": 0,
+                    "rotation_y_bits": 0,
+                    "rotation_z_bits": 0,
+                    "scale_x_bits": 1065353216,
+                    "scale_y_bits": 1065353216,
+                    "scale_z_bits": 1065353216
+                  },
+                  "version": 1
+                }
+              },
+              "id": 1
+            },
+            {
+              "components": {
+                "Coarse": {
+                  "data": {
+                    "age_cadences": 0,
+                    "courting_cadences": 0,
+                    "destination_x": 0,
+                    "destination_z": 0,
+                    "hunger_ppm": 0,
+                    "needs": [],
+                    "reproduce_cadences": 0,
+                    "reproduce_cooldown_cadences": 0,
+                    "thirst_ppm": 0,
+                    "tier": 0,
+                    "transition": 0,
+                    "travel_pending": false,
+                    "x_mm": 0,
+                    "y_mm": 0,
+                    "z_mm": 0
+                  },
+                  "version": 1
+                },
+                "Controller": {
+                  "data": {
+                    "physics_controlled": false
+                  },
+                  "version": 1
+                },
+                "Creature": {
+                  "data": {
+                    "eaten": false,
+                    "energy_bits": 1065353216,
+                    "hunger_bits": 0,
+                    "is_predator": false,
+                    "last_action": 0,
+                    "move_speed_bits": 1077936128,
+                    "species_id": 56165,
+                    "stamina_bits": 1065353216,
+                    "wish_x_bits": 0,
+                    "wish_z_bits": 0
+                  },
+                  "version": 1
+                },
+                "Genome": {
+                  "data": {
+                    "age_ticks": 0,
+                    "courting_ticks": 0,
+                    "female": false,
+                    "generation": 0,
+                    "hearing_range_bits": 1103101952,
+                    "hunger_threshold_bits": 1050253722,
+                    "move_speed_bits": 1077936128,
+                    "reproduce_cooldown": 17,
+                    "size_scale_bits": 1065353216,
+                    "vigilance_bits": 1056964608,
+                    "vision_cos_half_fov_bits": 1056964608,
+                    "vision_range_bits": 1101004800
+                  },
+                  "version": 1
+                },
+                "Region": {
+                  "data": {
+                    "owner_x": 0,
+                    "owner_z": 0,
+                    "persistent_id": 2,
+                    "region_stamp": 0
+                  },
+                  "version": 1
+                },
+                "Senses": {
+                  "data": {
+                    "nearest_food_source": {
+                      "id": 1,
+                      "kind": "creature"
+                    },
+                    "nearest_threat": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "nearest_water_source": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "threat_distance_bits": 3212836864
+                  },
+                  "version": 1
+                },
+                "Transform": {
+                  "data": {
+                    "position_x_bits": 1138819072,
+                    "position_y_bits": 0,
+                    "position_z_bits": 1132462080,
+                    "rotation_w_bits": 1065353216,
+                    "rotation_x_bits": 0,
+                    "rotation_y_bits": 0,
+                    "rotation_z_bits": 0,
+                    "scale_x_bits": 1065353216,
+                    "scale_y_bits": 1065353216,
+                    "scale_z_bits": 1065353216
+                  },
+                  "version": 1
+                }
+              },
+              "id": 2
+            }
+          ],
+          "schema": "luminumbra.creature_entities.v1"
+        },
+        "tick": 0
+      },
+      "restored": {
+        "ecology": "9b9c74edd7cdd31e",
+        "next_id": 3,
+        "projection": {
+          "entities": [
+            {
+              "components": {
+                "Coarse": {
+                  "data": {
+                    "age_cadences": 45,
+                    "courting_cadences": 0,
+                    "destination_x": 1,
+                    "destination_z": 0,
+                    "hunger_ppm": 0,
+                    "needs": [],
+                    "reproduce_cadences": 45,
+                    "reproduce_cooldown_cadences": 0,
+                    "thirst_ppm": 0,
+                    "tier": 1,
+                    "transition": 0,
+                    "travel_pending": true,
+                    "x_mm": 511850,
+                    "y_mm": 0,
+                    "z_mm": 256000
+                  },
+                  "version": 1
+                },
+                "Controller": {
+                  "data": {
+                    "physics_controlled": false
+                  },
+                  "version": 1
+                },
+                "Creature": {
+                  "data": {
+                    "eaten": false,
+                    "energy_bits": 1065353216,
+                    "hunger_bits": 0,
+                    "is_predator": false,
+                    "last_action": 0,
+                    "move_speed_bits": 1077936128,
+                    "species_id": 56165,
+                    "stamina_bits": 1065353216,
+                    "wish_x_bits": 0,
+                    "wish_z_bits": 0
+                  },
+                  "version": 1
+                },
+                "Genome": {
+                  "data": {
+                    "age_ticks": 0,
+                    "courting_ticks": 0,
+                    "female": false,
+                    "generation": 0,
+                    "hearing_range_bits": 1103101952,
+                    "hunger_threshold_bits": 1050253722,
+                    "move_speed_bits": 1077936128,
+                    "reproduce_cooldown": 17,
+                    "size_scale_bits": 1065353216,
+                    "vigilance_bits": 1056964608,
+                    "vision_cos_half_fov_bits": 1056964608,
+                    "vision_range_bits": 1101004800
+                  },
+                  "version": 1
+                },
+                "Region": {
+                  "data": {
+                    "owner_x": 0,
+                    "owner_z": 0,
+                    "persistent_id": 1,
+                    "region_stamp": 45
+                  },
+                  "version": 1
+                },
+                "Senses": {
+                  "data": {
+                    "nearest_food_source": {
+                      "id": 2,
+                      "kind": "creature"
+                    },
+                    "nearest_threat": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "nearest_water_source": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "threat_distance_bits": 3212836864
+                  },
+                  "version": 1
+                },
+                "Transform": {
+                  "data": {
+                    "position_x_bits": 1140845773,
+                    "position_y_bits": 0,
+                    "position_z_bits": 1132462080,
+                    "rotation_w_bits": 1065353216,
+                    "rotation_x_bits": 0,
+                    "rotation_y_bits": 0,
+                    "rotation_z_bits": 0,
+                    "scale_x_bits": 1065353216,
+                    "scale_y_bits": 1065353216,
+                    "scale_z_bits": 1065353216
+                  },
+                  "version": 1
+                }
+              },
+              "id": 1
+            },
+            {
+              "components": {
+                "Coarse": {
+                  "data": {
+                    "age_cadences": 45,
+                    "courting_cadences": 0,
+                    "destination_x": 0,
+                    "destination_z": 0,
+                    "hunger_ppm": 0,
+                    "needs": [],
+                    "reproduce_cadences": 45,
+                    "reproduce_cooldown_cadences": 0,
+                    "thirst_ppm": 0,
+                    "tier": 1,
+                    "transition": 0,
+                    "travel_pending": false,
+                    "x_mm": 450000,
+                    "y_mm": 0,
+                    "z_mm": 256000
+                  },
+                  "version": 1
+                },
+                "Controller": {
+                  "data": {
+                    "physics_controlled": false
+                  },
+                  "version": 1
+                },
+                "Creature": {
+                  "data": {
+                    "eaten": false,
+                    "energy_bits": 1065353216,
+                    "hunger_bits": 0,
+                    "is_predator": false,
+                    "last_action": 0,
+                    "move_speed_bits": 1077936128,
+                    "species_id": 56165,
+                    "stamina_bits": 1065353216,
+                    "wish_x_bits": 0,
+                    "wish_z_bits": 0
+                  },
+                  "version": 1
+                },
+                "Genome": {
+                  "data": {
+                    "age_ticks": 0,
+                    "courting_ticks": 0,
+                    "female": false,
+                    "generation": 0,
+                    "hearing_range_bits": 1103101952,
+                    "hunger_threshold_bits": 1050253722,
+                    "move_speed_bits": 1077936128,
+                    "reproduce_cooldown": 17,
+                    "size_scale_bits": 1065353216,
+                    "vigilance_bits": 1056964608,
+                    "vision_cos_half_fov_bits": 1056964608,
+                    "vision_range_bits": 1101004800
+                  },
+                  "version": 1
+                },
+                "Region": {
+                  "data": {
+                    "owner_x": 0,
+                    "owner_z": 0,
+                    "persistent_id": 2,
+                    "region_stamp": 45
+                  },
+                  "version": 1
+                },
+                "Senses": {
+                  "data": {
+                    "nearest_food_source": {
+                      "id": 1,
+                      "kind": "creature"
+                    },
+                    "nearest_threat": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "nearest_water_source": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "threat_distance_bits": 3212836864
+                  },
+                  "version": 1
+                },
+                "Transform": {
+                  "data": {
+                    "position_x_bits": 1138819072,
+                    "position_y_bits": 0,
+                    "position_z_bits": 1132462080,
+                    "rotation_w_bits": 1065353216,
+                    "rotation_x_bits": 0,
+                    "rotation_y_bits": 0,
+                    "rotation_z_bits": 0,
+                    "scale_x_bits": 1065353216,
+                    "scale_y_bits": 1065353216,
+                    "scale_z_bits": 1065353216
+                  },
+                  "version": 1
+                }
+              },
+              "id": 2
+            }
+          ],
+          "schema": "luminumbra.creature_entities.v1"
+        },
+        "tick": 45
+      }
+    },
+    "schema": "luminumbra.populated_continuation.v1",
+    "tick_rate_hz": 30,
+    "ticks": 90,
+    "uninterrupted": {
+      "checkpoint": {
+        "ecology": "9b9c74edd7cdd31e",
+        "next_id": 3,
+        "projection": {
+          "entities": [
+            {
+              "components": {
+                "Coarse": {
+                  "data": {
+                    "age_cadences": 45,
+                    "courting_cadences": 0,
+                    "destination_x": 1,
+                    "destination_z": 0,
+                    "hunger_ppm": 0,
+                    "needs": [],
+                    "reproduce_cadences": 45,
+                    "reproduce_cooldown_cadences": 0,
+                    "thirst_ppm": 0,
+                    "tier": 1,
+                    "transition": 0,
+                    "travel_pending": true,
+                    "x_mm": 511850,
+                    "y_mm": 0,
+                    "z_mm": 256000
+                  },
+                  "version": 1
+                },
+                "Controller": {
+                  "data": {
+                    "physics_controlled": false
+                  },
+                  "version": 1
+                },
+                "Creature": {
+                  "data": {
+                    "eaten": false,
+                    "energy_bits": 1065353216,
+                    "hunger_bits": 0,
+                    "is_predator": false,
+                    "last_action": 0,
+                    "move_speed_bits": 1077936128,
+                    "species_id": 56165,
+                    "stamina_bits": 1065353216,
+                    "wish_x_bits": 0,
+                    "wish_z_bits": 0
+                  },
+                  "version": 1
+                },
+                "Genome": {
+                  "data": {
+                    "age_ticks": 0,
+                    "courting_ticks": 0,
+                    "female": false,
+                    "generation": 0,
+                    "hearing_range_bits": 1103101952,
+                    "hunger_threshold_bits": 1050253722,
+                    "move_speed_bits": 1077936128,
+                    "reproduce_cooldown": 17,
+                    "size_scale_bits": 1065353216,
+                    "vigilance_bits": 1056964608,
+                    "vision_cos_half_fov_bits": 1056964608,
+                    "vision_range_bits": 1101004800
+                  },
+                  "version": 1
+                },
+                "Region": {
+                  "data": {
+                    "owner_x": 0,
+                    "owner_z": 0,
+                    "persistent_id": 1,
+                    "region_stamp": 45
+                  },
+                  "version": 1
+                },
+                "Senses": {
+                  "data": {
+                    "nearest_food_source": {
+                      "id": 2,
+                      "kind": "creature"
+                    },
+                    "nearest_threat": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "nearest_water_source": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "threat_distance_bits": 3212836864
+                  },
+                  "version": 1
+                },
+                "Transform": {
+                  "data": {
+                    "position_x_bits": 1140845773,
+                    "position_y_bits": 0,
+                    "position_z_bits": 1132462080,
+                    "rotation_w_bits": 1065353216,
+                    "rotation_x_bits": 0,
+                    "rotation_y_bits": 0,
+                    "rotation_z_bits": 0,
+                    "scale_x_bits": 1065353216,
+                    "scale_y_bits": 1065353216,
+                    "scale_z_bits": 1065353216
+                  },
+                  "version": 1
+                }
+              },
+              "id": 1
+            },
+            {
+              "components": {
+                "Coarse": {
+                  "data": {
+                    "age_cadences": 45,
+                    "courting_cadences": 0,
+                    "destination_x": 0,
+                    "destination_z": 0,
+                    "hunger_ppm": 0,
+                    "needs": [],
+                    "reproduce_cadences": 45,
+                    "reproduce_cooldown_cadences": 0,
+                    "thirst_ppm": 0,
+                    "tier": 1,
+                    "transition": 0,
+                    "travel_pending": false,
+                    "x_mm": 450000,
+                    "y_mm": 0,
+                    "z_mm": 256000
+                  },
+                  "version": 1
+                },
+                "Controller": {
+                  "data": {
+                    "physics_controlled": false
+                  },
+                  "version": 1
+                },
+                "Creature": {
+                  "data": {
+                    "eaten": false,
+                    "energy_bits": 1065353216,
+                    "hunger_bits": 0,
+                    "is_predator": false,
+                    "last_action": 0,
+                    "move_speed_bits": 1077936128,
+                    "species_id": 56165,
+                    "stamina_bits": 1065353216,
+                    "wish_x_bits": 0,
+                    "wish_z_bits": 0
+                  },
+                  "version": 1
+                },
+                "Genome": {
+                  "data": {
+                    "age_ticks": 0,
+                    "courting_ticks": 0,
+                    "female": false,
+                    "generation": 0,
+                    "hearing_range_bits": 1103101952,
+                    "hunger_threshold_bits": 1050253722,
+                    "move_speed_bits": 1077936128,
+                    "reproduce_cooldown": 17,
+                    "size_scale_bits": 1065353216,
+                    "vigilance_bits": 1056964608,
+                    "vision_cos_half_fov_bits": 1056964608,
+                    "vision_range_bits": 1101004800
+                  },
+                  "version": 1
+                },
+                "Region": {
+                  "data": {
+                    "owner_x": 0,
+                    "owner_z": 0,
+                    "persistent_id": 2,
+                    "region_stamp": 45
+                  },
+                  "version": 1
+                },
+                "Senses": {
+                  "data": {
+                    "nearest_food_source": {
+                      "id": 1,
+                      "kind": "creature"
+                    },
+                    "nearest_threat": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "nearest_water_source": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "threat_distance_bits": 3212836864
+                  },
+                  "version": 1
+                },
+                "Transform": {
+                  "data": {
+                    "position_x_bits": 1138819072,
+                    "position_y_bits": 0,
+                    "position_z_bits": 1132462080,
+                    "rotation_w_bits": 1065353216,
+                    "rotation_x_bits": 0,
+                    "rotation_y_bits": 0,
+                    "rotation_z_bits": 0,
+                    "scale_x_bits": 1065353216,
+                    "scale_y_bits": 1065353216,
+                    "scale_z_bits": 1065353216
+                  },
+                  "version": 1
+                }
+              },
+              "id": 2
+            }
+          ],
+          "schema": "luminumbra.creature_entities.v1"
+        },
+        "tick": 45
+      },
+      "events": [
+        {
+          "from": [
+            0,
+            0
+          ],
+          "id": 1,
+          "tick": 1,
+          "tier_after": 1,
+          "tier_before": 0,
+          "to": [
+            0,
+            0
+          ]
+        },
+        {
+          "from": [
+            0,
+            0
+          ],
+          "id": 2,
+          "tick": 1,
+          "tier_after": 1,
+          "tier_before": 0,
+          "to": [
+            0,
+            0
+          ]
+        },
+        {
+          "from": [
+            0,
+            0
+          ],
+          "id": 1,
+          "tick": 47,
+          "tier_after": 1,
+          "tier_before": 1,
+          "to": [
+            1,
+            0
+          ]
+        },
+        {
+          "from": [
+            1,
+            0
+          ],
+          "id": 1,
+          "tick": 49,
+          "tier_after": 0,
+          "tier_before": 1,
+          "to": [
+            1,
+            0
+          ]
+        },
+        {
+          "from": [
+            0,
+            0
+          ],
+          "id": 2,
+          "tick": 49,
+          "tier_after": 0,
+          "tier_before": 1,
+          "to": [
+            0,
+            0
+          ]
+        }
+      ],
+      "final": {
+        "ecology": "5eae8a4377457fc8",
+        "next_id": 3,
+        "projection": {
+          "entities": [
+            {
+              "components": {
+                "Coarse": {
+                  "data": {
+                    "age_cadences": 48,
+                    "courting_cadences": 0,
+                    "destination_x": 1,
+                    "destination_z": 0,
+                    "hunger_ppm": 0,
+                    "needs": [],
+                    "reproduce_cadences": 48,
+                    "reproduce_cooldown_cadences": 0,
+                    "thirst_ppm": 0,
+                    "tier": 0,
+                    "transition": 0,
+                    "travel_pending": false,
+                    "x_mm": 512050,
+                    "y_mm": 0,
+                    "z_mm": 256000
+                  },
+                  "version": 1
+                },
+                "Controller": {
+                  "data": {
+                    "physics_controlled": false
+                  },
+                  "version": 1
+                },
+                "Creature": {
+                  "data": {
+                    "eaten": false,
+                    "energy_bits": 1065212306,
+                    "hunger_bits": 1021665347,
+                    "is_predator": false,
+                    "last_action": 0,
+                    "move_speed_bits": 1077936128,
+                    "species_id": 56165,
+                    "stamina_bits": 1063004408,
+                    "wish_x_bits": 1048927901,
+                    "wish_z_bits": 3225372254
+                  },
+                  "version": 1
+                },
+                "Genome": {
+                  "data": {
+                    "age_ticks": 42,
+                    "courting_ticks": 0,
+                    "female": false,
+                    "generation": 0,
+                    "hearing_range_bits": 1103101952,
+                    "hunger_threshold_bits": 1050253722,
+                    "move_speed_bits": 1077936128,
+                    "reproduce_cooldown": 0,
+                    "size_scale_bits": 1065353216,
+                    "vigilance_bits": 1056964608,
+                    "vision_cos_half_fov_bits": 1056964608,
+                    "vision_range_bits": 1101004800
+                  },
+                  "version": 1
+                },
+                "Region": {
+                  "data": {
+                    "owner_x": 1,
+                    "owner_z": 0,
+                    "persistent_id": 1,
+                    "region_stamp": 90
+                  },
+                  "version": 1
+                },
+                "Senses": {
+                  "data": {
+                    "nearest_food_source": {
+                      "id": 2,
+                      "kind": "creature"
+                    },
+                    "nearest_threat": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "nearest_water_source": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "threat_distance_bits": 3212836864
+                  },
+                  "version": 1
+                },
+                "Transform": {
+                  "data": {
+                    "position_x_bits": 1140857471,
+                    "position_y_bits": 0,
+                    "position_z_bits": 1132187862,
+                    "rotation_w_bits": 1065353216,
+                    "rotation_x_bits": 0,
+                    "rotation_y_bits": 0,
+                    "rotation_z_bits": 0,
+                    "scale_x_bits": 1065353216,
+                    "scale_y_bits": 1065353216,
+                    "scale_z_bits": 1065353216
+                  },
+                  "version": 1
+                }
+              },
+              "id": 1
+            },
+            {
+              "components": {
+                "Coarse": {
+                  "data": {
+                    "age_cadences": 48,
+                    "courting_cadences": 0,
+                    "destination_x": 0,
+                    "destination_z": 0,
+                    "hunger_ppm": 0,
+                    "needs": [],
+                    "reproduce_cadences": 48,
+                    "reproduce_cooldown_cadences": 0,
+                    "thirst_ppm": 0,
+                    "tier": 0,
+                    "transition": 0,
+                    "travel_pending": false,
+                    "x_mm": 450000,
+                    "y_mm": 0,
+                    "z_mm": 256000
+                  },
+                  "version": 1
+                },
+                "Controller": {
+                  "data": {
+                    "physics_controlled": false
+                  },
+                  "version": 1
+                },
+                "Creature": {
+                  "data": {
+                    "eaten": false,
+                    "energy_bits": 1065212306,
+                    "hunger_bits": 1021665347,
+                    "is_predator": false,
+                    "last_action": 0,
+                    "move_speed_bits": 1077936128,
+                    "species_id": 56165,
+                    "stamina_bits": 1063004408,
+                    "wish_x_bits": 1072275459,
+                    "wish_z_bits": 1075339414
+                  },
+                  "version": 1
+                },
+                "Genome": {
+                  "data": {
+                    "age_ticks": 42,
+                    "courting_ticks": 0,
+                    "female": false,
+                    "generation": 0,
+                    "hearing_range_bits": 1103101952,
+                    "hunger_threshold_bits": 1050253722,
+                    "move_speed_bits": 1077936128,
+                    "reproduce_cooldown": 0,
+                    "size_scale_bits": 1065353216,
+                    "vigilance_bits": 1056964608,
+                    "vision_cos_half_fov_bits": 1056964608,
+                    "vision_range_bits": 1101004800
+                  },
+                  "version": 1
+                },
+                "Region": {
+                  "data": {
+                    "owner_x": 0,
+                    "owner_z": 0,
+                    "persistent_id": 2,
+                    "region_stamp": 90
+                  },
+                  "version": 1
+                },
+                "Senses": {
+                  "data": {
+                    "nearest_food_source": {
+                      "id": 1,
+                      "kind": "creature"
+                    },
+                    "nearest_threat": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "nearest_water_source": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "threat_distance_bits": 3212836864
+                  },
+                  "version": 1
+                },
+                "Transform": {
+                  "data": {
+                    "position_x_bits": 1138902820,
+                    "position_y_bits": 0,
+                    "position_z_bits": 1132571322,
+                    "rotation_w_bits": 1065353216,
+                    "rotation_x_bits": 0,
+                    "rotation_y_bits": 0,
+                    "rotation_z_bits": 0,
+                    "scale_x_bits": 1065353216,
+                    "scale_y_bits": 1065353216,
+                    "scale_z_bits": 1065353216
+                  },
+                  "version": 1
+                }
+              },
+              "id": 2
+            }
+          ],
+          "schema": "luminumbra.creature_entities.v1"
+        },
+        "tick": 90
+      },
+      "initial": {
+        "ecology": "b9ca8001969094c4",
+        "next_id": 3,
+        "projection": {
+          "entities": [
+            {
+              "components": {
+                "Coarse": {
+                  "data": {
+                    "age_cadences": 0,
+                    "courting_cadences": 0,
+                    "destination_x": 0,
+                    "destination_z": 0,
+                    "hunger_ppm": 0,
+                    "needs": [],
+                    "reproduce_cadences": 0,
+                    "reproduce_cooldown_cadences": 0,
+                    "thirst_ppm": 0,
+                    "tier": 0,
+                    "transition": 0,
+                    "travel_pending": false,
+                    "x_mm": 0,
+                    "y_mm": 0,
+                    "z_mm": 0
+                  },
+                  "version": 1
+                },
+                "Controller": {
+                  "data": {
+                    "physics_controlled": false
+                  },
+                  "version": 1
+                },
+                "Creature": {
+                  "data": {
+                    "eaten": false,
+                    "energy_bits": 1065353216,
+                    "hunger_bits": 0,
+                    "is_predator": false,
+                    "last_action": 0,
+                    "move_speed_bits": 1077936128,
+                    "species_id": 56165,
+                    "stamina_bits": 1065353216,
+                    "wish_x_bits": 0,
+                    "wish_z_bits": 0
+                  },
+                  "version": 1
+                },
+                "Genome": {
+                  "data": {
+                    "age_ticks": 0,
+                    "courting_ticks": 0,
+                    "female": false,
+                    "generation": 0,
+                    "hearing_range_bits": 1103101952,
+                    "hunger_threshold_bits": 1050253722,
+                    "move_speed_bits": 1077936128,
+                    "reproduce_cooldown": 17,
+                    "size_scale_bits": 1065353216,
+                    "vigilance_bits": 1056964608,
+                    "vision_cos_half_fov_bits": 1056964608,
+                    "vision_range_bits": 1101004800
+                  },
+                  "version": 1
+                },
+                "Region": {
+                  "data": {
+                    "owner_x": 0,
+                    "owner_z": 0,
+                    "persistent_id": 1,
+                    "region_stamp": 0
+                  },
+                  "version": 1
+                },
+                "Senses": {
+                  "data": {
+                    "nearest_food_source": {
+                      "id": 2,
+                      "kind": "creature"
+                    },
+                    "nearest_threat": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "nearest_water_source": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "threat_distance_bits": 3212836864
+                  },
+                  "version": 1
+                },
+                "Transform": {
+                  "data": {
+                    "position_x_bits": 1140842496,
+                    "position_y_bits": 0,
+                    "position_z_bits": 1132462080,
+                    "rotation_w_bits": 1065353216,
+                    "rotation_x_bits": 0,
+                    "rotation_y_bits": 0,
+                    "rotation_z_bits": 0,
+                    "scale_x_bits": 1065353216,
+                    "scale_y_bits": 1065353216,
+                    "scale_z_bits": 1065353216
+                  },
+                  "version": 1
+                }
+              },
+              "id": 1
+            },
+            {
+              "components": {
+                "Coarse": {
+                  "data": {
+                    "age_cadences": 0,
+                    "courting_cadences": 0,
+                    "destination_x": 0,
+                    "destination_z": 0,
+                    "hunger_ppm": 0,
+                    "needs": [],
+                    "reproduce_cadences": 0,
+                    "reproduce_cooldown_cadences": 0,
+                    "thirst_ppm": 0,
+                    "tier": 0,
+                    "transition": 0,
+                    "travel_pending": false,
+                    "x_mm": 0,
+                    "y_mm": 0,
+                    "z_mm": 0
+                  },
+                  "version": 1
+                },
+                "Controller": {
+                  "data": {
+                    "physics_controlled": false
+                  },
+                  "version": 1
+                },
+                "Creature": {
+                  "data": {
+                    "eaten": false,
+                    "energy_bits": 1065353216,
+                    "hunger_bits": 0,
+                    "is_predator": false,
+                    "last_action": 0,
+                    "move_speed_bits": 1077936128,
+                    "species_id": 56165,
+                    "stamina_bits": 1065353216,
+                    "wish_x_bits": 0,
+                    "wish_z_bits": 0
+                  },
+                  "version": 1
+                },
+                "Genome": {
+                  "data": {
+                    "age_ticks": 0,
+                    "courting_ticks": 0,
+                    "female": false,
+                    "generation": 0,
+                    "hearing_range_bits": 1103101952,
+                    "hunger_threshold_bits": 1050253722,
+                    "move_speed_bits": 1077936128,
+                    "reproduce_cooldown": 17,
+                    "size_scale_bits": 1065353216,
+                    "vigilance_bits": 1056964608,
+                    "vision_cos_half_fov_bits": 1056964608,
+                    "vision_range_bits": 1101004800
+                  },
+                  "version": 1
+                },
+                "Region": {
+                  "data": {
+                    "owner_x": 0,
+                    "owner_z": 0,
+                    "persistent_id": 2,
+                    "region_stamp": 0
+                  },
+                  "version": 1
+                },
+                "Senses": {
+                  "data": {
+                    "nearest_food_source": {
+                      "id": 1,
+                      "kind": "creature"
+                    },
+                    "nearest_threat": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "nearest_water_source": {
+                      "id": 0,
+                      "kind": "null"
+                    },
+                    "threat_distance_bits": 3212836864
+                  },
+                  "version": 1
+                },
+                "Transform": {
+                  "data": {
+                    "position_x_bits": 1138819072,
+                    "position_y_bits": 0,
+                    "position_z_bits": 1132462080,
+                    "rotation_w_bits": 1065353216,
+                    "rotation_x_bits": 0,
+                    "rotation_y_bits": 0,
+                    "rotation_z_bits": 0,
+                    "scale_x_bits": 1065353216,
+                    "scale_y_bits": 1065353216,
+                    "scale_z_bits": 1065353216
+                  },
+                  "version": 1
+                }
+              },
+              "id": 2
+            }
+          ],
+          "schema": "luminumbra.creature_entities.v1"
+        },
+        "tick": 0
+      }
+    }
+  },
+  "observed_sha256": "2004057024a5840936a548f47a9d8d74bcfaaba844294f2f25b1c8ba85517f15",
+  "pins": "Two admitted creatures saved at the midpoint, reloaded and continued: ecology sub-hash, persistent ids, creature projection and region transitions must equal the uninterrupted run.",
+  "processes_compared": 2,
+  "producer": "luminumbra_server_app",
+  "schema": "luminumbra.game.engine-compat-run.v1"
+}
