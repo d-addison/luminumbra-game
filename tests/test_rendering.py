@@ -344,7 +344,7 @@ class CrossFileTest(unittest.TestCase):
                 shutil.copyfile(ROOT / rel, dest)
             settings = json.loads((Path(tmp) / rendering.SETTINGS_PATH).read_text("utf-8"))
             settings["presets"] = [p for p in settings["presets"] if p["id"] != "vista"]
-            (Path(tmp) / rendering.SETTINGS_PATH).write_text(json.dumps(settings, indent=2) + "\n", "utf-8")
+            (Path(tmp) / rendering.SETTINGS_PATH).write_text(json.dumps(settings, indent=2) + "\n", "utf-8", newline="\n")
             with self.assertRaisesRegex(SchemaError, "unknown value 'vista'"):
                 rendering.check_scene_acceptance(load_json_file(Path(tmp) / rendering.SCENES_PATH), tmp)
 
