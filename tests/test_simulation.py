@@ -34,11 +34,15 @@ class SimulationTests(unittest.TestCase):
         schemas, _ = discover()
         self.assertIs(schemas[sim.POLICY_SCHEMA], sim.validate_policy)
         self.assertIs(schemas[sim.POPULATION_SCHEMA], sim.validate_population)
-        self.assertEqual(sim.parse_policy((ROOT / sim.POLICY_PATH).read_bytes(), self.inventory), sim.empty_policy())
-        self.assertEqual(sim.parse_population((ROOT / sim.POPULATION_PATH).read_bytes(), self.inventory), self.population)
+        shipping = sim.parse_policy((ROOT / sim.POLICY_PATH).read_bytes(), self.inventory)
+        self.assertFalse(sim.is_unauthored(shipping))
+        self.assertIs(sim.check_shipping_policy(shipping, self.inventory), shipping)
+        shipped = sim.parse_population((ROOT / sim.POPULATION_PATH).read_bytes(), self.inventory)
+        self.assertLessEqual({r["species"] for r in shipped["rules"]}, set(shipping["creature_species"]))
+        sim.parse_population((FIXTURES / "valid-population.json").read_bytes(), self.inventory)
         self.assertEqual(validate_content.validate_tree(str(ROOT), True, False), [])
         ctx = Context(str(ROOT), True, False)
-        self.assertIn("remain empty", sim.validate_policy(sim.POLICY_PATH, self.policy, ctx)[0])
+        self.assertIn("must allow every pinned creature", sim.validate_policy(sim.POLICY_PATH, self.policy, ctx)[0])
         self.assertTrue(sim.validate_population("content/other.json", self.population, ctx))
 
     def test_dedicated_fixtures(self):
@@ -59,7 +63,7 @@ class SimulationTests(unittest.TestCase):
 
     def test_every_policy_numeric_boundary_and_type(self):
         for key, species, fields in (("creature_species", "grovestrider", sim.CREATURE_FIELDS),
-                                      ("plant_species", "wheat", sim.PLANT_FIELDS)):
+                                      ("plant_species", "annual", sim.PLANT_FIELDS)):
             for field, (low, high) in fields.items():
                 for value in (low, high):
                     obj = copy.deepcopy(self.policy)
@@ -94,7 +98,7 @@ class SimulationTests(unittest.TestCase):
                     continue
                 with self.assertRaises(SchemaError):
                     sim.check_policy(obj, self.inventory)
-        for collection, species in (("creature_species", "grovestrider"), ("plant_species", "wheat")):
+        for collection, species in (("creature_species", "grovestrider"), ("plant_species", "annual")):
             for field in self.policy[collection][species]:
                 obj = copy.deepcopy(self.policy)
                 del obj[collection][species][field]
@@ -168,8 +172,9 @@ class SimulationTests(unittest.TestCase):
         self.assertFalse(sim.is_unauthored(plants_only))
         ctx = Context(str(ROOT), True, False)
         for obj in (capped, plants_only):
-            self.assertIn("remain empty", sim.validate_policy(sim.POLICY_PATH, obj, ctx)[0])
-        self.assertEqual(sim.validate_policy(sim.POLICY_PATH, without_plants, ctx), [])
+            self.assertIn("must allow every pinned creature", sim.validate_policy(sim.POLICY_PATH, obj, ctx)[0])
+        for obj in (sim.empty_policy(), without_plants):
+            self.assertIn("must be authored", sim.validate_policy(sim.POLICY_PATH, obj, ctx)[0])
 
     def test_complete_policy_inventory_entry_bounds(self):
         obj = sim.empty_policy()
@@ -179,7 +184,7 @@ class SimulationTests(unittest.TestCase):
                                for row in self.inventory[kind]}
         sim.check_policy(obj, self.inventory)
         self.assertEqual(len(obj["creature_species"]), 10)
-        self.assertEqual(len(obj["plant_species"]), 6)
+        self.assertEqual(len(obj["plant_species"]), 2)
         for key in ("creature_species", "plant_species"):
             candidate = copy.deepcopy(obj); candidate[key]["extra"] = {}
             with self.assertRaisesRegex(SchemaError, "entry limit"):
@@ -305,10 +310,10 @@ class SpeciesInventoryTests(unittest.TestCase):
 
     def test_pinned_names_expected_ids_and_provenance(self):
         inventory = load_inventory(ROOT)
-        self.assertEqual(inventory["engine_revision"], "4c15419e9ba064c94e2933df73106991d92f1623")
+        self.assertEqual(inventory["engine_revision"], "fe22e6bb8eb7a5acbb05586103d85502755e56c9")
         self.assertEqual([r["name"] for r in inventory["creatures"]],
                          ["ashen_corvid", "dusk_heron", "ember_skink", "glimmer_finch", "gloomstalker", "grovestrider", "lumen_moth", "mire_lurker", "ridgeback_stalker", "tide_grazer"])
-        self.assertEqual([r["name"] for r in inventory["plants"]], ["frostberry", "maize", "moonpetal", "oak", "sungourd", "wheat"])
+        self.assertEqual([r["name"] for r in inventory["plants"]], ["annual", "perennial"])
         for kind in ("creatures", "plants"):
             for row in inventory[kind]:
                 self.assertEqual(species_id(row["name"]), row["species_id"])
@@ -339,6 +344,81 @@ class SpeciesInventoryTests(unittest.TestCase):
             path.write_bytes(original)
             extra = path.parent / "new.json"; extra.write_bytes(b'{}\n')
             with self.assertRaisesRegex(SchemaError, "file set changed"): verify_engine_sources(inventory, engine)
+
+
+class ShippingPolicyTests(unittest.TestCase):
+    """#31: the authored distant policy ships; its first-pass rates are pinned here."""
+
+    FIRST_PASS = {
+        # name: (coarse_need_rate_ppm, coarse_travel_m_per_cadence, promote_distance_m,
+        #        lifespan_cadences, reproduce_cadences); all first-pass and tunable.
+        "ashen_corvid": (12, 2, 320, 108000, 18000),
+        "dusk_heron": (12, 2, 320, 108000, 18000),
+        "ember_skink": (16, 1, 192, 72000, 9000),
+        "glimmer_finch": (16, 2, 192, 72000, 9000),
+        "gloomstalker": (8, 1, 512, 162000, 0),
+        "grovestrider": (10, 1, 512, 108000, 18000),
+        "lumen_moth": (16, 1, 192, 72000, 9000),
+        "mire_lurker": (8, 1, 512, 162000, 0),
+        "ridgeback_stalker": (8, 1, 512, 162000, 0),
+        "tide_grazer": (10, 1, 512, 108000, 18000),
+    }
+
+    def setUp(self):
+        self.inventory = load_inventory(ROOT)
+        self.shipping = sim.parse_policy((ROOT / sim.POLICY_PATH).read_bytes(), self.inventory)
+
+    def test_first_pass_values_are_pinned(self):
+        self.assertEqual(list(sim.CREATURE_FIELDS),
+                         ["coarse_need_rate_ppm", "coarse_travel_m_per_cadence", "promote_distance_m",
+                          "lifespan_cadences", "reproduce_cadences"])
+        self.assertEqual({name: tuple(entry[f] for f in sim.CREATURE_FIELDS)
+                          for name, entry in self.shipping["creature_species"].items()}, self.FIRST_PASS)
+        self.assertEqual(self.shipping["plant_species"],
+                         {"annual": {"max_cadence_shift": 3, "resume_cap_ticks": 900},
+                          "perennial": {"max_cadence_shift": 5, "resume_cap_ticks": 2700}})
+        self.assertEqual(self.shipping["population"], sim.empty_policy()["population"])
+        # Coarse travel is whole metres per cadence: 1 m at 30 ticks/s is 30 m/s for an
+        # owner stepping every tick, so no species exceeds 2 m per cadence.
+        self.assertLessEqual(max(v[1] for v in self.FIRST_PASS.values()), 2)
+
+    def test_shipping_policy_allows_every_pinned_creature_and_plant(self):
+        self.assertEqual(sorted(self.shipping["creature_species"]),
+                         [row["name"] for row in self.inventory["creatures"]])
+        self.assertEqual(sorted(self.shipping["plant_species"]),
+                         [row["name"] for row in self.inventory["plants"]])
+
+    def test_shipping_policy_refuses_unauthored_and_incomplete_tables(self):
+        with self.assertRaisesRegex(SchemaError, "must be authored"):
+            sim.check_shipping_policy(sim.empty_policy(), self.inventory)
+        incomplete = copy.deepcopy(self.shipping); del incomplete["creature_species"]["mire_lurker"]
+        with self.assertRaisesRegex(SchemaError, "missing: mire_lurker"):
+            sim.check_shipping_policy(incomplete, self.inventory)
+        ctx = Context(str(ROOT), True, False)
+        self.assertIn("missing: mire_lurker", sim.validate_policy(sim.POLICY_PATH, incomplete, ctx)[0])
+        self.assertEqual(sim.validate_policy(sim.POLICY_PATH, self.shipping, ctx), [])
+
+    def test_population_rules_name_allowed_species_within_the_cap(self):
+        population = sim.parse_population((ROOT / sim.POPULATION_PATH).read_bytes(), self.inventory)
+        self.assertEqual(len(population["rules"]), 10)
+        for rule in population["rules"]:
+            with self.subTest(rule=rule["id"]):
+                self.assertIn(rule["species"], self.shipping["creature_species"])
+        self.assertEqual(sum(rule["count"] for rule in population["rules"]), 23)
+
+    def test_atlas_biomes_are_pinned_and_resolve(self):
+        biomes = self.inventory["biomes"]
+        self.assertEqual(biomes["source"], "data/common/atlas_biomes.json")
+        self.assertEqual([row["name"] for row in biomes["entries"]],
+                         ["alpine", "badlands", "desert", "highlands", "plains", "strand", "tundra", "wetland", "woodland"])
+        for biome in ("badlands", "highlands", "woodland", "strand"):
+            with self.subTest(biome=biome):
+                sim.check_population({"schema": sim.POPULATION_SCHEMA, "rules": [
+                    {"id": "probe", "species": "grovestrider", "biomes": [biome], "count": 1, "max_attempts": 1}]},
+                    self.inventory)
+        legacy = copy.deepcopy(self.inventory); legacy["biomes"]["source"] = "data/common/biomes.json"
+        with self.assertRaises(SchemaError):
+            validate_inventory(legacy)
 
 
 if __name__ == "__main__":

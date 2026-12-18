@@ -117,7 +117,7 @@ fails when either differs.
 - Four stations, in this order, all with seed 424242 and a 90 s settle limit:
   - `tunnel-interior` on `cave_dense`, distance 0 m (deep interior);
   - `cave-mouth-2km` on `cave_dense`, distance 2000 m;
-  - `arch-8km` on `caverns`, distance 8000 m (beyond the 4 km cutoff);
+  - `arch-8km` on `cave_dense`, distance 8000 m (beyond the 4 km cutoff);
   - `horizon-16km` on `default`, distance 16000 m (beyond the 4 km cutoff).
 - Two controls from the engine's control fixtures: `empty-tile` (default
   preset) and `cave-opening` (cave_dense preset).
@@ -153,12 +153,20 @@ float32 within 0.05, yaw in [-180, 180), pitch within 89 degrees, and a
 | `tunnel-interior` | `cave_dense` | `deep-interior` |
 | `cave-mouth-2km` | `cave_dense` | `mouth` |
 | `cave-opening` (control) | `cave_dense` | `mouth` |
-| `arch-8km` | `caverns` | `arch` |
+| `arch-8km` | `cave_dense` | `arch` |
 | `horizon-16km` | `default` | `horizon-16km` |
 | `empty-tile` (control) | `default` | `coverage` |
 | `default`, `mountains`, `archipelago` (coverage) | same name | `coverage` |
 
-The scene set therefore needs five manifests, one per preset at seed 424242.
+Engine station discovery (`queries()` in the engine's
+`tools/gates/far_horizon_manifest.py`) gives every preset a `horizon-16km` and a
+`deep-interior` query, adds a `mouth` on `default` and `cave_dense`, and adds an
+`arch` on `cave_dense` alone (issue 30). `stations.plan` refuses a `mouth` or
+`arch` row on any other preset, so the scene set cannot ask a world for a station
+kind that discovery will never place there.
+
+The scene set therefore needs four manifests, one per preset at seed 424242:
+`cave_dense`, `default`, `mountains` and `archipelago`.
 `tools/scene_stations.py` lists and emits them:
 
 ```
@@ -434,7 +442,7 @@ command is not named at the baseline has no command and stays open.
 | Release-candidate git SHA | record the SHA of the release candidate that the run uses | the SHA in the handoff record; every receipt's `game_revision` equals it | the SHA is recorded and matches every receipt | NEEDS-NATIVE-RUN |
 | Archive sha256 | record the sha256 of the release archive the run uses | the sha256 in the handoff record, next to the SHA | the sha256 is recorded with the RC SHA; no receipt field carries it yet | NEEDS-NATIVE-RUN |
 | Engine gate at baseline | From the engine repository root on the Windows machine: `powershell -File tools/gates/validate-engine-frontier.ps1 -Mode FarLodHorizon -BuildPreset debug -SmokeSeconds 50` | the gate runs presets `mountains`, `default` and `archipelago`; artifacts are written under `build/debug/test-artifacts/runtime/farlod-horizon-<preset>` | output recorded for the three presets; no wanted set is claimed from it; `cave_dense` is not run by this gate | NEEDS-NATIVE-RUN |
-| Station and control poses | engine `luminumbra_station_discovery` plus `tools/gates/far_horizon_manifest.py` (engine `docs/far-world-horizon-v2.md`), then `python3 -I -B tools/scene_stations.py check` on each `stations.json` before copying poses into the scene set | a pose per row; `tools/scene_stations.py emit` succeeds for each of the five presets | every row has a pose and status discovered; the arch-8km and horizon-16km cases are recorded | NEEDS-NATIVE-RUN |
+| Station and control poses | engine `luminumbra_station_discovery` plus `tools/gates/far_horizon_manifest.py` (engine `docs/far-world-horizon-v2.md`), then `python3 -I -B tools/scene_stations.py check` on each `stations.json` before copying poses into the scene set | a pose per row; `tools/scene_stations.py emit` succeeds for each of the four presets | every row has a pose and status discovered; the arch-8km and horizon-16km cases are recorded | NEEDS-NATIVE-RUN |
 | Cave-count oracle | the discovery probe above, `caverns` and `cave_dense` in the fixed window | counts C and D, the rule outcome | both counts recorded; recording thresholds in the strict scene schema remains a separate unresolved decision | BLOCKED (counting instrument not available) |
 | Qualification of each row, profile and display | `FarLodHorizon` per-row evidence is not available | one scene receipt per row, profile and display | each receipt numerically qualified and carries an exact matching accepted or waived-with-reason disposition | BLOCKED (engine instrumentation; engine acceptance workstream) |
 | Identity echo for cave_dense | no command named at the baseline | the render benchmark's `preset_identity` (canonical preset checksum) for `cave_dense` | the reported checksum equals the sidecar `preset_identity` | NEEDS-NATIVE-RUN (no command yet) |

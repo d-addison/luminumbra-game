@@ -68,7 +68,8 @@ class ItemsExportTests(unittest.TestCase):
         runtime = self.output / "bundle/runtime"
         self.assertEqual((runtime / entry["destination"]).read_bytes(), raw)
         self.assertEqual({p.relative_to(runtime).as_posix() for p in runtime.rglob("*") if p.is_file()},
-                         {"data/common/sim/region_population.json",
+                         {"data/common/sim/distant_policy.json",
+                          "data/common/sim/region_population.json",
                           "data/common/items/items.json"})
         self.assertEqual(json.loads((self.output / "bundle/export-receipt.json").read_bytes()), receipt)
         self.assertEqual(list(self.base.glob(".h1-export-*")), [])

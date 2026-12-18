@@ -12,6 +12,9 @@ from lumlib.species_identity import resolved_species
 MAX_DOCUMENT_BYTES = 1048576
 INVENTORY_SCHEMA = "luminumbra.game.engine-inventory.v1"
 INVENTORY_PATH = "tools/lumlib/engine_inventory.json"
+# Shipping presets name the atlas biome table explicitly ("biomes": {"table":
+# "common/atlas_biomes.json"}), so region population resolves biomes against it.
+BIOME_SOURCE = "data/common/atlas_biomes.json"
 REVISION_RE = re.compile(r"[0-9a-f]{40}")
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
 
@@ -92,7 +95,7 @@ def validate_inventory(obj):
                 raise SchemaError("inventory: species ID mismatch for '%s'" % row["name"])
     biomes = obj["biomes"]
     check_keys(biomes, {"source", "sha256", "entries"}, set(), "inventory biomes")
-    _source(biomes, "data/common/biomes.json")
+    _source(biomes, BIOME_SOURCE)
     if not isinstance(biomes["entries"], list) or not biomes["entries"]:
         raise SchemaError("inventory: biomes must be a nonempty list")
     names, ids = [], []

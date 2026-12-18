@@ -185,8 +185,8 @@ see [distant-world scenes](distant-world-scenes.md#the-cave_dense-preset) for it
 canonical preset checksum and file hash. Historical traversal workloads retain
 their frozen revision 6 fixtures and pins.
 
-H1 species and biome content instead use the separately reviewed S5/S6 inventory
-pin `4c15419e9ba064c94e2933df73106991d92f1623` in
+H1 species and biome content instead use the separately reviewed inventory pin
+`fe22e6bb8eb7a5acbb05586103d85502755e56c9` (engine devel, 2026-12-18) in
 `tools/lumlib/engine_inventory.json`; it does not repin existing terrain/workloads.
 
 Motion-history fixtures in `content/motion/` pin the engine motion contract

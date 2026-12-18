@@ -22,8 +22,8 @@ from lumlib.engine_inventory import (INVENTORY_PATH, REVISION_RE, capture_source
                                      parse_author_bytes, validate_inventory)  # noqa: E402
 from lumlib.identity import canonical_bytes, semantic_identity  # noqa: E402
 from validators.items import ITEMS_PATH, parse_items  # noqa: E402
-from validators.simulation import (POLICY_PATH, POPULATION_PATH, is_unauthored, parse_policy,
-                                    parse_population)  # noqa: E402
+from validators.simulation import (POLICY_PATH, POPULATION_PATH, check_shipping_policy,
+                                    parse_policy, parse_population)  # noqa: E402
 
 MAPPINGS = ((POLICY_PATH, "data/common/sim/distant_policy.json", parse_policy),
             (POPULATION_PATH, "data/common/sim/region_population.json", parse_population),
@@ -71,11 +71,8 @@ def export(root, output, *, engine_revision, game_revision):
         raw = capture_source(root, source)
         obj = parser(raw, inventory)
         if source == POLICY_PATH:
-            if not is_unauthored(obj):
-                raise ExportError("shipping policy overrides must remain empty until DS units/fallbacks are qualified")
-            # The engine reads an authored empty creature table as an allowlist that admits
-            # no distant creatures; omitting the file selects its compiled defaults instead.
-            continue
+            # The authored policy is delivered; it must allow every pinned creature.
+            check_shipping_policy(obj, inventory)
         captured.append((destination, raw))
         entries.append({"source": source, "destination": destination, "bytes": len(raw),
                         "sha256": hashlib.sha256(raw).hexdigest(),

@@ -256,12 +256,13 @@ class SceneSetTests(unittest.TestCase):
     def test_release_refuses_mixed_preset_identity_within_station(self):
         root = _release_root(self)
         _write_full_receipts(root)
-        name = _receipt_name("arch-8km", "performance", "3440x1440")
-        _write_receipt(root, name, _qualified_receipt("arch-8km", "performance", "3440x1440", preset_identity="0" * 16))
+        # horizon-16km sits on the engine default preset, which has no identity sidecar.
+        name = _receipt_name("horizon-16km", "performance", "3440x1440")
+        _write_receipt(root, name, _qualified_receipt("horizon-16km", "performance", "3440x1440", preset_identity="0" * 16))
         _assert_problem(
             self,
             _release_problems(_discovered_set(), root),
-            "release requires one preset_identity for station 'arch-8km' across its receipts",
+            "release requires one preset_identity for station 'horizon-16km' across its receipts",
         )
 
     def test_release_refuses_mixed_content_identity_within_station(self):
@@ -461,8 +462,8 @@ class SceneSetTests(unittest.TestCase):
 
     def test_wrong_station_preset_refused(self):
         obj = _scene_set()
-        obj["stations"][2]["preset"] = "default"
-        _assert_problem(self, _set_problems(obj), "preset must be 'caverns'")
+        obj["stations"][2]["preset"] = "caverns"
+        _assert_problem(self, _set_problems(obj), "preset must be 'cave_dense'")
 
     def test_bool_is_not_a_number_for_distance(self):
         obj = _scene_set()

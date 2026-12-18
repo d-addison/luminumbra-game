@@ -18,10 +18,11 @@ the minimal independent `tools/export_game_data.py` and captured-byte loader sup
 There is no cave copy, scene mapping or engine modification here. This declared
 order change supersedes Q2's original distant-scene prerequisite.
 
-The engine authoring pin is `4c15419e9ba064c94e2933df73106991d92f1623` (S5/S6).
-The uncommitted DistantPolicy draft informed structural fields; it supplies no
-qualified coarse units or compiled fallback table. The H1 pin is independent of
-the historical terrain/workload baseline documented in `content-layout.md`.
+The engine authoring pin is `fe22e6bb8eb7a5acbb05586103d85502755e56c9` (engine
+devel, refreshed on 2026-12-18 for game issue #31). Its DistantPolicy v1 reader
+defines the policy fields; the shipped values are a first-pass game authoring (see
+"Shipping policy (#31)" below). The H1 pin is independent of the historical
+terrain/workload baseline documented in `content-layout.md`.
 
 ## Runtime documents
 
@@ -37,14 +38,13 @@ exact names from the pinned inventory, including underscores; a present block
 requires every field. An authored `creature_species` table is an **allowlist**:
 the engine admits only the listed species, so an authored empty table admits no
 distant creatures at all. Only an absent document selects the engine's compiled
-defaults (every species, every cap 16,384). The shipping policy is therefore
-*unauthored*: empty tables plus the compiled-default caps. Validators accept it,
-and the exporter validates it and then omits it from the bundle, so the engine
-falls back to its compiled defaults. Validators and export refuse any other
-shipping policy (species rows, plant rows or non-default caps) until DS publishes
-reviewed units, rounding, saturation, eligibility, promotion behaviour and
-fallback values. Nonempty test examples live only in `tests/fixtures/simulation/`
-and are not tuning.
+defaults (every species, every cap 16,384). The shipping policy is **authored and
+delivered** (owner ruling on #31): it lists every pinned creature and plant with
+first-pass rates. Because a creature table is an allowlist, validators and export
+refuse a shipping policy that leaves out any pinned creature, and they refuse an
+unauthored shipping policy (empty tables with default caps), which would no
+longer be delivered. Other examples in `tests/fixtures/simulation/` are contract
+fixtures, not tuning.
 
 | Block | Required integer field | Inclusive range |
 |---|---|---|
@@ -65,8 +65,9 @@ reader would reject it as `Invalid distant policy` and fail the preset load.
 Population root keys are exactly `schema`, `rules`; each rule requires exactly
 `id`, `species`, `biomes`, `count`, `max_attempts`. IDs are unique lowercase
 kebab-case, 1..64 ASCII bytes, sorted by ID. Species resolve to creatures only;
-nonempty, unique biome lists resolve against the pinned biome table. The starter
-`grovestrider-herd` requests two creatures in plains/wetland with eight attempts.
+nonempty, unique biome lists resolve against the pinned atlas biome table. The
+shipping population has one rule per pinned creature (23 creatures in total),
+each limited to biomes that the engine species file declares as habitat.
 Plant and item population rules are excluded from v1, preserving H1 independence
 from H2. Empty rule arrays are legal.
 
@@ -78,7 +79,7 @@ DS must mirror these constants in its loader. These are population request/stagi
 bounds, independent of the S5 ground-object store cap (65,536 objects / 4 MiB).
 
 Both documents are at most 1,048,576 bytes. Policy entries cannot exceed the whole
-pin (10 creatures, 6 plants). Integer fields require `type(value) is int`:
+pin (10 creatures, 2 plants). Integer fields require `type(value) is int`:
 booleans, fractions, exponent tokens, strings, null and out-of-range numbers
 refuse. The shared strict loader rejects duplicate keys; validators reject missing
 and unknown keys, unknown/future schemas and references. Files must be UTF-8,
@@ -131,7 +132,7 @@ pin must equal the inventory pin; refreshing that pin requires review.
 
 ```sh
 python3 -I -B tools/export_game_data.py --root . --output staging/h1-candidate \
-  --engine-revision 4c15419e9ba064c94e2933df73106991d92f1623 \
+  --engine-revision fe22e6bb8eb7a5acbb05586103d85502755e56c9 \
   --game-revision 7a54e52e34dd0c29504907ca7da9c4c45a5a1835
 ```
 
@@ -145,11 +146,12 @@ h1-candidate/
   bundle/
     export-receipt.json
     runtime/
+      data/common/sim/distant_policy.json
       data/common/sim/region_population.json
       data/common/items/items.json
 ```
 
-The unauthored shipping policy is not in the bundle (see above). Only
+Only
 `bundle/runtime/` is a runtime copy root. Inventory, receipt, identity
 sidecars and acceptance evidence are excluded from it. Engine copies are a later,
 separate reviewed operation. Each receipt row records source/destination path,
@@ -179,36 +181,71 @@ exclusive-reservation contract; rollback never recursively deletes the output.
 | Policy key `grove-strider` instead of `grovestrider` | Unknown species; no fallback for a rejected present document |
 | `resume_cap_ticks: true` or population `count: true` | Integer refusal |
 | Unknown biome or plant/item population species | Reference refusal before publication |
-| Nonempty valid policy fixture copied into shipping path | Empty-policy shipping boundary refusal |
+| Partial valid policy fixture copied into shipping path | Refused: the shipping allowlist must name every pinned creature |
+| Unauthored (empty) shipping policy | Refused: the shipping policy must be authored |
 | Shipping policy without `population` | Missing-key refusal (the engine would refuse the preset) |
-| Shipping policy with non-default `population` caps | Empty-policy shipping boundary refusal |
 | Existing output directory/file/symlink | Refusal; existing bytes unchanged |
 | Item names `costarring` and `liquid` (H2) | Both FNV32 1582148253; the H2 validator/export extension refuses this collision |
 
-## Engine seams and open work (game issue #31)
+## Shipping policy (#31)
 
-Checked against engine devel on 2026-12-18:
+The owner ruled on 2026-12-18 to ship the authored distant-simulation policy now.
+The game supplies the rates, the activation data and the region populator rules.
+Delivering the policy appends `:distant-v1:<identity>` to the preset content hash,
+so it changes world content identity; that change is accepted. The identity value
+itself comes from the engine (canonical document, creature manifest and population
+block) and is recorded by the first native run.
 
-- **Activation.** `sim.active_regions` is already on by default in the engine,
-  so the game ships no activation override. Region activation, Active versus
-  Coarse stepping and the five distance tiers follow the engine
-  `docs/active-regions.md` and `docs/distant-world.md` contracts.
-- **Rates.** The policy fields above are the only rate seam. Coarse travel is
-  quantised per cadence; Active regions step every tick, so 1 m per step at
-  30 ticks/s is 30 m/s. Choosing real values (need, travel, promotion distance,
-  lifespan, reproduction, plant cadence shift and resume cap) is an owner
-  decision, and so is delivering any policy at all: an authored policy appends
-  `:distant-v1:<identity>` to the preset content hash, so it changes world
-  content identity.
+All values below are **first-pass and tunable**. They were set from the engine
+full-AI references (hunger 0.02/s, about 667 ppm per tick; lifespan 108,000 ticks)
+and the coarse kernel contract in the engine `docs/creature-entities.md`:
+
+- Each due owner steps once per window `tick >> cadence_shift`. Counts in
+  cadences are coarse steps, not ticks. An owner that steps every tick ages at the
+  full-AI rate; a reduced owner lives longer in wall-clock time.
+- Coarse pressures only grow, so need rates are small (8..16 ppm per cadence).
+- Coarse travel is whole metres per cadence. Active regions step every tick, so
+  1 m per step at 30 ticks/s is 30 m/s. No species moves more than 2 m per cadence.
+- Full simulation runs within `promote_distance_m` of an anchor, plus 64 m of
+  hysteresis.
+- The coarse kernel never mates predators, so predators author
+  `reproduce_cadences` 0 (disabled).
+
+| Creatures | Need ppm | Travel m | Promote m | Lifespan cadences | Reproduce cadences |
+|---|---|---|---|---|---|
+| `ashen_corvid`, `dusk_heron` | 12 | 2 | 320 | 108000 | 18000 |
+| `glimmer_finch` | 16 | 2 | 192 | 72000 | 9000 |
+| `ember_skink`, `lumen_moth` | 16 | 1 | 192 | 72000 | 9000 |
+| `grovestrider`, `tide_grazer` | 10 | 1 | 512 | 108000 | 18000 |
+| `gloomstalker`, `mire_lurker`, `ridgeback_stalker` | 8 | 1 | 512 | 162000 | 0 |
+
+| Plant | `max_cadence_shift` | `resume_cap_ticks` |
+|---|---|---|
+| `annual` (engine lifespan 1000 ticks) | 3 | 900 |
+| `perennial` (engine lifespan 3000 ticks) | 5 | 2700 |
+
+The resume caps are 90% of each engine plant lifespan. Population caps stay at the
+engine compiled defaults (16,384 each). `tests/test_simulation.py` pins every value,
+so a retune is a reviewed test change.
+
+Engine state checked against devel on 2026-12-18:
+
+- **Activation.** `sim.active_regions` is already on by default in the engine, so
+  the game ships no activation override. Region activation, Active versus Coarse
+  stepping and the five distance tiers follow the engine `docs/active-regions.md`
+  and `docs/distant-world.md` contracts.
 - **Region populator.** `content/sim/region_population.json` is validated and
   exported, but nothing in the engine consumes it yet. The `RegionPopulator`,
   promotion and demotion are engine issue #137 slice D, which is not built.
   Runtime consumption, packaged population, restart and Frozen behaviour stay
   `BLOCKED` on that slice and then `NEEDS-NATIVE-RUN`.
-- **Inventory refresh.** The pinned inventory predates engine devel: plants are
-  now annual or perennial and the atlas biome table adds badlands, highlands,
-  woodland and strand. Refresh the pin (see "Inventory and identities") before
-  authoring population rules for those biomes or plant rates.
+- **Inventory.** The pin now matches engine devel: plants are `annual` and
+  `perennial`, and biomes resolve against `data/common/atlas_biomes.json`, the
+  table that shipping presets name. That table adds badlands, highlands, woodland
+  and strand. No engine creature declares those biomes yet, so no population rule
+  uses them. The game's own crop species (wheat, maize and others) ship through the
+  foliage pack and are not in the engine inventory, so the policy has no rates for
+  them until the inventory admits pack species.
 
 ## CI coverage and later runtime checks
 
@@ -260,7 +297,7 @@ keys or float-backed u64 settings are authored here.
 | Q2 | Explicit authorized order change: acceptance harness parent; distant scenes deferred; independent exporter and portable reserved-output bundle transaction |
 | Q3 | Exact two H1 mappings/schemas; author provenance excluded from runtime |
 | Q4 | Exact policy root/block fields, domains, candidate-only parsing |
-| Q5 | Empty shipping overrides enforced; examples only in fixtures |
+| Q5 | Superseded by the #31 ruling: the authored shipping policy is delivered; contract examples stay in fixtures |
 | Q6 | Author-side absence/error/refusal tests; runtime admission/flag-off behavior remains DS work |
 | Q7 | Full ds-fields engine pin, paths/hashes/expected IDs and biome pin; strict resolution and explicit source verification |
 | Q8 | Dedicated exact engine species hash, UTF-8/NUL checks, required/zero-remap vectors; preset helper unchanged |

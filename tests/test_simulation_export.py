@@ -20,7 +20,7 @@ from lumlib.schema import SchemaError  # noqa: E402
 from validators import simulation as sim  # noqa: E402
 import validate_content  # noqa: E402
 
-ENGINE = "4c15419e9ba064c94e2933df73106991d92f1623"
+ENGINE = "fe22e6bb8eb7a5acbb05586103d85502755e56c9"
 GAME = "7a54e52e34dd0c29504907ca7da9c4c45a5a1835"
 
 
@@ -49,8 +49,7 @@ class ExportTests(unittest.TestCase):
     def test_exact_byte_receipts_semantic_identity_and_runtime_boundary(self):
         # Legal raw formatting differs from canonical JSON; runtime must retain it.
         path = self.root / sim.POLICY_PATH
-        raw = (b'{ "plant_species" : {}, "creature_species": {}, "schema":"luminumbra.distant_policy.v1",'
-               b' "population": {"max_per_region": 16384, "max_per_species": 16384, "max_creatures": 16384} }\n')
+        raw = json.dumps(json.loads(path.read_bytes()), separators=(" ,", " : ")).encode() + b"\n"
         path.write_bytes(raw)
         receipt = self.export()
         self.assertEqual(receipt["engine_revision"], ENGINE)
@@ -66,32 +65,29 @@ class ExportTests(unittest.TestCase):
             self.assertEqual(entry["bytes"], len(original))
             self.assertEqual(entry["sha256"], hashlib.sha256(original).hexdigest())
             self.assertEqual(entry["semantic_identity"], sim.semantic_identity(json.loads(original)))
-        # The unauthored policy is validated but never delivered (engine compiled defaults).
-        self.assertNotIn(sim.POLICY_PATH, {entry["source"] for entry in receipt["files"]})
-        self.assertFalse((runtime / "data/common/sim/distant_policy.json").exists())
-        self.assertEqual(receipt["files"][0]["source"], sim.POPULATION_PATH)
+        # #31: the authored policy is delivered byte for byte (accepted identity change).
+        self.assertEqual(receipt["files"][0]["source"], sim.POLICY_PATH)
+        self.assertEqual((runtime / "data/common/sim/distant_policy.json").read_bytes(), raw)
+        self.assertEqual(receipt["files"][1]["source"], sim.POPULATION_PATH)
         self.assertEqual(list(self.base.glob('.h1-export-*')), [])
 
-    def test_unauthored_policy_is_omitted_and_legacy_policy_refused(self):
+    def test_authored_policy_ships_and_unauthored_or_legacy_policy_refused(self):
         receipt = self.export()
         self.assertEqual([entry["destination"] for entry in receipt["files"]],
-                         [row[1] for row in exporter.MAPPINGS if row[0] != sim.POLICY_PATH])
+                         [row[1] for row in exporter.MAPPINGS])
         shutil.rmtree(self.output)
         # The pre-population shape is refused by the engine reader, so it must not export.
         (self.root / sim.POLICY_PATH).write_bytes(
             b'{"schema":"luminumbra.distant_policy.v1","creature_species":{},"plant_species":{}}\n')
         with self.assertRaisesRegex(ValueError, "population"): self.export()
         self.assertFalse(self.output.exists())
-        for transform in (lambda o: o["population"].update(max_per_region=64),
-                          lambda o: o.pop("plant_species")):
+        for transform, message in ((lambda o: o.update(creature_species={}, plant_species={}), "must be authored"),
+                                   (lambda o: o.update(creature_species={}), "missing: ashen_corvid, dusk_heron"),
+                                   (lambda o: o["creature_species"].pop("tide_grazer"), "missing: tide_grazer")):
             (self.root / sim.POLICY_PATH).write_bytes((ROOT / sim.POLICY_PATH).read_bytes())
             self.rewrite(sim.POLICY_PATH, transform)
-            obj = json.loads((self.root / sim.POLICY_PATH).read_bytes())
-            if sim.is_unauthored(obj):
-                self.assertNotIn(sim.POLICY_PATH, {e["source"] for e in self.export()["files"]})
-                shutil.rmtree(self.output)
-            else:
-                with self.assertRaisesRegex(ValueError, "remain empty"): self.export()
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(ValueError, message): self.export()
                 self.assertFalse(self.output.exists())
 
     def test_each_source_captured_once_and_never_reread_after_validation(self):
@@ -143,9 +139,9 @@ class ExportTests(unittest.TestCase):
                 self.assertFalse(self.output.exists())
             full.write_bytes(original)
 
-    def test_nonempty_policy_fixture_cannot_ship_or_export(self):
+    def test_partial_policy_fixture_cannot_ship_or_export(self):
         shutil.copyfile(ROOT / 'tests/fixtures/simulation/valid-policy.json', self.root / sim.POLICY_PATH)
-        with self.assertRaisesRegex(ValueError, "remain empty"): self.export()
+        with self.assertRaisesRegex(ValueError, "must allow every pinned creature"): self.export()
         self.assertFalse(self.output.exists())
 
     def test_missing_nonregular_symlink_sources_and_inventory_refuse(self):
