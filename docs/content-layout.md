@@ -149,7 +149,7 @@ The engine baseline pin for this content is
 engine revision is not valid under this layout until it is re-validated against
 the pin.
 
-The `cave_dense` preset export supersedes that preset baseline with revision 7;
+The `cave_dense` preset export supersedes that preset baseline with revision 9;
 see [distant-world scenes](distant-world-scenes.md#the-cave_dense-preset) for its
 canonical preset checksum and file hash. Historical traversal workloads retain
 their frozen revision 6 fixtures and pins.
