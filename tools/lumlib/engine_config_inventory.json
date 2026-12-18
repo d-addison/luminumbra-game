@@ -1,0 +1,411 @@
+{
+  "schema": "luminumbra.game.engine-config-inventory.v1",
+  "engine_revision": "c5285042e1b5ee30417a412a2f91ff4a32f1c363",
+  "source": "src/luminumbra_common/core/ConfigSchema.json",
+  "source_sha256": "204cc446466b91696ec94f0307f24bbcb5e3fa07b79936998bec3dd79adb0a1a",
+  "keys": [
+    {
+      "section": "sim",
+      "name": "plant_growth",
+      "residency": "hashed"
+    },
+    {
+      "section": "sim",
+      "name": "erosion",
+      "residency": "hashed"
+    },
+    {
+      "section": "sim",
+      "name": "ecology",
+      "residency": "hashed"
+    },
+    {
+      "section": "sim",
+      "name": "wildlife_foliage",
+      "residency": "hashed"
+    },
+    {
+      "section": "sim",
+      "name": "thirst",
+      "residency": "hashed"
+    },
+    {
+      "section": "sim",
+      "name": "scavenging",
+      "residency": "hashed"
+    },
+    {
+      "section": "sim",
+      "name": "reproduction",
+      "residency": "hashed"
+    },
+    {
+      "section": "sim",
+      "name": "foraging",
+      "residency": "hashed"
+    },
+    {
+      "section": "sim",
+      "name": "hydrology_weather",
+      "residency": "hashed"
+    },
+    {
+      "section": "sim",
+      "name": "weather_events",
+      "residency": "hashed"
+    },
+    {
+      "section": "sim",
+      "name": "aether_state",
+      "residency": "hashed"
+    },
+    {
+      "section": "sim",
+      "name": "water_high_res",
+      "residency": "hashed"
+    },
+    {
+      "section": "sim",
+      "name": "active_regions",
+      "residency": "hashed"
+    },
+    {
+      "section": "render",
+      "name": "moonlight",
+      "residency": "excluded"
+    },
+    {
+      "section": "render",
+      "name": "tree_wind",
+      "residency": "excluded"
+    },
+    {
+      "section": "render",
+      "name": "plant_procgen",
+      "residency": "excluded"
+    },
+    {
+      "section": "render",
+      "name": "taau",
+      "residency": "excluded"
+    },
+    {
+      "section": "render",
+      "name": "sky_lut_gpu",
+      "residency": "excluded"
+    },
+    {
+      "section": "render",
+      "name": "circadian",
+      "residency": "excluded"
+    },
+    {
+      "section": "render",
+      "name": "creature_spawn",
+      "residency": "excluded"
+    },
+    {
+      "section": "render",
+      "name": "foraging_colony",
+      "residency": "excluded"
+    },
+    {
+      "section": "render",
+      "name": "live_weather",
+      "residency": "excluded"
+    },
+    {
+      "section": "render",
+      "name": "aether_tap",
+      "residency": "excluded"
+    },
+    {
+      "section": "render",
+      "name": "snow_cover",
+      "residency": "excluded"
+    },
+    {
+      "section": "render",
+      "name": "far_world_ladder",
+      "residency": "excluded"
+    }
+  ],
+  "params": [
+    {
+      "section": "sim",
+      "key": "plant_growth",
+      "name": "mutation_rate",
+      "type": "scalar"
+    },
+    {
+      "section": "render",
+      "key": "moonlight",
+      "name": "strength",
+      "type": "scalar"
+    },
+    {
+      "section": "render",
+      "key": "moonlight",
+      "name": "color",
+      "type": "vec3"
+    },
+    {
+      "section": "sim",
+      "key": "ecology",
+      "name": "energy_drain_per_second",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "ecology",
+      "name": "energy_rest_recover",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "ecology",
+      "name": "energy_sleep_recover",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "ecology",
+      "name": "hunger_growth_per_second",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "ecology",
+      "name": "hunger_graze_sate",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "ecology",
+      "name": "stamina_rest_recover",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "ecology",
+      "name": "stamina_move_drain",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "ecology",
+      "name": "herd_weight",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "ecology",
+      "name": "alignment_weight",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "ecology",
+      "name": "catch_radius",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "ecology",
+      "name": "catch_satiation",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "ecology",
+      "name": "flock_neighbor_radius",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "ecology",
+      "name": "flock_separation_radius",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "ecology",
+      "name": "flock_cohesion_weight",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "ecology",
+      "name": "flock_separation_weight",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "wildlife_foliage",
+      "name": "graze_radius",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "wildlife_foliage",
+      "name": "graze_per_creature",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "wildlife_foliage",
+      "name": "regrow_per_tick",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "wildlife_foliage",
+      "name": "feed_per_graze",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "thirst",
+      "name": "rise_rate_per_second",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "thirst",
+      "name": "drink_rate_per_second",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "thirst",
+      "name": "seek_threshold",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "scavenging",
+      "name": "hunger_threshold",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "scavenging",
+      "name": "feed_radius",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "scavenging",
+      "name": "feed_rate_per_tick",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "reproduction",
+      "name": "maturity_ticks",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "reproduction",
+      "name": "cooldown_ticks",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "reproduction",
+      "name": "healthy_stamina",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "reproduction",
+      "name": "mate_seek_radius",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "reproduction",
+      "name": "courtship_radius",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "reproduction",
+      "name": "courtship_ticks",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "reproduction",
+      "name": "spawn_radius",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "foraging",
+      "name": "deposit",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "foraging",
+      "name": "trail_weight",
+      "type": "scalar"
+    },
+    {
+      "section": "sim",
+      "key": "foraging",
+      "name": "goal_weight",
+      "type": "scalar"
+    },
+    {
+      "section": "render",
+      "key": "circadian",
+      "name": "amplitude",
+      "type": "scalar"
+    },
+    {
+      "section": "render",
+      "key": "creature_spawn",
+      "name": "herd_count",
+      "type": "scalar"
+    },
+    {
+      "section": "render",
+      "key": "creature_spawn",
+      "name": "predator_speed",
+      "type": "scalar"
+    },
+    {
+      "section": "render",
+      "key": "creature_spawn",
+      "name": "prey_speed",
+      "type": "scalar"
+    },
+    {
+      "section": "render",
+      "key": "creature_spawn",
+      "name": "initial_hunger",
+      "type": "scalar"
+    },
+    {
+      "section": "render",
+      "key": "foraging_colony",
+      "name": "ant_count",
+      "type": "scalar"
+    },
+    {
+      "section": "render",
+      "key": "foraging_colony",
+      "name": "food_amount",
+      "type": "scalar"
+    },
+    {
+      "section": "render",
+      "key": "far_world_ladder",
+      "name": "cave_field",
+      "type": "scalar"
+    }
+  ]
+}
