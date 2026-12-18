@@ -1,0 +1,43 @@
+{
+  "schema": "luminumbra.game.avatar-appearance.v1",
+  "status": "pending-engine",
+  "blocked_by": [
+    "d-addison/luminumbra#84",
+    "d-addison/luminumbra#2391",
+    "d-addison/luminumbra-game#8"
+  ],
+  "body": {
+    "plan": "biped",
+    "profile": "player-biped",
+    "motion_preset": "balanced",
+    "kit": {
+      "source": "generated-proxy",
+      "manifest_sha256": null
+    }
+  },
+  "clips": {
+    "core": ["idle", "run", "stance", "walk"],
+    "procedural": ["jump", "land"]
+  },
+  "camera": {
+    "default": "first-person",
+    "third_person": "server-permission",
+    "local_head": "hide-interior-faces"
+  },
+  "selection": {
+    "rule": "sha256-identity-mod",
+    "allow_player_choice": true
+  },
+  "variants": [
+    {"id": "dusk", "tints": {"accent": "#d9a86c", "primary": "#5b4a7a", "secondary": "#2a2438"}},
+    {"id": "ember", "tints": {"accent": "#e2c48f", "primary": "#b5652d", "secondary": "#3b2f2a"}},
+    {"id": "fern", "tints": {"accent": "#c9d98a", "primary": "#4f7a3a", "secondary": "#25331f"}},
+    {"id": "glacier", "tints": {"accent": "#f0f4f7", "primary": "#7fa6bf", "secondary": "#2c3e4a"}},
+    {"id": "sandstone", "tints": {"accent": "#7a4a2a", "primary": "#c9a26b", "secondary": "#4d3b2a"}},
+    {"id": "tide", "tints": {"accent": "#9fd6cf", "primary": "#2f6f73", "secondary": "#1d2f33"}}
+  ],
+  "limits": {
+    "max_visible_avatars": 32,
+    "max_detailed_rigs": 32
+  }
+}

@@ -15,6 +15,8 @@ content/
   sim/          simulation parameters
   items/        item definitions
   rendering/    graphics presets, render acceptance scenes and parity data
+  multiplayer/  session flows, server browser, AI players and preview matrices
+  players/      player avatar appearance
 assets/
   <name>/       release-pack specs (pack.json) and committed pins (runtime-manifest.json)
 tools/
@@ -41,6 +43,12 @@ type identities, strict catalogue limits, shared export and pending runtime gate
 The v0.7.0 rendering data uses `luminumbra.game.graphics-settings.v1`,
 `luminumbra.game.render-scene-acceptance.v1` and `luminumbra.game.render-parity-matrix.v1`;
 see [rendering foundation data](rendering-foundation.md).
+
+The v0.4 multiplayer groundwork uses `luminumbra.game.mp-session-flows.v1`,
+`luminumbra.game.mp-browser.v1`, `luminumbra.game.mp-connections.v1` (user profile
+data, never shipped in `content/`), `luminumbra.game.avatar-appearance.v1`,
+`luminumbra.game.ai-players.v1` and `luminumbra.game.mp-previews.v1`. See
+[multiplayer authoring](multiplayer-authoring.md) for their rules and engine blockers.
 
 Environmental audio uses `luminumbra.game.soundscape.v1`,
 `luminumbra.game.acoustic-profiles.v1` and `luminumbra.game.audio-event-coverage.v1`;

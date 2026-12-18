@@ -1,0 +1,11 @@
+{
+  "schema": "luminumbra.game.mp-connections.v1",
+  "favorites": [
+    {"label": "Home server", "endpoint": {"host": "192.168.1.20", "port": 27015}},
+    {"label": "Club world", "endpoint": {"host": "worlds.example.org", "port": 27016}}
+  ],
+  "recent": [
+    {"sequence": 7, "label": "Club world", "endpoint": {"host": "worlds.example.org", "port": 27016}, "source": "favorites", "world_fingerprint": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b", "returning": true, "last_result": "joined"},
+    {"sequence": 5, "label": "LAN game", "endpoint": {"host": "fd00::14", "port": 27015}, "source": "lan", "world_fingerprint": null, "returning": false, "last_result": "full"}
+  ]
+}
