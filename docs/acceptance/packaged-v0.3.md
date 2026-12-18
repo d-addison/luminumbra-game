@@ -307,9 +307,10 @@ amended audio policy: `audio_mode` is `device` or `null`, and `startup_checks`
 has the keys `ordinary_session`, `no_audio_session` and
 `no_audio_reversed_session`. v2 recorded the superseded default-off policy (modes
 `null` and `off`, keys `null_audio_nonzero_master_session` and
-`no_audio_precedence_session`); v2 bundles cannot qualify acceptance, and the
-content registry does not accept them. The acceptance CLI still reads v2 with its
-original rules only while the test fixtures migrate; a later change refuses it. v1 bundles are refused rather than
+`no_audio_precedence_session`). The acceptance CLI refuses v2 bundles with one
+problem that names the superseded default-off policy, and the content registry
+does not accept them; re-record the sessions under the amended policy as a v3
+bundle. v1 bundles are refused rather than
 assigned a recurrence status; newer versions, including v4, are refused. The content registry applies the same
 structural release rules without opening an artifact store. The acceptance CLI
 requires the artifact store for `--release`. CI runs the unit tests and the
