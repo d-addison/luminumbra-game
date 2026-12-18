@@ -17,6 +17,7 @@ content/
   ui/           game screen and HUD registrations
   diagnostics/  game commands, widgets, inspectors and capture context
   rules/        rule and content composition
+  rendering/    graphics presets, render acceptance scenes and parity data
   multiplayer/  session flows, server browser, AI players and preview matrices
   players/      player avatar appearance
 assets/
@@ -47,6 +48,10 @@ register through engine services; see [engine surfaces](engine-surfaces.md).
 Composition is checked against the engine SystemConfig pin in
 `tools/lumlib/engine_config_inventory.json`, refreshed with
 `tools/pin_engine_config.py`.
+
+The v0.7.0 rendering data uses `luminumbra.game.graphics-settings.v1`,
+`luminumbra.game.render-scene-acceptance.v1` and `luminumbra.game.render-parity-matrix.v1`;
+see [rendering foundation data](rendering-foundation.md).
 
 The v0.4 multiplayer groundwork uses `luminumbra.game.mp-session-flows.v1`,
 `luminumbra.game.mp-browser.v1`, `luminumbra.game.mp-connections.v1` (user profile
@@ -174,7 +179,7 @@ The engine baseline pin for this content is
 engine revision is not valid under this layout until it is re-validated against
 the pin.
 
-The `cave_dense` preset export supersedes that preset baseline with revision 7;
+The `cave_dense` preset export supersedes that preset baseline with revision 9;
 see [distant-world scenes](distant-world-scenes.md#the-cave_dense-preset) for its
 canonical preset checksum and file hash. Historical traversal workloads retain
 their frozen revision 6 fixtures and pins.

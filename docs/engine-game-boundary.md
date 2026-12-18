@@ -51,6 +51,9 @@ runtime review. Its proposed API manifest is not evidence that every binding exi
 Script or content changes may require a controlled session restart; live reload
 must have an explicit state and compatibility contract before it is advertised.
 
+[Engine-hosted content inventory](engine-hosted-content.md) lists the authored
+content that still lives in the engine tree, who owns it and what blocks each move.
+
 ## Acceptance
 
 - Engine-only graphical and headless hosts build/run with game code/content absent.
@@ -64,7 +67,7 @@ must have an explicit state and compatibility contract before it is advertised.
 - CI enforces target/header/schema/content dependency direction; registered UI,
   commands, inspectors and render/audio adapters have safe lifetimes and authority.
 
-Preset exports use revision 7, including the engine's enabled terrain defaults;
+Preset exports use revision 9, including the engine's enabled terrain defaults;
 frozen traversal workloads preserve revision 6 and their historical pins.
 Preserve LMR1 v2, FSD2 payload v3, canonical in-memory serialization,
 terrain-quality assertions and other default-off policies. No obsolete

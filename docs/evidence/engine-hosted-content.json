@@ -1,0 +1,359 @@
+{
+  "schema": "luminumbra.game.engine-hosted-content.v1",
+  "engine_repository": "d-addison/luminumbra",
+  "engine_commit": "c5285042e1b5ee30417a412a2f91ff4a32f1c363",
+  "roots": [
+    "data/",
+    "worlds/"
+  ],
+  "families": [
+    {
+      "name": "audio-banks",
+      "owner": "game",
+      "state": "in-engine",
+      "paths": [
+        "data/audio/"
+      ],
+      "readers": [
+        "src/luminumbra_client/app/RuntimeRoot.cpp",
+        "src/luminumbra_client/main_client.cpp"
+      ],
+      "game_source": null,
+      "files": 2,
+      "bytes": 12276,
+      "digest": "388aae64ab7d203cb108d702286fa500ce4f5f9c43d193152abb2d86abfa14b4",
+      "blocker": "There is no soundscape pack interface, and RuntimeRoot.cpp treats data/audio/music.bank.json as a marker of the runtime root, so the banks cannot leave the engine tree without an engine change.",
+      "next_step": "Define a soundscape pack type and a root marker that is not game content (luminumbra#75, v0.5.0 audio work)."
+    },
+    {
+      "name": "biome-content-kit",
+      "owner": "split",
+      "state": "in-engine",
+      "paths": [
+        "data/common/atlas_content.json"
+      ],
+      "readers": [
+        "test/client/world_content_kit_test.cpp",
+        "test/rendering/ground_cover_test.cpp"
+      ],
+      "game_source": null,
+      "files": 1,
+      "bytes": 430,
+      "digest": "bddb73b3d8b63a37b76070b042ad051d51e2fbae49e902e3df0320dabe412165",
+      "blocker": "The mapping schema is engine-defined while the kit ids are game choices; only engine tests read the file at this commit.",
+      "next_step": "Decide the owner when world content kits get a registration interface (luminumbra#75)."
+    },
+    {
+      "name": "biomes",
+      "owner": "game",
+      "state": "in-engine",
+      "paths": [
+        "data/common/atlas_biomes.json",
+        "data/common/biomes.json"
+      ],
+      "readers": [
+        "src/luminumbra_client/audio/EnvironmentalAudioModel.h",
+        "src/luminumbra_client/rendering/passes/FoliagePass.h"
+      ],
+      "game_source": null,
+      "files": 2,
+      "bytes": 10206,
+      "digest": "2903990ae89b842e4b467682491a0f39b21977523ce33190216dd329fe79cbe4",
+      "blocker": "The biome table is loaded from a fixed engine path; there is no interface for the game to register it (luminumbra#75).",
+      "next_step": "Move to content/ once the engine loads registered biome tables."
+    },
+    {
+      "name": "creature-art",
+      "owner": "game",
+      "state": "in-engine",
+      "paths": [
+        "data/common/archetypes/",
+        "data/models/creatures/",
+        "data/textures/creatures/"
+      ],
+      "readers": [
+        "src/luminumbra_client/app/RenderConfiguration.h",
+        "src/luminumbra_client/main_client.cpp",
+        "tools/generate_creature_textures.cpp"
+      ],
+      "game_source": null,
+      "files": 8,
+      "bytes": 993549,
+      "digest": "9eb329cd05ab73894c6d13ab56740fce5e21625256aae7a02354e6751a25f9ea",
+      "blocker": "Creature meshes, textures and archetypes load from fixed engine paths, and the textures are produced by an engine tool.",
+      "next_step": "Ship as an art-runtime pack once the client resolves creature art from an installed pack (luminumbra#75)."
+    },
+    {
+      "name": "creature-species",
+      "owner": "game",
+      "state": "in-engine",
+      "paths": [
+        "data/common/creatures/"
+      ],
+      "readers": [
+        "src/luminumbra_client/app/ClientAppContext.h",
+        "src/luminumbra_common/ai/CreatureBrain.h"
+      ],
+      "game_source": null,
+      "files": 10,
+      "bytes": 2339,
+      "digest": "ba9bf25f64019941f71dd847e9629a64cdc97c3d4679ec4c514f248d447326c6",
+      "blocker": "Species load from a fixed engine path; there is no registration interface for game species (luminumbra#75).",
+      "next_step": "Move to content/creatures/species/ once species can be registered; ids are already pinned in tools/lumlib/engine_inventory.json."
+    },
+    {
+      "name": "engine-fixtures",
+      "owner": "engine",
+      "state": "engine-owned",
+      "paths": [
+        "data/common/albedo_calibration_reference.json",
+        "data/common/scenario/",
+        "data/textures/test/"
+      ],
+      "readers": [
+        "src/luminumbra_client/core/RuntimeScenarioConfig.cpp",
+        "src/luminumbra_client/core/scenarios/SkinnedMeshVisualSmoke.cpp",
+        "test/rendering/render_smoke_test.cpp"
+      ],
+      "game_source": null,
+      "files": 10,
+      "bytes": 534725,
+      "digest": "8bf8c7ee021374a85fa842d3f7d113dd8a6d97a4079cf0a503de3ff02bb2d5b9",
+      "blocker": "",
+      "next_step": ""
+    },
+    {
+      "name": "foliage-defaults",
+      "owner": "engine",
+      "state": "pack-override",
+      "paths": [
+        "data/common/foliage/"
+      ],
+      "readers": [
+        "src/luminumbra_client/app/GameAssets.cpp",
+        "src/luminumbra_client/app/PlantVisuals.cpp"
+      ],
+      "game_source": "content/foliage/",
+      "files": 3,
+      "bytes": 5473,
+      "digest": "8a1a995d074ad6c52176d989e1ecb5a13fddac7e62e0a814e84ba61fca1584a6",
+      "blocker": "",
+      "next_step": "The engine copy is a synthetic default; game profiles ship in the foliage-profiles pack, but a new pack version still needs an engine rebuild (#34)."
+    },
+    {
+      "name": "fonts",
+      "owner": "engine",
+      "state": "engine-owned",
+      "paths": [
+        "data/fonts/"
+      ],
+      "readers": [
+        "src/luminumbra_client/debug/widgets/DeveloperWidgetUi.cpp",
+        "src/luminumbra_client/ui/Rml_UIManager.cpp"
+      ],
+      "game_source": null,
+      "files": 12,
+      "bytes": 1533068,
+      "digest": "50d0ba831a9c78a46d0d2fa115b3235e0cb77dc6dc360a2aaf902ea6ec4053b8",
+      "blocker": "",
+      "next_step": ""
+    },
+    {
+      "name": "items",
+      "owner": "game",
+      "state": "mirrored",
+      "paths": [
+        "data/common/items/items.json"
+      ],
+      "readers": [
+        "src/luminumbra_common/game/ItemCatalogue.h"
+      ],
+      "game_source": "content/items/items.json",
+      "files": 1,
+      "bytes": 148,
+      "digest": "489f027c385575ab7b2205ba86232b64d5a51ac50e7124b9a466545fff3370f6",
+      "blocker": "The runtime reads the engine copy; the game copy is the authored source but is not loaded.",
+      "next_step": "Remove the engine copy once the item catalogue loads registered game content (luminumbra#75)."
+    },
+    {
+      "name": "materials",
+      "owner": "split",
+      "state": "in-engine",
+      "paths": [
+        "data/common/materials.json",
+        "data/common/physical_materials.json"
+      ],
+      "readers": [
+        "src/luminumbra_client/app/AuthoringTools.cpp",
+        "src/luminumbra_common/materials/PhysicalMaterial.h"
+      ],
+      "game_source": null,
+      "files": 2,
+      "bytes": 34442,
+      "digest": "f2098387e6c674399de4d3185c538f5cc58c73b060bf41914763897bbf78dc6e",
+      "blocker": "Material library work is active in engine lanes and the split between engine material classes and game tuning is not decided.",
+      "next_step": "Owner decision on the split, then move game tuning after the material lanes land."
+    },
+    {
+      "name": "particles",
+      "owner": "engine",
+      "state": "engine-owned",
+      "paths": [
+        "data/common/particles/"
+      ],
+      "readers": [
+        "src/luminumbra_client/core/ScenarioRunnerDrive.cpp",
+        "src/luminumbra_client/core/scenarios/WorldVisualSweep.cpp"
+      ],
+      "game_source": null,
+      "files": 6,
+      "bytes": 4941,
+      "digest": "a54e9b13dc3bce2f3bd661e40e16e31f1c60a8d3713e1e8b0878dd5860af4c18",
+      "blocker": "",
+      "next_step": ""
+    },
+    {
+      "name": "scenario-stimulus-prop",
+      "owner": "engine",
+      "state": "engine-owned",
+      "paths": [
+        "data/models/props/"
+      ],
+      "readers": [
+        "src/luminumbra_client/core/ScenarioRunnerDrive.cpp"
+      ],
+      "game_source": null,
+      "files": 1,
+      "bytes": 4541,
+      "digest": "90bdd8dde4342c2f6763867517e04a25fa09e1d4a8607969938786dff089d8b5",
+      "blocker": "",
+      "next_step": ""
+    },
+    {
+      "name": "structures",
+      "owner": "game",
+      "state": "in-engine",
+      "paths": [
+        "data/common/structures/"
+      ],
+      "readers": [
+        "src/luminumbra_common/world/StructurePlacement.h",
+        "src/luminumbra_common/world/TerrainPresetLoader.cpp"
+      ],
+      "game_source": null,
+      "files": 6,
+      "bytes": 1572,
+      "digest": "902d340f1f495cc65c1c419712fa7c48243d82993f4f1c08f8325f5078f3cd68",
+      "blocker": "Structure templates load from a fixed engine path; there is no registration interface (luminumbra#75).",
+      "next_step": "Move to content/structures/ once templates can be registered."
+    },
+    {
+      "name": "systems",
+      "owner": "split",
+      "state": "in-engine",
+      "paths": [
+        "data/common/systems.json"
+      ],
+      "readers": [
+        "src/luminumbra_common/core/SystemConfig.cpp"
+      ],
+      "game_source": null,
+      "files": 1,
+      "bytes": 5683,
+      "digest": "faf2287c780e9b7041e81fefdac8c5e497310b15dfbefa0c52364d199c7f2903",
+      "blocker": "One file mixes engine system switches with game ecology tuning.",
+      "next_step": "Split engine switches from game tuning when config registration lands (#7, luminumbra#75)."
+    },
+    {
+      "name": "terrain-textures",
+      "owner": "split",
+      "state": "in-engine",
+      "paths": [
+        "data/textures/terrain/"
+      ],
+      "readers": [
+        "src/luminumbra_client/rendering/RenderPipeline.cpp"
+      ],
+      "game_source": null,
+      "files": 80,
+      "bytes": 442684666,
+      "digest": "7285a346c2ce647c9d7973cc99a1eaeba9072f62f08ba9f463394070520b1f7a",
+      "blocker": "Terrain texture sets are being reworked by engine material lanes and load from a fixed engine path.",
+      "next_step": "Owner decision on which sets are engine defaults, then an art-runtime pack for the game sets."
+    },
+    {
+      "name": "tree-texture-map",
+      "owner": "game",
+      "state": "in-engine",
+      "paths": [
+        "data/models/trees/"
+      ],
+      "readers": [
+        "src/luminumbra_client/rendering/RenderPipeline.cpp"
+      ],
+      "game_source": null,
+      "files": 1,
+      "bytes": 1786,
+      "digest": "1675c8fef1aa505a68f115f46b8c93ccef617761b66bcfc81e6b696fecfd83ab",
+      "blocker": "The map is read from the runtime root, not from the installed tree pack directory.",
+      "next_step": "Ship it in the next tree-small-02-runtime pack version once the client reads the pack version from the pin (#34)."
+    },
+    {
+      "name": "ui-fixtures",
+      "owner": "split",
+      "state": "in-engine",
+      "paths": [
+        "data/ui/fixtures/",
+        "data/ui/thumbs/"
+      ],
+      "readers": [
+        "src/luminumbra_client/main_client.cpp",
+        "test/ui/ui_smoke_test.cpp"
+      ],
+      "game_source": null,
+      "files": 12,
+      "bytes": 4104408,
+      "digest": "6129dacb3e9700803673cc301afb7e6666eb62c234f5add4770e7fbd5fe7e8ba",
+      "blocker": "Capture fixtures serve engine UI tests, while the placeholder thumbnails are referenced by the game gallery screen.",
+      "next_step": "Move the thumbnails with the screen documents (#10); keep the capture fixtures with engine tests."
+    },
+    {
+      "name": "ui-screens",
+      "owner": "game",
+      "state": "in-engine",
+      "paths": [
+        "data/ui/*.rcss",
+        "data/ui/*.rml",
+        "data/ui/themes.json"
+      ],
+      "readers": [
+        "src/luminumbra_client/main_client.cpp",
+        "src/luminumbra_client/ui/Rml_UIManager.cpp"
+      ],
+      "game_source": null,
+      "files": 14,
+      "bytes": 85891,
+      "digest": "25cd26120e9f56dea1c50a89f562611d706293902b434e3182f73a84f03b4438",
+      "blocker": "Screen documents and themes load from fixed engine paths.",
+      "next_step": "Tracked by #10."
+    },
+    {
+      "name": "world-presets",
+      "owner": "split",
+      "state": "in-engine",
+      "paths": [
+        "worlds/"
+      ],
+      "readers": [
+        "src/luminumbra_client/app/RuntimeRoot.cpp",
+        "src/luminumbra_common/persistence/SavedWorldCatalog.cpp"
+      ],
+      "game_source": "content/presets/",
+      "files": 20,
+      "bytes": 35869,
+      "digest": "82ae1414f6e79e21fcadea2c37778637875e83aabd9f02cabc178e14afc59b79",
+      "blocker": "There is no preset pack interface (#34); the game authors only cave_dense and exports it to the engine format with tools/export_engine_content.py.",
+      "next_step": "Owner decision on which presets are engine defaults, then a preset pack type."
+    }
+  ]
+}
