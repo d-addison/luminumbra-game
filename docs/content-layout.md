@@ -14,6 +14,7 @@ content/
   workloads/    workload definitions
   sim/          simulation parameters
   items/        item definitions
+  rendering/    graphics presets, render acceptance scenes and parity data
   multiplayer/  session flows, server browser, AI players and preview matrices
   players/      player avatar appearance
 assets/
@@ -39,6 +40,10 @@ H1 simulation authoring uses the accepted engine policy identifier
 for its separate inventory pin, exact schemas, export transaction and runtime gates.
 H2 uses `luminumbra.game.items.v1`; see [item authoring](items-authoring.md) for its
 type identities, strict catalogue limits, shared export and pending runtime gates.
+The v0.7.0 rendering data uses `luminumbra.game.graphics-settings.v1`,
+`luminumbra.game.render-scene-acceptance.v1` and `luminumbra.game.render-parity-matrix.v1`;
+see [rendering foundation data](rendering-foundation.md).
+
 The v0.4 multiplayer groundwork uses `luminumbra.game.mp-session-flows.v1`,
 `luminumbra.game.mp-browser.v1`, `luminumbra.game.mp-connections.v1` (user profile
 data, never shipped in `content/`), `luminumbra.game.avatar-appearance.v1`,

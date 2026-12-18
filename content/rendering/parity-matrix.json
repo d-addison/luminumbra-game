@@ -1,0 +1,39 @@
+{
+  "schema": "luminumbra.game.render-parity-matrix.v1",
+  "description": "Composed scene and UI parity matrix for issue 22: every composition and UI flow runs on every backend and platform below, and every lifecycle case is exercised per backend. Cells are filled only by native runs in the owner window; nothing is accepted yet.",
+  "engine_ref": "c5285042e1b5ee30417a412a2f91ff4a32f1c363",
+  "scene_catalogue": "content/rendering/scene-acceptance.json",
+  "status": "pending-engine",
+  "blockers": ["d-addison/luminumbra#93", "d-addison/luminumbra-game#9"],
+  "backends": [
+    {"id": "gl", "status": "shipping", "blockers": [], "note": "OpenGL 4.5 core, the reference for parity."},
+    {"id": "vulkan", "status": "pending-engine", "blockers": ["d-addison/luminumbra#93", "d-addison/luminumbra#96"], "note": "Diligent over Vulkan behind the engine RHI; backend steps 12 to 16 (probe, queries, resources, swapchain and device loss, qualification) are not complete."}
+  ],
+  "platforms": ["linux-native", "linux-proton", "windows-native"],
+  "compositions": [
+    {"id": "terrain", "engine_scenarios": ["lod_ground_smoke", "lod_seam_arrival_smoke"], "scenes": ["long-view-far-ladder", "long-view-horizon-vista"]},
+    {"id": "foliage", "engine_scenarios": ["foliage_visual_smoke"], "scenes": ["long-view-horizon-vista"]},
+    {"id": "animated-objects", "engine_scenarios": ["creature_slice_smoke", "skinned_mesh_visual_smoke"], "scenes": []},
+    {"id": "materials", "engine_scenarios": ["material_visual_smoke"], "scenes": ["material-palette-noon"]},
+    {"id": "water", "engine_scenarios": ["water_visual_smoke"], "scenes": ["water-shore-noon", "water-visual"]},
+    {"id": "weather", "engine_scenarios": ["precipitation_smoke", "weather_visual_smoke"], "scenes": ["weather-fog-and-clouds", "weather-precipitation", "weather-storm-reload"]}
+  ],
+  "ui_flows": [
+    {"id": "main-menu", "toolkit": "rmlui", "documents": ["main_menu.rml"]},
+    {"id": "world-selection-and-creation", "toolkit": "rmlui", "documents": ["world_creation.rml", "world_selection.rml"]},
+    {"id": "settings", "toolkit": "rmlui", "documents": ["settings.rml", "window.rml"]},
+    {"id": "hud", "toolkit": "rmlui", "documents": ["hud.rml"]},
+    {"id": "pause", "toolkit": "rmlui", "documents": ["pause.rml"]},
+    {"id": "codex-and-gallery", "toolkit": "rmlui", "documents": ["codex.rml", "gallery.rml"]},
+    {"id": "photo-mode", "toolkit": "rmlui", "documents": ["photo_mode.rml"]},
+    {"id": "developer-overlay", "toolkit": "imgui", "documents": []}
+  ],
+  "lifecycle_cases": [
+    {"id": "world-teardown", "engine_scenarios": ["persistence_roundtrip_smoke"], "blockers": []},
+    {"id": "ui-teardown", "engine_scenarios": [], "blockers": []},
+    {"id": "resize-and-window-mode", "engine_scenarios": ["window_mode_stress_smoke"], "blockers": []},
+    {"id": "device-loss", "engine_scenarios": [], "blockers": ["d-addison/luminumbra#93"]}
+  ],
+  "required_evidence": ["backend", "capture_sha256", "content_sha256", "driver", "engine_revision", "game_revision", "hardware", "platform", "settings"],
+  "cells": []
+}
