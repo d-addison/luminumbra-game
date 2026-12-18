@@ -1,0 +1,17 @@
+{
+  "schema": "luminumbra.game.engine-pin.v1",
+  "repository": "d-addison/luminumbra",
+  "ref": "devel",
+  "commit": "c5285042e1b5ee30417a412a2f91ff4a32f1c363",
+  "engine_version": "0.3.3-dev",
+  "sdk": {
+    "package": "Luminumbra",
+    "version": "0.3.3",
+    "source_dir": "tools/sdk",
+    "components": [
+      "Commands",
+      "Runtime",
+      "SimulationClock"
+    ]
+  }
+}

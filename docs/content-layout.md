@@ -17,6 +17,8 @@ content/
   ui/           game screen and HUD registrations
   diagnostics/  game commands, widgets, inspectors and capture context
   rules/        rule and content composition
+  multiplayer/  session flows, server browser, AI players and preview matrices
+  players/      player avatar appearance
 assets/
   <name>/       release-pack specs (pack.json) and committed pins (runtime-manifest.json)
 tools/
@@ -45,6 +47,12 @@ register through engine services; see [engine surfaces](engine-surfaces.md).
 Composition is checked against the engine SystemConfig pin in
 `tools/lumlib/engine_config_inventory.json`, refreshed with
 `tools/pin_engine_config.py`.
+
+The v0.4 multiplayer groundwork uses `luminumbra.game.mp-session-flows.v1`,
+`luminumbra.game.mp-browser.v1`, `luminumbra.game.mp-connections.v1` (user profile
+data, never shipped in `content/`), `luminumbra.game.avatar-appearance.v1`,
+`luminumbra.game.ai-players.v1` and `luminumbra.game.mp-previews.v1`. See
+[multiplayer authoring](multiplayer-authoring.md) for their rules and engine blockers.
 
 Environmental audio uses `luminumbra.game.soundscape.v1`,
 `luminumbra.game.acoustic-profiles.v1` and `luminumbra.game.audio-event-coverage.v1`;

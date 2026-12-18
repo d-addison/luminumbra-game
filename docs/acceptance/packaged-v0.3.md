@@ -1,10 +1,19 @@
 # Packaged acceptance runbook for v0.3 (game issue #4)
 
-This runbook covers the packaged content, saved-world, and audio-off acceptance
-for the v0.3 release. It sets the final v0.3 criteria: audio is off, and no
-audible-quality criterion applies to this release.
+This runbook covers the packaged content, saved-world, and startup audio
+acceptance for the v0.3 release. No audible-quality criterion applies to this
+release; audible quality and complete event coverage remain separate device
+qualification.
 
 Engine baseline: `b56cdba12e425ed2786778d5b02c98ba61466584`.
+
+Audio policy: the engine document `docs/audio-release-policy.md`, as amended in
+engine commit `d4891296428287fdef9a780d2e69eab0433d7c20`. Ordinary packaged
+startup has audio on. `--no-audio` selects the null backend and wins over
+`--enable-audio` in either order, with nonzero saved volumes left unchanged. The
+preview launcher passes `--no-audio` explicitly. The earlier default-off criteria,
+in which normal startup selected null audio, are superseded: evidence recorded
+under them (bundle schema v2) cannot qualify acceptance.
 
 The controlling verdict is the engine document `docs/v0.3-acceptance.md`. This
 runbook does not override it. The evidence bundle records what that verdict
@@ -41,8 +50,8 @@ of two modes.
 
 - `--structure-only` checks the bundle shape and its cross-field rules: session
   kinds and exit codes (an integer from -2147483648 to 4294967295), audio
-  consistency (`off` requires the flag, and the flag requires `off` or a `null`
-  session with the flag false), startup checks, ordered save flow and matching
+  consistency (`audio_mode` is `device` without the flag or `null` with it, and a
+  preview session is `null`), the three startup checks, ordered save flow and matching
   save/load hashes, distinct session artifact roles, refusal and save rules,
   scene and defect rules, forest hash formats and the producer's `agree` flag, limitations
   with their closure evidence, explicit candidate recurrence status and closure
@@ -52,21 +61,23 @@ of two modes.
   `--audio-off-marker`.
 - `--artifact-root DIR --audio-off-marker TEXT` also verifies the artifacts.
   Every hash the bundle names must exist under the artifact root and hash to its
-  name. Each audio-off session journal must contain the marker `TEXT` as UTF-8
+  name. Each null-audio session journal must contain the marker `TEXT` as UTF-8
   bytes. Each session command is a small text artifact, parsed as an argument
   list: at most 65536 bytes (a larger command artifact is refused), valid UTF-8,
   with NUL and CR/LF replaced by spaces, then split with `shlex.split` in POSIX
   mode (unbalanced quotes are refused). A flag is present only when an argument
   equals it exactly. So `"--no-audio"` and `'--no-audio'` count, while
   `--no-audio=1`, `x--no-audio`, `--no-audio.exe` and the quoted fragment
-  `client "--enable-audio --no-audio"` (one argument) do not. Each audio-off
+  `client "--enable-audio --no-audio"` (one argument) do not. Each null-audio
   session command must contain `--no-audio`, and every session's command must
   agree with its declared `no_audio_flag`: `--no-audio` is required when the flag
-  is true and refused when it is false. A session with `audio_mode` `null` must
-  not carry `--enable-audio` (refused as "command enables audio but audio_mode is
-  null"). The command of `startup_checks.no_audio_precedence_session` must contain
-  the exact arguments `--enable-audio` and `--no-audio`. The command of
-  `startup_checks.null_audio_nonzero_master_session` must contain neither. Commands
+  is true and refused when it is false. `--enable-audio` stays accepted on any
+  session for compatibility. The command of `startup_checks.ordinary_session`
+  must contain neither audio argument. The command of
+  `startup_checks.no_audio_session` must contain `--enable-audio` before
+  `--no-audio`, and the command of `startup_checks.no_audio_reversed_session`
+  must contain `--no-audio` before `--enable-audio`; order is taken from the first
+  occurrence of each argument. Commands
   and journals are checked only when their hash verified. A command is read a
   second time only after its hash verified; those bytes are hashed again and must
   equal the digest, so the parsed argument list is the verified content. Other
@@ -207,21 +218,25 @@ evidence, the artifact expected, and the bundle key that records the result.
 | Refusals with refusal code and unchanged saves | Trigger each refusal path; record the exit code and refusal code. List in `saves` the saves the refusal leaves in place | Command and journal per refusal; refusal exit codes listed in policy | `sessions[]` kind `refusal` with `refusal_code`, `saves` (non-empty; each name must exist in `saves[]`), and `saves_unchanged`; every file of each referenced save has equal before and after hashes |
 | Six settled scenes, each with a defect disposition | Capture each of six scenes; record each defect as `accepted`, `fixed`, or `waived` (release refuses `open`) | Capture per scene | `scenes[]` (at least six), `settled`, `defects[].disposition` |
 | Forest submission and report agreement | Run the forest check described in the engine document; record both documents | Forest submission and report documents | `forest.agree`, `forest.submission_sha256`, `forest.report_sha256` |
-| Normal startup selects null audio regardless of saved volume | Launch the packaged client with a nonzero saved master volume and without an audio flag | Journal | `startup_checks.null_audio_nonzero_master_session` names a session with `audio_mode` `null`, `no_audio_flag` false, and `saved_master` above zero; its command must contain neither `--enable-audio` nor `--no-audio` |
-| `--no-audio` wins over a diagnostic opt-in | Launch with both `--enable-audio --no-audio` (the diagnostic opt-in and the audio-off flag). The engine document states that `--enable-audio` is an experimental diagnostic opt-in and that `--no-audio` always suppresses it | Journal containing the audio-off marker | `startup_checks.no_audio_precedence_session` names a `restart` or `load` session with `audio_mode` `off` and `no_audio_flag` true; its command must contain the exact arguments `--enable-audio` and `--no-audio` |
-| Disabled settings controls preserve settings | Operator checks each disabled settings control and confirms the stored settings are unchanged | Proof record | `disabled_backend.proof_sha256`, `disabled_backend.settings_preserved` (release requires true) |
-| Preview launcher stays audio-off and its guard holds | Run the preview launcher; record its identity and the preview session | Launcher identity; preview journal with the audio-off marker | `launcher.identity_sha256`, `launcher.preview_audio_off` (release requires true); `sessions[]` kind `preview` |
+| Ordinary startup has audio on with nonzero saved volumes | Launch the packaged client without an audio flag, with nonzero saved master, music and SFX levels; open Settings, leave the three audio controls unchanged, then quit | Journal | `startup_checks.ordinary_session` names a `restart` or `load` session with `audio_mode` `device`, `no_audio_flag` false, and `saved_master` above zero; its command must contain neither `--enable-audio` nor `--no-audio` |
+| `--no-audio` wins over `--enable-audio` in either order | Launch twice with the same saved levels: once with `--enable-audio --no-audio` and once with `--no-audio --enable-audio`. In each, open Settings, confirm the audio controls report unavailable playback, leave the levels unchanged, then quit | Journal per launch, each containing the audio-off marker | `startup_checks.no_audio_session` and `startup_checks.no_audio_reversed_session` each name a distinct `restart` or `load` session with `audio_mode` `null`, `no_audio_flag` true, and the ordinary session's `saved_master`; the first command gives `--enable-audio` before `--no-audio`, the second gives `--no-audio` first |
+| Disabled settings controls preserve settings | In a `--no-audio` session, the operator checks each disabled settings control and confirms the stored settings are unchanged | Proof record | `disabled_backend.proof_sha256`, `disabled_backend.settings_preserved` (release requires true) |
+| Preview launcher passes `--no-audio` and its guard holds | Run the preview launcher; record its identity and the preview session, whose command must contain `--no-audio` | Launcher identity; preview journal with the audio-off marker | `launcher.identity_sha256`, `launcher.preview_audio_off` (release requires true); `sessions[]` kind `preview` |
 | Finite residency and distant cave/edit omissions | Not accepted for v0.3. Each gap is recorded as a `limitations[]` entry with status `open`, `blocks_release` true, and `closure_sha256` null. It stays open until the final requirement is met: an unbounded world with 16 km distant coverage, with edits and caves in distant tiers (the expanded v0.3 contract). Only then may the entry become `closed`, with `closure_sha256` set to the sha256 of its closure evidence (a 64-character lowercase hex value that differs from the package archive hash and from every other limitation or historical closure hash; the artifact must be in the artifact root). An open entry must have a null `closure_sha256`. | Closure evidence, once closed | `limitations[]` ids `finite-residency`, `distant-cave-edit-omitted`, with `status`, `blocks_release` and `closure_sha256`; both entries are mandatory in every bundle with `blocks_release` true; `--release` refuses either while open |
 | Historical application hang and candidate recurrence | Retain the original owner-accepted closure after non-reproduction (exit `0xCFFFFFFF`, 3489660927 unsigned, -805306369 signed; see the engine document section "Native client hang (PID 66604)"). It is never counted as a session exit and is refused as an exit code in every session. Record candidate recurrence separately; an open recurrence blocks publication | Candidate native records; actual hang report, dump, and closure record for a closed recurrence | `historical[]` kind `application-hang`, explanatory `disposition`, explicit `recurrence_status` and `closure_sha256` |
 
-The startup and precedence rows are checked by the bundle itself. The first
-`startup_checks` session must be `null` audio with a nonzero saved master and no
-audio flag. The second must be a `restart` or `load` session with audio `off` and
-the flag set, and its command must contain the exact arguments `--enable-audio` and `--no-audio`. The `sessions[]` list must hold at least two `switch` sessions.
-The command artifacts are checked only with `--artifact-root`: the first startup
-session's command must contain neither audio argument, every session's command
-must agree with its declared `no_audio_flag`, and a `null` session's command must
-not carry `--enable-audio`.
+The startup rows are checked by the bundle itself. The three `startup_checks`
+sessions must be distinct `restart` or `load` sessions that share one nonzero
+`saved_master`. `ordinary_session` must be `device` audio without the flag;
+`no_audio_session` and `no_audio_reversed_session` must be `null` audio with the
+flag. The `sessions[]` list must hold at least two `switch` sessions. The command
+artifacts are checked only with `--artifact-root`: the ordinary startup command
+must contain neither audio argument, the two no-audio startup commands must
+contain both in their stated order, and every session's command must agree with
+its declared `no_audio_flag`. The engine acceptance driver's runtime snapshots
+(`ordinary`, `no_audio`, `no_audio_reversed`) remain the authority for backend,
+control and telemetry observations; this bundle binds the matching sessions and
+commands.
 
 ## Ordered save-flow evidence
 
@@ -258,7 +273,7 @@ store; matching hashes reuse the same content address. Both validation modes
 check the ordering, links, file coverage, and hash equality. The session journals
 and human review establish that these observations came from the stated stages.
 
-This tightens the v2 bundle contract: existing v2 bundles must add `save_flow`
+This tightened the v2 bundle contract, and v3 keeps it: bundles must have `save_flow`
 and preserve execution order before they can pass validation. The positive
 fixtures contain synthetic flow records and provide no native evidence.
 
@@ -287,9 +302,15 @@ python3 -I -B tools/validate_acceptance_evidence.py BUNDLE.json --artifact-root 
 python3 -I -B tools/validate_acceptance_evidence.py BUNDLE.json --artifact-root DIR --audio-off-marker TEXT --release
 ```
 
-The bundle schema is `luminumbra.game.acceptance-evidence.v2`. This explicit
-migration refuses v1 bundles rather than assigning a recurrence status; newer
-versions, including v3, are refused. The content registry applies the same
+The bundle schema is `luminumbra.game.acceptance-evidence.v3`, which records the
+amended audio policy: `audio_mode` is `device` or `null`, and `startup_checks`
+has the keys `ordinary_session`, `no_audio_session` and
+`no_audio_reversed_session`. v2 recorded the superseded default-off policy (modes
+`null` and `off`, keys `null_audio_nonzero_master_session` and
+`no_audio_precedence_session`); v2 bundles cannot qualify acceptance, and the
+content registry does not accept them. The acceptance CLI still reads v2 with its
+original rules only while the test fixtures migrate; a later change refuses it. v1 bundles are refused rather than
+assigned a recurrence status; newer versions, including v4, are refused. The content registry applies the same
 structural release rules without opening an artifact store. The acceptance CLI
 requires the artifact store for `--release`. CI runs the unit tests and the
 public tree guard. It does not run the packaged client.

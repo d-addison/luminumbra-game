@@ -33,7 +33,7 @@ from validators.acceptance import (  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "acceptance"
 MARKER = "LUM-AUDIO-OFF-0x1"
-OFF_JOURNALS = frozenset(["journal-preview-launch", "journal-restart-no-audio"])
+OFF_JOURNALS = frozenset(["journal-preview-launch", "journal-restart-no-audio", "journal-load-world"])
 SESSION_IDS = (
     "create-world", "edit-world", "save-world", "restart-world", "load-world",
     "switch-world-a", "switch-world-b", "refusal-bad-save", "refusal-bad-switch",
@@ -57,9 +57,11 @@ ADDED_EXTENSIONS = (
     ".p12", ".pfx", ".pem", ".key", ".lmr",
 )
 
-# Session indexes in make_bundle(): 0 create-world, 3 restart-world, 6 switch-world-b,
-# 7 refusal-bad-save, 8 refusal-bad-switch, 9 preview-launch, 10 restart-no-audio.
+# Session indexes in make_bundle(): 0 create-world, 3 restart-world, 4 load-world,
+# 6 switch-world-b, 7 refusal-bad-save, 8 refusal-bad-switch, 9 preview-launch,
+# 10 restart-no-audio.
 RESTART_WORLD = 3
+LOAD_WORLD = 4
 SWITCH_WORLD_B = 6
 REFUSAL_SAVE = 7
 REFUSAL_SWITCH = 8
@@ -69,14 +71,15 @@ NO_AUDIO_RESTART = 10
 
 # Command-line arguments written into each session's command artifact. The no_audio_flag
 # declared for a session in make_bundle() must agree with its --no-audio argument (see
-# CommandDeclarationTest). The precedence session (restart-no-audio) carries the diagnostic
-# opt-in as well, and the null-audio startup session carries neither audio flag.
+# CommandDeclarationTest). The ordinary startup session (restart-world) carries neither
+# audio flag. The two no-audio startup sessions carry --enable-audio as well, before
+# --no-audio (restart-no-audio) and after it (load-world).
 SESSION_FLAGS = {
     "create-world": (),
     "edit-world": (),
     "save-world": (),
     "restart-world": (),
-    "load-world": (),
+    "load-world": ("--no-audio", "--enable-audio"),
     "switch-world-a": (),
     "switch-world-b": (),
     "refusal-bad-save": (),
@@ -143,7 +146,7 @@ def _scene(sid, defects=()):
 
 
 def make_bundle():
-    """Return a synthetic v2 bundle; validity does not establish native execution."""
+    """Return a synthetic v3 bundle; validity does not establish native execution."""
     return {
         "schema": SCHEMA_ID,
         "package": {"git_sha": GIT_SHA, "archive_sha256": _h("archive")},
@@ -152,24 +155,25 @@ def make_bundle():
         "content": {"packs": [{"id": "base-content", "sha256": _h("pack-base")}]},
         "policy": {"refusal_exit_codes": [2, 3]},
         "sessions": [
-            _session("create-world", "create", "null", False),
-            _session("edit-world", "edit", "null", False),
-            _session("save-world", "save", "null", False),
-            _session("restart-world", "restart", "null", False),
-            _session("load-world", "load", "null", False),
-            _session("switch-world-a", "switch", "null", False),
-            _session("switch-world-b", "switch", "null", False),
-            _session("refusal-bad-save", "refusal", "null", False, 2,
+            _session("create-world", "create", "device", False),
+            _session("edit-world", "edit", "device", False),
+            _session("save-world", "save", "device", False),
+            _session("restart-world", "restart", "device", False),
+            _session("load-world", "load", "null", True),
+            _session("switch-world-a", "switch", "device", False),
+            _session("switch-world-b", "switch", "device", False),
+            _session("refusal-bad-save", "refusal", "device", False, 2,
                      refusal_code="save-corrupt", saves=["save-refusal"], saves_unchanged=True),
-            _session("refusal-bad-switch", "refusal", "null", False, 3,
+            _session("refusal-bad-switch", "refusal", "device", False, 3,
                      refusal_code="switch-target-missing", saves=["switch-refusal"],
                      saves_unchanged=True),
-            _session("preview-launch", "preview", "off", True),
-            _session("restart-no-audio", "restart", "off", True),
+            _session("preview-launch", "preview", "null", True),
+            _session("restart-no-audio", "restart", "null", True),
         ],
         "startup_checks": {
-            "no_audio_precedence_session": "restart-no-audio",
-            "null_audio_nonzero_master_session": "restart-world",
+            "ordinary_session": "restart-world",
+            "no_audio_session": "restart-no-audio",
+            "no_audio_reversed_session": "load-world",
         },
         "save_flow": {
             "create_session": "create-world",
@@ -351,7 +355,7 @@ class SchemaRuleTest(_BundleTest):
 
     def test_future_schema_refused(self):
         doc = self.bundle()
-        doc["schema"] = "luminumbra.game.acceptance-evidence.v3"
+        doc["schema"] = "luminumbra.game.acceptance-evidence.v4"
         self.assertProblem(doc, "future schema version")
 
     def test_old_schema_without_recurrence_fields_is_not_defaulted(self):
@@ -545,44 +549,50 @@ class ExitCodeRuleTest(_BundleTest):
 
 
 class AudioRuleTest(_BundleTest):
-    def test_audio_off_without_flag_refused(self):
+    def test_null_without_flag_refused(self):
         doc = self.bundle()
         doc["sessions"][NO_AUDIO_RESTART]["no_audio_flag"] = False
-        self.assertProblem(doc, "sessions[10]: audio_mode off requires no_audio_flag true")
+        self.assertProblem(doc, "sessions[10]: audio_mode null requires no_audio_flag true")
 
-    def test_audio_null_with_flag_refused(self):
+    def test_device_with_flag_refused(self):
         doc = self.bundle()
         doc["sessions"][0]["no_audio_flag"] = True
-        self.assertProblem(doc, "sessions[0]: audio_mode null requires no_audio_flag false")
+        self.assertProblem(doc, "sessions[0]: audio_mode device requires no_audio_flag false")
 
-    def test_audio_null_with_flag_refused_in_refusal_session(self):
+    def test_device_with_flag_refused_in_refusal_session(self):
         doc = self.bundle()
         doc["sessions"][REFUSAL_SAVE]["no_audio_flag"] = True
-        self.assertProblem(doc, "sessions[7]: audio_mode null requires no_audio_flag false")
+        self.assertProblem(doc, "sessions[7]: audio_mode device requires no_audio_flag false")
 
-    def test_audio_off_with_flag_is_consistent(self):
+    def test_device_and_null_sessions_are_consistent(self):
         doc = self.bundle()
         self.assertNoProblem(doc, "audio_mode null requires")
-        self.assertNoProblem(doc, "audio_mode off requires")
+        self.assertNoProblem(doc, "audio_mode device requires")
         self.assertClean(doc)
 
-    def test_preview_with_null_audio_refused(self):
+    def test_preview_with_device_audio_refused(self):
         doc = self.bundle()
-        doc["sessions"][PREVIEW]["audio_mode"] = "null"
-        self.assertProblem(doc, "sessions[9]: preview requires audio_mode off and no_audio_flag true")
+        doc["sessions"][PREVIEW]["audio_mode"] = "device"
+        self.assertProblem(doc, "sessions[9]: preview requires audio_mode null and no_audio_flag true")
 
     def test_preview_without_flag_refused(self):
         doc = self.bundle()
         doc["sessions"][PREVIEW]["no_audio_flag"] = False
-        self.assertProblem(doc, "sessions[9]: preview requires audio_mode off and no_audio_flag true")
+        self.assertProblem(doc, "sessions[9]: preview requires audio_mode null and no_audio_flag true")
 
-    def test_audio_mode_must_be_null_or_off(self):
-        doc = self.bundle()
-        doc["sessions"][0]["audio_mode"] = "on"
-        self.assertProblem(doc, "sessions[0].audio_mode: must be null or off")
+    def test_audio_mode_must_be_device_or_null(self):
+        for mode in ("on", "off", "unavailable", None):
+            with self.subTest(mode=mode):
+                doc = self.bundle()
+                doc["sessions"][0]["audio_mode"] = mode
+                self.assertProblem(doc, "sessions[0].audio_mode: must be device or null")
 
 
 class StartupChecksTest(_BundleTest):
+    ORDINARY = "startup_checks.ordinary_session"
+    NO_AUDIO = "startup_checks.no_audio_session"
+    REVERSED = "startup_checks.no_audio_reversed_session"
+
     def test_startup_checks_key_is_required(self):
         doc = self.bundle()
         del doc["startup_checks"]
@@ -593,70 +603,138 @@ class StartupChecksTest(_BundleTest):
         doc["startup_checks"]["extra"] = "restart-world"
         self.assertProblem(doc, "startup_checks: unknown key 'extra'")
 
-    def test_startup_checks_missing_key_refused(self):
-        doc = self.bundle()
-        del doc["startup_checks"]["null_audio_nonzero_master_session"]
-        self.assertProblem(doc, "startup_checks: missing key 'null_audio_nonzero_master_session'")
+    def test_each_startup_key_is_required(self):
+        for key in ("ordinary_session", "no_audio_session", "no_audio_reversed_session"):
+            with self.subTest(key=key):
+                doc = self.bundle()
+                del doc["startup_checks"][key]
+                self.assertProblem(doc, "startup_checks: missing key '%s'" % key)
 
-    def test_first_check_must_reference_existing_session(self):
-        doc = self.bundle()
-        doc["startup_checks"]["null_audio_nonzero_master_session"] = "nope"
-        self.assertProblem(doc, "startup_checks.null_audio_nonzero_master_session: unknown session 'nope'")
+    def test_each_check_must_reference_an_existing_session(self):
+        for key in ("ordinary_session", "no_audio_session", "no_audio_reversed_session"):
+            with self.subTest(key=key):
+                doc = self.bundle()
+                doc["startup_checks"][key] = "nope"
+                self.assertProblem(doc, "startup_checks.%s: unknown session 'nope'" % key)
 
-    def test_second_check_must_reference_existing_session(self):
+    def test_one_session_cannot_fill_two_roles(self):
         doc = self.bundle()
-        doc["startup_checks"]["no_audio_precedence_session"] = "nope"
-        self.assertProblem(doc, "startup_checks.no_audio_precedence_session: unknown session 'nope'")
+        doc["startup_checks"]["no_audio_reversed_session"] = "restart-no-audio"
+        self.assertProblem(
+            doc,
+            self.REVERSED + ": session 'restart-no-audio' is already named by "
+            "startup_checks.no_audio_session",
+        )
 
-    def test_first_check_with_zero_master_refused(self):
+    def test_ordinary_check_with_zero_master_refused(self):
         doc = self.bundle()
         doc["sessions"][RESTART_WORLD]["saved_master"] = 0
         self.assertProblem(
             doc,
-            "startup_checks.null_audio_nonzero_master_session: session 'restart-world' must have "
-            "audio_mode null, no_audio_flag false and saved_master above zero",
+            self.ORDINARY + ": session 'restart-world' must have "
+            "audio_mode device, no_audio_flag false and saved_master above zero",
         )
 
-    def test_first_check_pointing_at_audio_off_session_refused(self):
+    def test_ordinary_check_pointing_at_a_null_session_refused(self):
         doc = self.bundle()
-        doc["startup_checks"]["null_audio_nonzero_master_session"] = "restart-no-audio"
+        doc["startup_checks"]["ordinary_session"] = "preview-launch"
         self.assertProblem(
             doc,
-            "startup_checks.null_audio_nonzero_master_session: session 'restart-no-audio' must have "
-            "audio_mode null",
+            self.ORDINARY + ": session 'preview-launch' must have audio_mode device",
         )
 
-    def test_second_check_with_wrong_audio_mode_refused(self):
+    def test_no_audio_checks_need_null_audio_and_the_flag(self):
+        for key, index, sid in (
+            ("no_audio_session", NO_AUDIO_RESTART, "restart-no-audio"),
+            ("no_audio_reversed_session", LOAD_WORLD, "load-world"),
+        ):
+            for field, value in (("audio_mode", "device"), ("no_audio_flag", False)):
+                with self.subTest(key=key, field=field):
+                    doc = self.bundle()
+                    doc["sessions"][index][field] = value
+                    self.assertProblem(
+                        doc,
+                        "startup_checks.%s: session '%s' must have audio_mode null, "
+                        "no_audio_flag true and saved_master above zero" % (key, sid),
+                    )
+
+    def test_no_audio_checks_need_a_nonzero_master(self):
         doc = self.bundle()
-        doc["sessions"][NO_AUDIO_RESTART]["audio_mode"] = "null"
-        self.assertProblem(
-            doc,
-            "startup_checks.no_audio_precedence_session: session 'restart-no-audio' must have "
-            "audio_mode off and no_audio_flag true",
-        )
+        doc["sessions"][LOAD_WORLD]["saved_master"] = 0
+        self.assertProblem(doc, self.REVERSED + ": session 'load-world' must have audio_mode null")
 
-    def test_second_check_without_flag_refused(self):
-        doc = self.bundle()
-        doc["sessions"][NO_AUDIO_RESTART]["no_audio_flag"] = False
-        self.assertProblem(
-            doc,
-            "startup_checks.no_audio_precedence_session: session 'restart-no-audio' must have "
-            "audio_mode off and no_audio_flag true",
-        )
+    def test_startup_sessions_must_be_restart_or_load(self):
+        for key, index, sid in (
+            ("ordinary_session", RESTART_WORLD, "restart-world"),
+            ("no_audio_session", NO_AUDIO_RESTART, "restart-no-audio"),
+        ):
+            with self.subTest(key=key):
+                doc = self.bundle()
+                doc["sessions"][index]["kind"] = "save"
+                self.assertProblem(
+                    doc,
+                    "startup_checks.%s: session '%s' must be a restart or load session" % (key, sid),
+                )
 
-    def test_second_check_must_be_restart_or_load(self):
-        doc = self.bundle()
-        doc["sessions"][NO_AUDIO_RESTART]["kind"] = "save"
-        self.assertProblem(
-            doc,
-            "startup_checks.no_audio_precedence_session: session 'restart-no-audio' must be a restart or load session",
-        )
-
-    def test_load_is_an_accepted_second_check_kind(self):
+    def test_load_and_restart_are_accepted_startup_kinds(self):
         doc = self.bundle()
         doc["sessions"][NO_AUDIO_RESTART]["kind"] = "load"
         self.assertNoProblem(doc, "startup_checks", release=True)
 
+    def test_startup_sessions_must_share_one_saved_master(self):
+        doc = self.bundle()
+        doc["sessions"][LOAD_WORLD]["saved_master"] = 40
+        self.assertProblem(doc, "startup_checks: startup sessions must share one saved_master")
+        doc["sessions"][RESTART_WORLD]["saved_master"] = 40
+        doc["sessions"][NO_AUDIO_RESTART]["saved_master"] = 40
+        self.assertNoProblem(doc, "startup_checks")
+
+
+def _default_off_bundle():
+    """Return make_bundle() rewritten as superseded default-off evidence under the v3 id.
+
+    Ordinary sessions record null audio without --no-audio, the explicit sessions use the
+    retired off mode, and startup_checks uses the retired keys.
+    """
+    doc = make_bundle()
+    for session in doc["sessions"]:
+        session["audio_mode"] = "off" if session["no_audio_flag"] else "null"
+    doc["sessions"][LOAD_WORLD]["audio_mode"] = "null"
+    doc["sessions"][LOAD_WORLD]["no_audio_flag"] = False
+    doc["startup_checks"] = {
+        "no_audio_precedence_session": "restart-no-audio",
+        "null_audio_nonzero_master_session": "restart-world",
+    }
+    return doc
+
+
+class DefaultOffPolicyDetectorTest(_BundleTest):
+    """The engine amended startup to audio on; default-off evidence cannot qualify."""
+
+    def test_new_policy_bundle_passes(self):
+        self.assertClean(make_bundle(), release=True)
+
+    def test_default_off_evidence_is_refused_in_both_modes(self):
+        for release in (False, True):
+            with self.subTest(release=release):
+                problems = validate_bundle(_default_off_bundle(), release=release)
+                self.assertIn("sessions[0]: audio_mode null requires no_audio_flag true", problems)
+                self.assertIn("sessions[9].audio_mode: must be device or null", problems)
+                self.assertIn("startup_checks: missing key 'no_audio_reversed_session'", problems)
+
+    def test_ordinary_startup_recorded_as_null_audio_is_refused(self):
+        doc = self.bundle()
+        doc["sessions"][RESTART_WORLD]["audio_mode"] = "null"
+        self.assertProblem(doc, "sessions[3]: audio_mode null requires no_audio_flag true")
+        self.assertProblem(doc, "startup_checks.ordinary_session: session 'restart-world' must have audio_mode device")
+
+    def test_single_precedence_order_is_not_enough(self):
+        doc = self.bundle()
+        del doc["startup_checks"]["no_audio_reversed_session"]
+        self.assertProblem(doc, "startup_checks: missing key 'no_audio_reversed_session'")
+
+
+class SwitchCoverageTest(_BundleTest):
     def test_fewer_than_two_switch_sessions_refused(self):
         doc = self.bundle()
         del doc["sessions"][SWITCH_WORLD_B]
@@ -1848,6 +1926,7 @@ class ArtifactRootTest(unittest.TestCase):
         self.assertEqual(
             problems,
             [
+                "sessions[4].journal_sha256: audio-off journal lacks the audio-off marker",
                 "sessions[9].journal_sha256: audio-off journal lacks the audio-off marker",
                 "sessions[10].journal_sha256: audio-off journal lacks the audio-off marker",
             ],
@@ -1929,8 +2008,8 @@ class ArtifactRootTest(unittest.TestCase):
             self._precedence_command_problems(b'artifact client "--enable-audio --no-audio"\n'),
             [
                 "sessions[10].command_sha256: audio-off command lacks --no-audio",
-                "startup_checks.no_audio_precedence_session: command lacks --enable-audio",
-                "startup_checks.no_audio_precedence_session: command lacks --no-audio",
+                "startup_checks.no_audio_session: command lacks --enable-audio",
+                "startup_checks.no_audio_session: command lacks --no-audio",
             ],
         )
 
@@ -1989,7 +2068,7 @@ class ArtifactRootTest(unittest.TestCase):
         )
         self.assertEqual(
             verify_artifacts(doc, str(self.store), MARKER),
-            ["startup_checks.no_audio_precedence_session: command lacks --enable-audio"],
+            ["startup_checks.no_audio_session: command lacks --enable-audio"],
         )
         doc["sessions"][NO_AUDIO_RESTART]["command_sha256"] = self._put(
             b"artifact command-restart-no-audio\n--enable-audio\n"
@@ -1998,9 +2077,45 @@ class ArtifactRootTest(unittest.TestCase):
             verify_artifacts(doc, str(self.store), MARKER),
             [
                 "sessions[10].command_sha256: audio-off command lacks --no-audio",
-                "startup_checks.no_audio_precedence_session: command lacks --no-audio",
+                "startup_checks.no_audio_session: command lacks --no-audio",
             ],
         )
+
+    def test_each_no_audio_startup_command_needs_its_flag_order(self):
+        doc = make_bundle()
+        _store(self.store)
+        doc["sessions"][NO_AUDIO_RESTART]["command_sha256"] = self._put(
+            b"artifact command-restart-no-audio\n--no-audio --enable-audio\n"
+        )
+        doc["sessions"][LOAD_WORLD]["command_sha256"] = self._put(
+            b"artifact command-load-world\n--enable-audio --no-audio\n"
+        )
+        self.assertEqual(
+            verify_artifacts(doc, str(self.store), MARKER),
+            [
+                "startup_checks.no_audio_session: command must give --enable-audio before --no-audio",
+                "startup_checks.no_audio_reversed_session: command must give --no-audio before --enable-audio",
+            ],
+        )
+
+    def test_reversed_startup_command_needs_both_flags(self):
+        doc = make_bundle()
+        _store(self.store)
+        doc["sessions"][LOAD_WORLD]["command_sha256"] = self._put(
+            b"artifact command-load-world\n--no-audio\n"
+        )
+        self.assertEqual(
+            verify_artifacts(doc, str(self.store), MARKER),
+            ["startup_checks.no_audio_reversed_session: command lacks --enable-audio"],
+        )
+
+    def test_flag_order_uses_the_first_occurrence_of_each_flag(self):
+        doc = make_bundle()
+        _store(self.store)
+        doc["sessions"][LOAD_WORLD]["command_sha256"] = self._put(
+            b"artifact command-load-world\n--no-audio --enable-audio --no-audio\n"
+        )
+        self.assertEqual(verify_artifacts(doc, str(self.store), MARKER), [])
 
     def test_tampered_audio_off_command_reports_mismatch_only(self):
         doc = make_bundle()
@@ -2037,7 +2152,9 @@ class CommandDeclarationTest(unittest.TestCase):
             with self.subTest(session=session["id"]):
                 flags = SESSION_FLAGS[session["id"]]
                 self.assertEqual("--no-audio" in flags, session["no_audio_flag"])
-                self.assertEqual("--enable-audio" in flags, session["id"] == "restart-no-audio")
+                self.assertEqual(
+                    "--enable-audio" in flags, session["id"] in ("restart-no-audio", "load-world")
+                )
 
     def test_helper_bundle_verifies_with_declarations_in_place(self):
         _store(self.store)
@@ -2051,7 +2168,7 @@ class CommandDeclarationTest(unittest.TestCase):
             ["sessions[0].command_sha256: command contains --no-audio but no_audio_flag is false"],
         )
 
-    def test_true_flag_null_session_lacking_no_audio_refused(self):
+    def test_true_flag_device_session_lacking_no_audio_refused(self):
         _store(self.store)
         doc = make_bundle()
         doc["sessions"][1]["no_audio_flag"] = True
@@ -2060,46 +2177,41 @@ class CommandDeclarationTest(unittest.TestCase):
             ["sessions[1].command_sha256: command lacks --no-audio but no_audio_flag is true"],
         )
 
-    def test_enable_audio_on_a_null_session_is_refused(self):
-        _store(self.store)
-        doc = self._command(1, b"artifact command-edit-world\n--enable-audio\n")
-        self.assertEqual(
-            verify_artifacts(doc, str(self.store), MARKER),
-            ["sessions[1].command_sha256: command enables audio but audio_mode is null"],
-        )
+    def test_compatibility_enable_audio_on_a_device_session_is_accepted(self):
+        # Ordinary startup already has audio on; --enable-audio remains accepted.
+        for content in (b"artifact command-edit-world\n--enable-audio\n",
+                        b"artifact command-edit-world \"--enable-audio\"\n"):
+            with self.subTest(content=content):
+                _store(self.store)
+                doc = self._command(1, content)
+                self.assertEqual(verify_artifacts(doc, str(self.store), MARKER), [])
 
-    def test_quoted_enable_audio_on_a_null_session_is_refused(self):
+    def test_enable_audio_on_a_null_session_is_accepted_because_no_audio_wins(self):
         _store(self.store)
-        doc = self._command(1, b"artifact command-edit-world \"--enable-audio\"\n")
-        self.assertEqual(
-            verify_artifacts(doc, str(self.store), MARKER),
-            ["sessions[1].command_sha256: command enables audio but audio_mode is null"],
-        )
+        doc = self._command(PREVIEW, b"artifact command-preview-launch\n--enable-audio --no-audio\n")
+        self.assertEqual(verify_artifacts(doc, str(self.store), MARKER), [])
 
     def test_enable_audio_glued_to_other_text_is_not_a_flag(self):
         _store(self.store)
         doc = self._command(1, b"artifact command-edit-world\n--enable-audio=1 x--enable-audio\n")
         self.assertEqual(verify_artifacts(doc, str(self.store), MARKER), [])
 
-    def test_null_audio_startup_command_carrying_enable_audio_refused(self):
+    def test_ordinary_startup_command_carrying_enable_audio_refused(self):
         _store(self.store)
         doc = self._command(3, b"artifact command-restart-world\n--enable-audio\n")
         self.assertEqual(
             verify_artifacts(doc, str(self.store), MARKER),
-            [
-                "sessions[3].command_sha256: command enables audio but audio_mode is null",
-                "startup_checks.null_audio_nonzero_master_session: command carries an audio flag",
-            ],
+            ["startup_checks.ordinary_session: command carries an audio flag"],
         )
 
-    def test_null_audio_startup_command_carrying_no_audio_reports_both(self):
+    def test_ordinary_startup_command_carrying_no_audio_reports_both(self):
         _store(self.store)
         doc = self._command(3, b"artifact command-restart-world\n--no-audio\n")
         self.assertEqual(
             verify_artifacts(doc, str(self.store), MARKER),
             [
                 "sessions[3].command_sha256: command contains --no-audio but no_audio_flag is false",
-                "startup_checks.null_audio_nonzero_master_session: command carries an audio flag",
+                "startup_checks.ordinary_session: command carries an audio flag",
             ],
         )
 
@@ -2121,14 +2233,15 @@ class RegistryTest(unittest.TestCase):
 
     def test_schema_is_registered(self):
         schemas, _globs = discover()
-        self.assertEqual(SCHEMA_ID, "luminumbra.game.acceptance-evidence.v2")
+        self.assertEqual(SCHEMA_ID, "luminumbra.game.acceptance-evidence.v3")
         self.assertIn(SCHEMA_ID, schemas)
         self.assertNotIn("luminumbra.game.acceptance-evidence.v1", schemas)
+        self.assertNotIn("luminumbra.game.acceptance-evidence.v2", schemas)
 
     def test_registry_refuses_old_and_future_schema_versions(self):
         target = self.root / "content" / "acceptance"
         target.mkdir(parents=True)
-        for version in ("v1", "v3"):
+        for version in ("v1", "v2", "v4"):
             with self.subTest(version=version):
                 doc = make_bundle()
                 doc["schema"] = "luminumbra.game.acceptance-evidence." + version
@@ -2457,8 +2570,8 @@ class FixtureTest(unittest.TestCase):
         ("invalid-exit-code.json", False, "sessions[0].exit_code: normalised exit code must be 0", False),
         ("invalid-refusal-code.json", False, "not in policy.refusal_exit_codes", False),
         ("invalid-hang-signature.json", False, "application hang signature", False),
-        ("invalid-audio-off-without-flag.json", False, "sessions[0]: audio_mode off requires no_audio_flag true", False),
-        ("invalid-preview-audio.json", False, "preview requires audio_mode off", False),
+        ("invalid-audio-off-without-flag.json", False, "sessions[0]: audio_mode null requires no_audio_flag true", False),
+        ("invalid-preview-audio.json", False, "preview requires audio_mode null", False),
         ("invalid-missing-session-kind.json", False, "missing session kind 'switch'", False),
         ("invalid-refusal-saves-changed.json", False, "changed file", False),
         ("invalid-no-edited-save.json", False, "saves: no save has an edited file", False),
@@ -2488,6 +2601,11 @@ class FixtureTest(unittest.TestCase):
         ("invalid-missing-diagnostics.json", False, "bundle: missing key 'unresolved_diagnostics'", False),
     )
 
+    AUDIO_POLICY_FIXTURES = frozenset([
+        "valid.json", "valid-closed-recurrence.json",
+        "invalid-audio-off-without-flag.json", "invalid-preview-audio.json",
+    ])
+
     def test_each_invalid_fixture_triggers_its_rule(self):
         for name, release, text, release_only in self.CASES:
             with self.subTest(fixture=name):
@@ -2516,10 +2634,19 @@ class FixtureTest(unittest.TestCase):
         for name in sorted(expected):
             with self.subTest(fixture=name):
                 doc = load_json_file(FIXTURES / name)
-                version = "v3" if name == "invalid-future-schema.json" else "v2"
-                if name == "invalid-old-schema.json":
-                    version = "v1"
-                self.assertEqual(doc["schema"], "luminumbra.game.acceptance-evidence." + version)
+                if name == "invalid-future-schema.json":
+                    versions = ("v4",)
+                elif name == "invalid-old-schema.json":
+                    versions = ("v1",)
+                elif name in self.AUDIO_POLICY_FIXTURES:
+                    versions = ("v3",)
+                else:
+                    # Still migrating from the superseded default-off v2 contract.
+                    versions = ("v2", "v3")
+                self.assertIn(
+                    doc["schema"],
+                    ["luminumbra.game.acceptance-evidence." + version for version in versions],
+                )
 
 
 if __name__ == "__main__":

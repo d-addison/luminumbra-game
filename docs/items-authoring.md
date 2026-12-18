@@ -118,7 +118,6 @@ h2-candidate/
   bundle/
     export-receipt.json
     runtime/
-      data/common/sim/distant_policy.json
       data/common/sim/region_population.json
       data/common/items/items.json
 ```
@@ -141,6 +140,28 @@ outputs. See [H1 export guarantees](simulation-authoring.md#export-and-refusal-e
 | H1 policy species `grove-strider`, or unknown population biome | Shared bundle reference refusal |
 | Missing/malformed/nonregular item source | Required source refusal; no default catalogue synthesized |
 | Existing output directory, file, symlink or successful bundle | Refusal; existing bytes unchanged |
+
+## Engine adoption status
+
+This records what the engine's `devel` branch held on 2026-12-18. It is a
+parity check, not runtime evidence. Runtime remains **UNQUALIFIED**.
+
+| Piece | Engine state | Game consequence |
+|---|---|---|
+| Item catalogue and identities | Landed as `ItemCatalogue` with `data/common/items/items.json`. The engine file is byte-identical to `content/items/items.json` (SHA-256 `186f8eede4d0ffcc9ff10f9544b2ec47748afa1793195ee6bd902644ea9d3d54`). Its tests pin `farming-seed` to type `516719959`, the same FNV-1a-32 vector this repository pins. Zero and colliding types are refused. | No game schema, identity or validator change is needed. Re-run the parity check below whenever either file changes. |
+| Ground objects | The persisted ground-object store exists. | Settling, restart persistence and due expiry still need a packaged run once items can be dropped. |
+| Item drop, seed drop, keyboard capture, saved seed inventory | Not present. Tracked by engine [#734](https://github.com/d-addison/luminumbra/issues/734) (milestone v0.4.5). | Dropping a seed as a ground object cannot be exercised yet. Packaged interaction stays `NEEDS-NATIVE-RUN`. |
+
+Parity check, run from a game checkout with an engine checkout at `../luminumbra`:
+
+```sh
+git -C ../luminumbra fetch -q origin
+git -C ../luminumbra show origin/devel:data/common/items/items.json | sha256sum
+sha256sum content/items/items.json
+git -C ../luminumbra grep -n 'ItemTypeId("farming-seed")' origin/devel -- test
+```
+
+The two digests must match and the engine test must expect `516719959u`.
 
 ## Q25 coverage matrix and later gates
 

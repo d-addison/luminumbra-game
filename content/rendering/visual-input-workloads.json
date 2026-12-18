@@ -1,0 +1,92 @@
+{
+  "schema": "luminumbra.game.visual-input-workloads.v1",
+  "description": "Representative visual-quality and input-responsiveness workloads for issue 26. Each workload drives real game inputs through one or more option sets and records base rendering, displayed frames and input response separately. Measurement methods and every timing bar belong to engine v0.8.0; this file names what is exercised and which invariants must hold, never a number.",
+  "engine_ref": "c5285042e1b5ee30417a412a2f91ff4a32f1c363",
+  "options_catalogue": "content/rendering/reconstruction-latency.json",
+  "measurement_owner": "engine-v0.8.0",
+  "status": "pending-engine",
+  "blockers": ["d-addison/luminumbra-game#25"],
+  "measurements": ["base-render-rate", "displayed-rate", "input-response", "resource-budget"],
+  "invariants": ["generated-frames-flagged", "simulation-hash-unchanged", "tick-count-unchanged"],
+  "option_sets": [
+    {"id": "native", "options": {"frame-cap": 0, "render-scale": 1.0, "vsync": false}},
+    {"id": "reduced-scale", "options": {"frame-cap": 0, "render-scale": 0.67, "vsync": false}},
+    {"id": "capped-vsync", "options": {"frame-cap": 60, "render-scale": 1.0, "vsync": true}},
+    {"id": "upscaled", "options": {"fsr": true, "render-scale": 0.67}},
+    {"id": "dynamic", "options": {"dynamic-resolution": true}},
+    {"id": "low-latency", "options": {"nvidia-reflex": true, "render-scale": 1.0}},
+    {"id": "generated", "options": {"dlss-super-resolution": true, "frame-generation": true, "nvidia-reflex": true}}
+  ],
+  "workloads": [
+    {
+      "id": "surface-flight-foliage",
+      "aspects": ["camera-cuts", "foliage", "streaming", "water"],
+      "source": {"kind": "game-workload", "ref": "content/workloads/surface-flight.json"},
+      "inputs": "Scripted flight over foliage and shoreline with two hard camera cuts; streaming runs ahead of the camera.",
+      "option_sets": ["capped-vsync", "native", "reduced-scale"],
+      "status": "pending-native-capture",
+      "blockers": [],
+      "evidence": null
+    },
+    {
+      "id": "cave-walk-occlusion",
+      "aspects": ["occlusion", "streaming"],
+      "source": {"kind": "game-workload", "ref": "content/workloads/cave-walk.json"},
+      "inputs": "Walk from a cave mouth into the interior and back out; occluders cover and uncover the sky.",
+      "option_sets": ["native", "reduced-scale"],
+      "status": "pending-native-capture",
+      "blockers": [],
+      "evidence": null
+    },
+    {
+      "id": "edited-world-tour",
+      "aspects": ["camera-cuts", "streaming"],
+      "source": {"kind": "game-workload", "ref": "content/workloads/edited-world-tour.json"},
+      "inputs": "Tour of edited terrain with camera cuts between edit sites.",
+      "option_sets": ["native"],
+      "status": "pending-native-capture",
+      "blockers": [],
+      "evidence": null
+    },
+    {
+      "id": "animated-wildlife-and-glass",
+      "aspects": ["animation", "transparency"],
+      "source": {"kind": "engine-scenario", "ref": "skinned_mesh_visual_smoke"},
+      "inputs": "Skinned creatures moving behind and in front of transparent glass and particles.",
+      "option_sets": ["native", "reduced-scale"],
+      "status": "pending-native-capture",
+      "blockers": [],
+      "evidence": null
+    },
+    {
+      "id": "player-input-response",
+      "aspects": ["camera-cuts", "ui"],
+      "source": {"kind": "engine-scenario", "ref": "player_view_smoke"},
+      "inputs": "Mouse look, movement and menu open and close driven by recorded player input; HUD stays readable over motion.",
+      "option_sets": ["capped-vsync", "native"],
+      "status": "pending-native-capture",
+      "blockers": [],
+      "evidence": null
+    },
+    {
+      "id": "temporal-stability",
+      "aspects": ["foliage", "transparency", "water"],
+      "source": {"kind": "engine-scenario", "ref": "temporal_audit"},
+      "inputs": "Slow pans over grass, water and glass to expose ghosting, shimmer and disocclusion trails.",
+      "option_sets": ["native", "reduced-scale"],
+      "status": "pending-native-capture",
+      "blockers": [],
+      "evidence": null
+    },
+    {
+      "id": "reconstruction-and-generation",
+      "aspects": ["animation", "camera-cuts", "foliage", "occlusion", "transparency", "ui", "water"],
+      "source": {"kind": "engine-scenario", "ref": "temporal_audit"},
+      "inputs": "The temporal workload repeated with optional upscalers, dynamic resolution, latency controls and frame generation once they exist.",
+      "option_sets": ["dynamic", "generated", "low-latency", "upscaled"],
+      "status": "pending-engine",
+      "blockers": ["d-addison/luminumbra#100", "d-addison/luminumbra#93", "d-addison/luminumbra#97", "d-addison/luminumbra#98", "d-addison/luminumbra#99"],
+      "evidence": null
+    }
+  ]
+}
