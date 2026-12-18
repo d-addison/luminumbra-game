@@ -1,0 +1,48 @@
+{
+  "schema": "luminumbra.game.acoustic-profiles.v1",
+  "tuning_state": "engine-baseline",
+  "engine_revision": "c5285042e1b5ee30417a412a2f91ff4a32f1c363",
+  "max_coherent_peak_gain": 2.0,
+  "profiles": [
+    {
+      "biome": "alpine",
+      "preset": "open_mountain",
+      "wet": 0.35,
+      "dry": 0.8,
+      "decay_s": 1.0,
+      "impulse_response": null
+    },
+    {
+      "biome": "desert",
+      "preset": "open_arid",
+      "wet": 0.15,
+      "dry": 0.8,
+      "decay_s": 1.0,
+      "impulse_response": null
+    },
+    {
+      "biome": "plains",
+      "preset": "open_field",
+      "wet": 0.2,
+      "dry": 0.8,
+      "decay_s": 1.0,
+      "impulse_response": null
+    },
+    {
+      "biome": "tundra",
+      "preset": "open_cold",
+      "wet": 0.25,
+      "dry": 0.8,
+      "decay_s": 1.0,
+      "impulse_response": null
+    },
+    {
+      "biome": "wetland",
+      "preset": "muffled_basin",
+      "wet": 0.45,
+      "dry": 0.8,
+      "decay_s": 1.0,
+      "impulse_response": null
+    }
+  ]
+}

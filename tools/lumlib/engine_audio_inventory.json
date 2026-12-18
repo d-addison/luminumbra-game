@@ -1,0 +1,292 @@
+{
+  "schema": "luminumbra.game.engine-audio-inventory.v1",
+  "engine_revision": "c5285042e1b5ee30417a412a2f91ff4a32f1c363",
+  "buses": [
+    "ambient",
+    "events",
+    "music",
+    "sfx",
+    "ui"
+  ],
+  "banks": [
+    {
+      "bank": "music",
+      "source": "data/audio/music.bank.json",
+      "sha256": "641a086360059f2f6639b1f88e19c45a087ce0069192e0c82d71d46374f598cd",
+      "events": [
+        {
+          "event": "music_dusk",
+          "looping": true,
+          "positional": false
+        },
+        {
+          "event": "music_exploration",
+          "looping": true,
+          "positional": false
+        },
+        {
+          "event": "music_main_menu",
+          "looping": true,
+          "positional": false
+        }
+      ]
+    },
+    {
+      "bank": "sfx_main",
+      "source": "data/audio/sfx_main.bank.json",
+      "sha256": "cbab1dc6eed7613c179cc85fb2da56ca6f9606796b7f17741ecef2f2d20191ca",
+      "events": [
+        {
+          "event": "ambient_birds",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "ambient_forest",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "ambient_night",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "ambient_rain",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "ambient_stream",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "ambient_wind",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "camera_shutter",
+          "looping": false,
+          "positional": false
+        },
+        {
+          "event": "creature_ashen_corvid_call",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "creature_colony",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "creature_drink",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "creature_dusk_heron_call",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "creature_ember_skink_call",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "creature_feed",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "creature_footstep_light",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "creature_glimmer_finch_call",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "creature_gloomstalker_call",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "creature_grovestrider_call",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "creature_grovestrider_footstep",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "creature_lumen_moth_call",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "creature_mire_lurker_call",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "creature_ridgeback_stalker_call",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "creature_sleep",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "creature_tide_grazer_call",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "creature_wingbeat",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "dig_sand",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "dig_soil",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "dig_stone",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "discovery",
+          "looping": false,
+          "positional": false
+        },
+        {
+          "event": "farm_fertilize",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "farm_harvest",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "farm_plant",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "farm_water",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "footstep_crystal",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "footstep_grass",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "footstep_sand",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "footstep_soil",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "footstep_stone",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "footstep_water",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "objective_complete",
+          "looping": false,
+          "positional": false
+        },
+        {
+          "event": "terraform_place",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "thunder",
+          "looping": false,
+          "positional": false
+        },
+        {
+          "event": "time_dawn",
+          "looping": false,
+          "positional": false
+        },
+        {
+          "event": "time_dusk",
+          "looping": false,
+          "positional": false
+        },
+        {
+          "event": "ui_button_click",
+          "looping": false,
+          "positional": false
+        },
+        {
+          "event": "ui_button_hover",
+          "looping": false,
+          "positional": false
+        },
+        {
+          "event": "ui_codex_close",
+          "looping": false,
+          "positional": false
+        },
+        {
+          "event": "ui_codex_open",
+          "looping": false,
+          "positional": false
+        },
+        {
+          "event": "ui_world_loaded",
+          "looping": false,
+          "positional": false
+        },
+        {
+          "event": "water_rush",
+          "looping": false,
+          "positional": true
+        },
+        {
+          "event": "waterfall_roar",
+          "looping": false,
+          "positional": true
+        }
+      ]
+    }
+  ]
+}

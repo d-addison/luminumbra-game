@@ -8,6 +8,7 @@ checks in this repository; the engine lives elsewhere.
 
 ```
 content/
+  audio/        environmental soundscape, acoustic profiles and event coverage
   presets/      engine-format generation presets (JSON, glob-validated)
   scenes/       scene definitions
   workloads/    workload definitions
@@ -15,6 +16,8 @@ content/
   items/        item definitions
   multiplayer/  session flows, server browser, AI players and preview matrices
   players/      player avatar appearance
+assets/
+  <name>/       release-pack specs (pack.json) and committed pins (runtime-manifest.json)
 tools/
   lumlib/       stdlib-only helpers shared by the scripts (schema loading, identity, traversal)
   validators/   content validator registry (one module per content family)
@@ -41,6 +44,12 @@ The v0.4 multiplayer groundwork uses `luminumbra.game.mp-session-flows.v1`,
 data, never shipped in `content/`), `luminumbra.game.avatar-appearance.v1`,
 `luminumbra.game.ai-players.v1` and `luminumbra.game.mp-previews.v1`. See
 [multiplayer authoring](multiplayer-authoring.md) for their rules and engine blockers.
+
+Environmental audio uses `luminumbra.game.soundscape.v1`,
+`luminumbra.game.acoustic-profiles.v1` and `luminumbra.game.audio-event-coverage.v1`;
+see [audio authoring](audio-authoring.md).
+
+Release packs and their checks are described in [pack distribution](pack-distribution.md).
 
 ## Validator registry
 
