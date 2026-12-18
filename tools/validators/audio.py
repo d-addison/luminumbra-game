@@ -3,7 +3,10 @@
 Three game-owned documents live in content/audio/. They describe intent and
 coverage only; no audio payload is ever stored in this repository. Event ids
 must exist in the pinned engine bank inventory, tools/lumlib/engine_audio_inventory.json,
-unless a coverage row records them as missing from the bank.
+unless a coverage row records them as missing from the bank. A weather loop may
+name a pending placeholder event that the bank does not have yet; it is
+accepted only with --allow-pending, and its coverage row must record it as
+missing from the bank.
 
 The engine does not load these documents yet. Engine issue d-addison/luminumbra#2439
 adds the engine-side audio authoring schemas; until then these files record the
@@ -39,7 +42,7 @@ BANK_SOURCES = {"music": "data/audio/music.bank.json", "sfx_main": "data/audio/s
 BUSES = ("ambient", "events", "music", "sfx", "ui")
 TUNING_STATES = ("engine-baseline", "authored")
 LAYER_GATES = ("always", "day", "night", "near-water", "near-waterfall")
-LOOP_INPUTS = ("precipitation", "storm")
+LOOP_INPUTS = ("precipitation", "storm", "snow", "fog")
 THUNDER_SOURCES = ("strike-schedule",)
 CATEGORIES = ("ambience", "footstep", "music", "thunder", "transition", "ui", "weather")
 BANK_STATUSES = ("present", "missing-from-bank", "not-implemented", "no-event")
@@ -178,7 +181,46 @@ def _event(value, events, where):
     return events[value]
 
 
-def check_soundscape(obj, inventory):
+def _loop_event(value, events, where, allow_pending, release):
+    """A weather loop event: a pinned bank event, or a pending placeholder name the bank lacks."""
+    if isinstance(value, str) and value in events:
+        return
+    if not isinstance(value, str) or not EVENT_RE.fullmatch(value):
+        _fail(where, "event must name a pinned engine bank event or a pending placeholder event")
+    if release or not allow_pending:
+        _fail(where, "event %s is a pending placeholder absent from the pinned banks; "
+              "not allowed in this mode" % value)
+
+
+def pending_events(obj, inventory):
+    """Sorted weather loop events that are pending placeholders (absent from the pinned banks)."""
+    events = inventory_events(inventory)
+    return sorted({loop["event"] for loop in obj["weather_loops"] if loop["event"] not in events})
+
+
+def select_weather_loops(obj, inputs, playing=()):
+    """Return the sorted ids of the weather loops that play at the given input levels.
+
+    inputs maps every loop input name to a level in 0..1 (see
+    audio_model.weather_inputs). A silent loop starts when its input rises above
+    start_above. A loop in playing keeps playing until its input falls below
+    stop_below.
+    """
+    if set(inputs) != set(LOOP_INPUTS):
+        raise ValueError("inputs must give exactly " + ", ".join(LOOP_INPUTS))
+    selected = []
+    for loop in obj["weather_loops"]:
+        level = Decimal(str(inputs[loop["input"]]))
+        if loop["id"] in playing:
+            on = level >= Decimal(loop["stop_below"])
+        else:
+            on = level > Decimal(loop["start_above"])
+        if on:
+            selected.append(loop["id"])
+    return sorted(selected)
+
+
+def check_soundscape(obj, inventory, *, allow_pending=True, release=False):
     """Validate a soundscape document and return its {id: event} map."""
     events = inventory_events(inventory)
     check_schema_id(obj, SOUNDSCAPE_SCHEMA, "soundscape")
@@ -238,7 +280,7 @@ def check_soundscape(obj, inventory):
     _ids(loops, "weather_loops")
     for loop in loops:
         where = "weather loop " + loop["id"]
-        _event(loop["event"], events, where)
+        _loop_event(loop["event"], events, where, allow_pending, release)
         if loop["bus"] != "ambient":
             _fail(where, "weather loops route to the ambient bus")
         _enum(loop["input"], LOOP_INPUTS, where + ".input")
@@ -450,7 +492,8 @@ def _registered(path, obj, ctx, expected, checker):
 
 def validate_soundscape(path, obj, ctx):
     return _registered(path, obj, ctx, SOUNDSCAPE_PATH,
-                       lambda o, c, inv: check_soundscape(o, inv))
+                       lambda o, c, inv: check_soundscape(o, inv, allow_pending=c.allow_pending,
+                                                          release=c.release))
 
 
 def validate_profiles(path, obj, ctx):

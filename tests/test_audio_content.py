@@ -99,7 +99,7 @@ class AudioContentTests(unittest.TestCase):
         cases.append((doc, "absent from the pinned banks"))
         doc = copy.deepcopy(self.coverage)
         row = next(r for r in doc["rows"] if r["id"] == "weather-snow")
-        row["native_status"] = audio.NATIVE_PENDING
+        row.update(event=None, bank_status="not-implemented", soundscape_ref=None)
         cases.append((doc, "not-implemented must agree"))
         doc = copy.deepcopy(self.coverage)
         row = next(r for r in doc["rows"] if r["id"] == "weather-rain")
@@ -167,6 +167,116 @@ class AudioContentTests(unittest.TestCase):
         for doc, expected in cases:
             with self.subTest(expected=expected):
                 self.assertIn(expected, self.soundscape_problem(doc))
+
+    def test_snow_and_fog_cues_present(self):
+        loops = {loop["id"]: loop for loop in self.soundscape["weather_loops"]}
+        self.assertEqual(sorted(loops), ["fog", "rain", "snow"])
+        for name, event in (("fog", "ambient_fog"), ("snow", "ambient_snow")):
+            with self.subTest(cue=name):
+                loop = loops[name]
+                self.assertEqual((loop["event"], loop["bus"], loop["input"]), (event, "ambient", name))
+                self.assertLess(loop["stop_below"], loop["start_above"])
+                self.assertEqual(self.ids[name], event)
+                row = next(r for r in self.coverage["rows"] if r["id"] == "weather-" + name)
+                self.assertEqual((row["category"], row["event"], row["bank_status"], row["soundscape_ref"]),
+                                 ("weather", event, "missing-from-bank", name))
+                self.assertEqual(row["native_status"], audio.NATIVE_PENDING)
+                self.assertIsNone(row["native_evidence"])
+        # Placeholders only: the pinned bank has neither event, and no payload is added.
+        self.assertEqual(audio.pending_events(self.soundscape, self.inventory), ["ambient_fog", "ambient_snow"])
+        self.assertNotIn("ambient_fog", audio.inventory_events(self.inventory))
+        self.assertNotIn("ambient_snow", audio.inventory_events(self.inventory))
+
+    def test_pending_placeholder_cues_follow_mode(self):
+        for kwargs in ({"allow_pending": False}, {"release": True}):
+            with self.subTest(mode=kwargs), self.assertRaises(SchemaError) as caught:
+                audio.check_soundscape(self.soundscape, self.inventory, **kwargs)
+            self.assertIn("ambient_fog is a pending placeholder", str(caught.exception))
+        problems = audio.validate_soundscape(audio.SOUNDSCAPE_PATH, self.soundscape,
+                                             Context(str(ROOT), False, False))
+        self.assertEqual(len(problems), 1)
+        self.assertIn("pending placeholder absent from the pinned banks", problems[0])
+        self.assertEqual(audio.validate_soundscape(audio.SOUNDSCAPE_PATH, self.soundscape,
+                                                   Context(str(ROOT), True, False)), [])
+        # With the placeholders swapped for bank events the strict modes accept the document.
+        doc = copy.deepcopy(self.soundscape)
+        for loop in doc["weather_loops"]:
+            loop["event"] = "ambient_rain"
+        audio.check_soundscape(doc, self.inventory, release=True)
+
+    def test_pending_placeholder_cues_are_validated(self):
+        cases = []
+        doc = copy.deepcopy(self.soundscape)
+        next(l for l in doc["weather_loops"] if l["id"] == "snow")["event"] = "Ambient Snow"
+        cases.append((doc, "or a pending placeholder event"))
+        doc = copy.deepcopy(self.soundscape)
+        next(l for l in doc["weather_loops"] if l["id"] == "fog")["event"] = "sounds/fog.ogg"
+        cases.append((doc, "or a pending placeholder event"))
+        doc = copy.deepcopy(self.soundscape)
+        doc["ambient_layers"][0]["event"] = "ambient_snow"
+        cases.append((doc, "event must name a pinned engine bank event"))
+        doc = copy.deepcopy(self.soundscape)
+        next(l for l in doc["weather_loops"] if l["id"] == "fog")["input"] = "hail"
+        cases.append((doc, "fog.input"))
+        doc = copy.deepcopy(self.soundscape)
+        next(l for l in doc["weather_loops"] if l["id"] == "snow")["bus"] = "events"
+        cases.append((doc, "ambient bus"))
+        doc = copy.deepcopy(self.soundscape)
+        loop = next(l for l in doc["weather_loops"] if l["id"] == "fog")
+        loop["stop_below"] = loop["start_above"]
+        cases.append((doc, "hysteresis"))
+        for doc, expected in cases:
+            with self.subTest(expected=expected):
+                self.assertIn(expected, self.soundscape_problem(doc))
+        # The coverage row is the placeholder's sentinel: it must exist and say missing-from-bank.
+        cases = []
+        doc = copy.deepcopy(self.coverage)
+        doc["rows"] = [r for r in doc["rows"] if r["soundscape_ref"] != "snow"]
+        cases.append((doc, "without a coverage row: snow"))
+        doc = copy.deepcopy(self.coverage)
+        next(r for r in doc["rows"] if r["id"] == "weather-fog")["bank_status"] = "present"
+        cases.append((doc, "pinned engine bank event"))
+        doc = copy.deepcopy(self.coverage)
+        next(r for r in doc["rows"] if r["id"] == "weather-snow")["event"] = "ambient_sleet"
+        cases.append((doc, "referenced soundscape entry"))
+        for doc, expected in cases:
+            with self.subTest(expected=expected):
+                self.assertIn(expected, self.coverage_problem(doc))
+        ids = dict(self.ids, snow="ambient_rain")
+        doc = copy.deepcopy(self.coverage)
+        next(r for r in doc["rows"] if r["id"] == "weather-snow")["event"] = "ambient_rain"
+        with self.assertRaises(SchemaError) as caught:
+            audio.check_coverage(doc, self.inventory, ids)
+        self.assertIn("absent from the pinned banks", str(caught.exception))
+
+    def test_weather_states_select_their_cues(self):
+        def select(category, precip=0.0, storm=0.0, playing=()):
+            inputs = audio_model.weather_inputs(category, precip, storm)
+            return audio.select_weather_loops(self.soundscape, inputs, playing)
+
+        self.assertEqual(select("clear"), [])
+        self.assertEqual(select("overcast"), [])
+        self.assertEqual(select("rain", 0.6), ["rain"])
+        self.assertEqual(select("fog"), ["fog"])
+        # Drizzle in fog reads as rain, as in the engine's weather bridge.
+        self.assertEqual(select("fog", 0.3), ["fog", "rain"])
+        # The precipitation input follows the engine baseline in every category,
+        # so the rain loop also passes its threshold in snowfall.
+        self.assertEqual(select("snow", 0.6), ["rain", "snow"])
+        self.assertEqual(select("rain", 0.6, playing=("rain",)), ["rain"])
+        # Snow hysteresis: light snow does not start the loop but keeps it playing.
+        self.assertEqual(select("snow", 0.1), [])
+        self.assertEqual(select("snow", 0.1, playing=("snow",)), ["snow"])
+        self.assertEqual(select("snow", 0.05, playing=("snow",)), [])
+        # Leaving the fog category stops the fog loop.
+        self.assertEqual(select("clear", playing=("fog",)), [])
+        self.assertEqual(audio_model.weather_inputs("snow", 2.0, -1.0),
+                         {"precipitation": 1.0, "storm": 0.0, "snow": 1.0, "fog": 0.0})
+        self.assertEqual(audio_model.weather_inputs("fog", 0.0, 0.0)["fog"], audio_model.FOG_LAYER_DENSITY)
+        with self.assertRaises(ValueError):
+            audio_model.weather_inputs("hail", 0.5, 0.0)
+        with self.assertRaises(ValueError):
+            audio.select_weather_loops(self.soundscape, {"precipitation": 0.5})
 
     def test_profile_rules(self):
         cases = []

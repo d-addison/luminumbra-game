@@ -62,10 +62,26 @@
   ],
   "weather_loops": [
     {
+      "id": "fog",
+      "event": "ambient_fog",
+      "bus": "ambient",
+      "input": "fog",
+      "start_above": 0.2,
+      "stop_below": 0.1
+    },
+    {
       "id": "rain",
       "event": "ambient_rain",
       "bus": "ambient",
       "input": "precipitation",
+      "start_above": 0.18,
+      "stop_below": 0.08
+    },
+    {
+      "id": "snow",
+      "event": "ambient_snow",
+      "bus": "ambient",
+      "input": "snow",
       "start_above": 0.18,
       "stop_below": 0.08
     }

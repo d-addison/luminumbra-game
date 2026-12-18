@@ -33,8 +33,8 @@ default-off requirement for v0.3.
 
 All three carry `engine_revision`, which must equal the revision of the pinned
 bank inventory `tools/lumlib/engine_audio_inventory.json`. Every event name must
-be in that inventory, except coverage rows that record an event as missing from
-the bank.
+be in that inventory, except pending placeholders (below) and coverage rows that
+record an event as missing from the bank.
 
 ### `content/audio/soundscape.json` (`luminumbra.game.soundscape.v1`)
 
@@ -46,15 +46,40 @@ the bank.
   `day`, `night`, `near-water`, `near-waterfall`). Day and night beds come as a
   pair with one crossfade time constant. An optional `wind_modulation` scales
   the bed from `calm_gain` to `full_gain` at `full_at_m_s`.
-- `weather_loops`: loops driven by `precipitation` or `storm` intensity with
-  hysteresis. `stop_below` must be lower than `start_above`, so a loop cannot
-  flutter at a storm-cell edge.
+- `weather_loops`: loops driven by an input level with hysteresis.
+  `stop_below` must be lower than `start_above`, so a loop cannot flutter at a
+  storm-cell edge. The inputs come from the engine weather sample at the
+  listener (category, precipitation and storm intensity), as
+  `weather_inputs` in `tools/lumlib/audio_model.py` maps them:
+  - `precipitation` and `storm`: the clamped intensities, in every category.
+    This is the engine baseline, so the rain loop also passes its threshold in
+    snowfall.
+  - `snow`: the precipitation intensity in the snow category, otherwise 0.
+  - `fog`: the weather fog layer density in the fog category (0.4 in the
+    engine), otherwise 0.
+
+  `select_weather_loops` in `tools/validators/audio.py` returns the loops that
+  play for a set of input levels and the loops already playing. The pack has
+  `rain` (`ambient_rain`), `snow` (`ambient_snow`) and `fog` (`ambient_fog`).
 - `thunder`: the cue fires from the simulation strike schedule after
   distance divided by `speed_of_sound_m_s`. Gain is magnitude divided by
   `1 + distance / half_gain_distance_m`. `fallback` is the timer used when the
   live-weather bridge is off.
 - `transitions`: dawn and dusk stings on the `events` bus with the music they
   switch to. `sun_elevation` must sit off the horizon so a crossing fires once.
+
+#### Pending placeholder cues
+
+A weather loop may name an event that the pinned bank does not have yet, such
+as `ambient_snow` and `ambient_fog`. The name must still be a valid event name;
+a path or file name is refused, and no audio payload is added. Placeholders are
+pending entries: the soundscape is refused without `--allow-pending` and in
+`--release` mode while any loop names one. The coverage row for the loop is the
+sentinel: it must reference the loop and record the event as
+`missing-from-bank` with `native_status: pending-owner-window`. A placeholder
+becomes an ordinary cue when the engine bank adds the event and the inventory
+pin is refreshed; the row then changes to `present`. Ambient layers, thunder
+and transitions must still name bank events.
 
 ### `content/audio/acoustic_profiles.json` (`luminumbra.game.acoustic-profiles.v1`)
 
@@ -111,7 +136,8 @@ Findings on the engine baseline:
   -60 dB tail is 0.79 s.
 - The environmental audio material map names `footstep_metal` and
   `footstep_wood`, which the bank lacks.
-- Snow and fog weather have no cue.
+- Snow and fog now have weather loops, but their events are placeholders the
+  bank lacks (`ambient_snow`, `ambient_fog`), so they make no sound yet.
 
 ## Remaining work
 
@@ -119,6 +145,9 @@ Findings on the engine baseline:
   until then `tuning_state` stays `engine-baseline`.
 - Engine runtime loading of game soundscape data (engine issue #2439, with
   reload without rebuilding C++).
+- Recordings and bank events for `ambient_snow` and `ambient_fog`, supplied
+  privately, then an inventory pin refresh. The snow and fog thresholds are
+  provisional until the listening session.
 - Owner-window work: audible packaged output on two devices with captured
   process output (engine issue #2443), the full event matrix above, repeated
   world switching and teardown, and listening comparisons. None of it is
