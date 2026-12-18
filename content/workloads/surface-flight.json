@@ -1,16 +1,17 @@
 {
-  "schema": "luminumbra.game.workload.v1",
+  "schema": "luminumbra.game.workload.v2",
   "id": "surface-flight",
-  "kind": "camera-traversal",
-  "description": "Engine reference surface flight, 60 s at 30 Hz along +X",
+  "workload": "camera-traversal",
+  "description": "Engine reference surface flight on the current default preset (revision 9): 60 s at 30 Hz, 8 m/s along +X at 80 m. Byte-equal to the engine surface-flight fixture.",
   "preset": "default",
+  "preset_revision": 9,
   "seed": 424242,
   "duration_seconds": 60,
   "tick_rate": 30,
   "speed_mps": 8,
   "pins": {
-    "preset_identity": "026f24207a8ffc7e",
-    "content_identity": "16636010052247870746"
+    "preset_identity": "f204372e7e97450d",
+    "content_identity": "6842380690415991833"
   },
   "status": "pinned",
   "points": [
@@ -18,7 +19,9 @@
     [248, 80, 8, 0, -6],
     [488, 80, 8, 0, -6]
   ],
-  "events": [],
+  "actions": [],
+  "commit_and_bake": null,
+  "engine_reference": "tools/perf/fixtures/surface-flight.traversal",
   "native": {
     "commands": "docs/performance-workloads.md",
     "receipt": null
