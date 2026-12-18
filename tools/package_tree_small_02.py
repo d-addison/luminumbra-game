@@ -60,7 +60,7 @@ def main():
         },
         "files": sorted(files, key=lambda item: item["path"]),
     }
-    args.output.with_suffix(args.output.suffix + ".manifest.json").write_text(json.dumps(entry, indent=2) + "\n")
+    args.output.with_suffix(args.output.suffix + ".manifest.json").write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(entry["archive"], indent=2))
 
 
