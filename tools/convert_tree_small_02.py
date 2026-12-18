@@ -133,7 +133,7 @@ def main():
         "command_roots": {"source": "verified source pack/source", "output": "runtime pack"},
         "commands": commands, "files": files,
     }
-    (args.output / "conversion-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+    (args.output / "conversion-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps({"files": len(files), "bytes": sum(item["size"] for item in files),
                       "triangles": {item["path"]: item["triangles"] for item in files if "triangles" in item}}, indent=2))
 

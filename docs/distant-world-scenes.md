@@ -23,10 +23,15 @@ to its station.
 ## The cave_dense preset
 
 `content/presets/cave_dense.json` is byte-identical to the engine's
-`worlds/atlas/presets/cave_dense.json` at `schema_rev` 7.
+`worlds/atlas/presets/cave_dense.json` on engine devel, at `schema_rev` 9.
 Island masking, biome relief and cliffs are enabled, and hydro uses four
-iterations. This preset export supersedes the revision 6 baseline; frozen
-revision 6 traversal workloads retain their historical pins.
+iterations. Compared with the earlier revision 7 copy, revision 9 uses the atlas
+biome table (`common/atlas_biomes.json`), halves `river_frequency` to 0.0008 and
+adds the terrain keys `island_mask_frequency` (0.006) and
+`surface_sampling_revision` (3). Keeping the bytes identical matters because the
+engine now ships its own `cave_dense`: exporting a stale copy would overwrite
+it. This preset export supersedes the revision 6 baseline; frozen revision 6
+traversal workloads retain their historical pins.
 It has the same key set as `caverns`, with no added keys. Only these values
 differ from `caverns`, apart from `name` and `description`:
 
@@ -42,7 +47,7 @@ the loader would clamp, and requires these three values exactly for
 
 Every exported preset must have exactly the four top-level keys `name`,
 `description`, `schema_rev` and `generation_params`, with a non-empty
-`generation_params` and integer `schema_rev` 7. Under `generation_params` the validator checks a shape table
+`generation_params` and integer `schema_rev` 9. Under `generation_params` the validator checks a shape table
 (`PRESET_SHAPE` in `tools/validators/scene.py`) written from the two engine
 fixtures, `tests/fixtures/engine-caverns-preset.json` and
 `tests/fixtures/engine-default-preset.json`. A key outside the union of the two
@@ -80,8 +85,9 @@ UTF-8 JSON of the parsed preset, formatted as 16 lowercase hex digits. It equals
 the engine's `StableChecksum` of the parsed preset, reported by the render
 benchmark as `preset_identity`; optional saved-world metadata `presetIdentity`
 uses the same checksum. For `cave_dense`, this checksum is
-`5d081f382b2d5d0d`; its file SHA-256 is
-`4b7c31ac3354db8921aea738749488525da6cb4d122a982c556a797b4ec82a1b`.
+`dd8b34e77fc8ee3d` (the identity the engine `far-cave-dense` traversal fixture
+records); its file SHA-256 is
+`23b28d23e30b9aa20d9dca488ec08a1b2f628c0a8b7d592c802cb234e11cf798`.
 The engine's `TerrainPresetContentHash` (which hashes an envelope of resolved
 defaults, normalized `schema_rev` and a dependency list) and the runtime
 Hello/lockstep/replay `preset_content_hash` (which also binds the biome table
@@ -121,6 +127,63 @@ Each row has a `pose` (null until discovery), a `status`, a `qualification`
 object and per-profile `dispositions` (`quality` and `performance`). The
 `discovery_notes` first state that discovery also records a cave opening beyond
 the 4 km noise-cave cutoff (Q-24).
+
+A discovered pose must also be one the engine station manifest reader accepts
+(see the next section); the validator refuses any other pose.
+
+## Engine station manifests
+
+The engine QA scenario `farlod_horizon_smoke` takes extra stations from a
+`luminumbra.farlod_stations.v1` document passed with `--station-manifest`
+(engine `src/luminumbra_client/core/scenarios/FarHorizonStations.cpp`, documented
+in the engine's `docs/far-world-horizon-v2.md`). A document binds one
+`world_preset` and `seed` to 1 to 64 stations, each with exactly `name`, `kind`
+and an absolute `pose` (`x`, `y`, `z` in metres, `yaw` and `pitch` in degrees).
+
+`tools/lumlib/stations.py` maps each scene-set row to one engine station kind
+and mirrors every rule of the engine reader: exact keys, at most 65,536 bytes and
+nesting depth 8, no duplicate fields or names, names from `[a-z0-9-_]` (at most
+96, not starting with `-` or `_`, not one of the five fixed smoke views), seed
+0..2147483615, every pose number finite, within 8,388,608 and representable as
+float32 within 0.05, yaw in [-180, 180), pitch within 89 degrees, and a
+`horizon-16km` station level along +X (yaw 0, pitch 0).
+
+| Scene row | Preset | Engine kind |
+|---|---|---|
+| `tunnel-interior` | `cave_dense` | `deep-interior` |
+| `cave-mouth-2km` | `cave_dense` | `mouth` |
+| `cave-opening` (control) | `cave_dense` | `mouth` |
+| `arch-8km` | `caverns` | `arch` |
+| `horizon-16km` | `default` | `horizon-16km` |
+| `empty-tile` (control) | `default` | `coverage` |
+| `default`, `mountains`, `archipelago` (coverage) | same name | `coverage` |
+
+The scene set therefore needs five manifests, one per preset at seed 424242.
+`tools/scene_stations.py` lists and emits them:
+
+```
+python3 -I -B tools/scene_stations.py list
+python3 -I -B tools/scene_stations.py emit --preset cave_dense -o stations.json
+python3 -I -B tools/scene_stations.py check stations.json --preset cave_dense --seed 424242
+```
+
+`emit` refuses a preset while any of its rows still has a null pose; it never
+drops a pending row. Today every row is pending, so `list` reports each world
+as pending and `emit` exits 1. `check` validates any manifest with the engine
+rules, including a `stations.json` written by the engine's headless
+`luminumbra_station_discovery` and `tools/gates/far_horizon_manifest.py`, which
+is the expected source of discovered poses.
+
+## Edited-world tour
+
+The edited-world tour is the scripted traversal workload
+`content/workloads/edited-world-tour.json`. The traversal v2 workload change for
+issue 32 pins its route, edits and commit-and-bake checkpoint to the engine's
+`far-edited` traversal fixture (see [performance workloads](performance-workloads.md));
+that fixture edits the default preset at seed 424242 with digs and a fill ridge,
+then orbits and holds.
+The tour's settled captures, and any saved edited world, are native evidence and
+belong with the scene receipts above. Nothing here claims them.
 
 ### Numeric qualification
 
@@ -371,7 +434,7 @@ command is not named at the baseline has no command and stays open.
 | Release-candidate git SHA | record the SHA of the release candidate that the run uses | the SHA in the handoff record; every receipt's `game_revision` equals it | the SHA is recorded and matches every receipt | NEEDS-NATIVE-RUN |
 | Archive sha256 | record the sha256 of the release archive the run uses | the sha256 in the handoff record, next to the SHA | the sha256 is recorded with the RC SHA; no receipt field carries it yet | NEEDS-NATIVE-RUN |
 | Engine gate at baseline | From the engine repository root on the Windows machine: `powershell -File tools/gates/validate-engine-frontier.ps1 -Mode FarLodHorizon -BuildPreset debug -SmokeSeconds 50` | the gate runs presets `mountains`, `default` and `archipelago`; artifacts are written under `build/debug/test-artifacts/runtime/farlod-horizon-<preset>` | output recorded for the three presets; no wanted set is claimed from it; `cave_dense` is not run by this gate | NEEDS-NATIVE-RUN |
-| Station and control poses | no command named at the baseline | a pose per row | every row has a pose and status discovered; the arch-8km and horizon-16km cases are recorded | NEEDS-NATIVE-RUN (no command yet) |
+| Station and control poses | engine `luminumbra_station_discovery` plus `tools/gates/far_horizon_manifest.py` (engine `docs/far-world-horizon-v2.md`), then `python3 -I -B tools/scene_stations.py check` on each `stations.json` before copying poses into the scene set | a pose per row; `tools/scene_stations.py emit` succeeds for each of the five presets | every row has a pose and status discovered; the arch-8km and horizon-16km cases are recorded | NEEDS-NATIVE-RUN |
 | Cave-count oracle | the discovery probe above, `caverns` and `cave_dense` in the fixed window | counts C and D, the rule outcome | both counts recorded; recording thresholds in the strict scene schema remains a separate unresolved decision | BLOCKED (counting instrument not available) |
 | Qualification of each row, profile and display | `FarLodHorizon` per-row evidence is not available | one scene receipt per row, profile and display | each receipt numerically qualified and carries an exact matching accepted or waived-with-reason disposition | BLOCKED (engine instrumentation; engine acceptance workstream) |
 | Identity echo for cave_dense | no command named at the baseline | the render benchmark's `preset_identity` (canonical preset checksum) for `cave_dense` | the reported checksum equals the sidecar `preset_identity` | NEEDS-NATIVE-RUN (no command yet) |

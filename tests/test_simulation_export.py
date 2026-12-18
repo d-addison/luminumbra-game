@@ -49,7 +49,8 @@ class ExportTests(unittest.TestCase):
     def test_exact_byte_receipts_semantic_identity_and_runtime_boundary(self):
         # Legal raw formatting differs from canonical JSON; runtime must retain it.
         path = self.root / sim.POLICY_PATH
-        raw = b'{ "plant_species" : {}, "creature_species": {}, "schema":"luminumbra.distant_policy.v1" }\n'
+        raw = (b'{ "plant_species" : {}, "creature_species": {}, "schema":"luminumbra.distant_policy.v1",'
+               b' "population": {"max_per_region": 16384, "max_per_species": 16384, "max_creatures": 16384} }\n')
         path.write_bytes(raw)
         receipt = self.export()
         self.assertEqual(receipt["engine_revision"], ENGINE)
@@ -65,8 +66,33 @@ class ExportTests(unittest.TestCase):
             self.assertEqual(entry["bytes"], len(original))
             self.assertEqual(entry["sha256"], hashlib.sha256(original).hexdigest())
             self.assertEqual(entry["semantic_identity"], sim.semantic_identity(json.loads(original)))
-        self.assertEqual(receipt["files"][0]["semantic_identity"], sim.semantic_identity(sim.empty_policy()))
+        # The unauthored policy is validated but never delivered (engine compiled defaults).
+        self.assertNotIn(sim.POLICY_PATH, {entry["source"] for entry in receipt["files"]})
+        self.assertFalse((runtime / "data/common/sim/distant_policy.json").exists())
+        self.assertEqual(receipt["files"][0]["source"], sim.POPULATION_PATH)
         self.assertEqual(list(self.base.glob('.h1-export-*')), [])
+
+    def test_unauthored_policy_is_omitted_and_legacy_policy_refused(self):
+        receipt = self.export()
+        self.assertEqual([entry["destination"] for entry in receipt["files"]],
+                         [row[1] for row in exporter.MAPPINGS if row[0] != sim.POLICY_PATH])
+        shutil.rmtree(self.output)
+        # The pre-population shape is refused by the engine reader, so it must not export.
+        (self.root / sim.POLICY_PATH).write_bytes(
+            b'{"schema":"luminumbra.distant_policy.v1","creature_species":{},"plant_species":{}}\n')
+        with self.assertRaisesRegex(ValueError, "population"): self.export()
+        self.assertFalse(self.output.exists())
+        for transform in (lambda o: o["population"].update(max_per_region=64),
+                          lambda o: o.pop("plant_species")):
+            (self.root / sim.POLICY_PATH).write_bytes((ROOT / sim.POLICY_PATH).read_bytes())
+            self.rewrite(sim.POLICY_PATH, transform)
+            obj = json.loads((self.root / sim.POLICY_PATH).read_bytes())
+            if sim.is_unauthored(obj):
+                self.assertNotIn(sim.POLICY_PATH, {e["source"] for e in self.export()["files"]})
+                shutil.rmtree(self.output)
+            else:
+                with self.assertRaisesRegex(ValueError, "remain empty"): self.export()
+                self.assertFalse(self.output.exists())
 
     def test_each_source_captured_once_and_never_reread_after_validation(self):
         seen = []

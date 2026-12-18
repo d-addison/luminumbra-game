@@ -1,0 +1,50 @@
+{
+  "schema": "luminumbra.game.mp-browser.v1",
+  "status": "pending-engine",
+  "blocked_by": [
+    "d-addison/luminumbra#83",
+    "d-addison/luminumbra#2232",
+    "d-addison/luminumbra-game#12"
+  ],
+  "sources": [
+    {"id": "direct", "needs_directory": false},
+    {"id": "favorites", "needs_directory": false},
+    {"id": "lan", "needs_directory": false},
+    {"id": "public", "needs_directory": true},
+    {"id": "recent", "needs_directory": false}
+  ],
+  "columns": [
+    "name",
+    "world",
+    "session-model",
+    "population",
+    "capacity",
+    "humans",
+    "bots",
+    "ping",
+    "reachability",
+    "compatibility",
+    "admission"
+  ],
+  "states": {
+    "admission": ["accepting-new", "full", "returning-only"],
+    "compatibility": ["compatible", "content-mismatch", "format-mismatch", "protocol-mismatch"],
+    "reachability": ["online", "stale", "unreachable"]
+  },
+  "compatibility_rule": {
+    "game_version": "same-minor",
+    "protocol": "exact",
+    "content": "exact"
+  },
+  "filters": ["has-bots", "hide-full", "hide-incompatible", "hide-unreachable", "lan-only", "returning-only"],
+  "limits": {
+    "max_entries": 256,
+    "max_concurrent_probes": 16,
+    "max_favorites": 64,
+    "max_recent": 16
+  },
+  "directory_down": {
+    "keep_sources": ["direct", "favorites", "lan", "recent"],
+    "text": "The public server list is unavailable. LAN, direct, favourite and recent servers still work."
+  }
+}

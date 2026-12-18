@@ -1,0 +1,211 @@
+{
+  "schema": "luminumbra.game.diagnostics.v1",
+  "status": "pending-engine-seam",
+  "blocked_by": [
+    "d-addison/luminumbra#77",
+    "d-addison/luminumbra#78",
+    "d-addison/luminumbra#79"
+  ],
+  "mirrors": {
+    "engine_revision": "c5285042e1b5ee30417a412a2f91ff4a32f1c363",
+    "sources": [
+      "src/luminumbra_common/core/CommandRegistry.h",
+      "src/luminumbra_common/core/InspectorRegistry.h",
+      "src/luminumbra_client/debug/DeveloperWidgetRegistry.cpp",
+      "src/luminumbra_client/debug/DeveloperWidgetRegistry.h"
+    ]
+  },
+  "commands": [
+    {
+      "name": "creature.inspect",
+      "description": "Report the species, needs and current behavior of the creature nearest the camera. Read-only.",
+      "authority": "local",
+      "entry_points": [
+        "console",
+        "headless",
+        "panel"
+      ],
+      "arguments": []
+    },
+    {
+      "name": "creature.labels",
+      "description": "Show or hide foreground creature labels.",
+      "authority": "local",
+      "entry_points": [
+        "console",
+        "headless",
+        "panel",
+        "shortcut"
+      ],
+      "arguments": [
+        {
+          "name": "visible",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "farm.inspect",
+      "description": "Report the plot, crop stage and seed inventory at the focus point. Read-only.",
+      "authority": "local",
+      "entry_points": [
+        "console",
+        "headless",
+        "panel"
+      ],
+      "arguments": []
+    },
+    {
+      "name": "objective.list",
+      "description": "List objectives with their progress. Read-only.",
+      "authority": "local",
+      "entry_points": [
+        "console",
+        "headless",
+        "panel"
+      ],
+      "arguments": []
+    },
+    {
+      "name": "objective.reset",
+      "description": "Reset one objective's progress at the next simulation tick boundary.",
+      "authority": "authoritative",
+      "entry_points": [
+        "console",
+        "headless"
+      ],
+      "arguments": [
+        {
+          "name": "objective",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "photo.verdict",
+      "description": "Report the most recent photo verdict and the inputs that scored it. Read-only.",
+      "authority": "local",
+      "entry_points": [
+        "console",
+        "headless",
+        "panel"
+      ],
+      "arguments": []
+    },
+    {
+      "name": "preset.check",
+      "description": "Validate an installed world preset by name without applying it. Read-only.",
+      "authority": "local",
+      "entry_points": [
+        "console",
+        "headless",
+        "panel"
+      ],
+      "arguments": [
+        {
+          "name": "preset",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "widgets": [
+    {
+      "id": "farm.debug",
+      "title": "Farm diagnostics",
+      "category": "Inspection",
+      "description": "Inspect farming state and interactions",
+      "presentation": "console_panel",
+      "default_visible": false
+    },
+    {
+      "id": "world.creature_labels",
+      "title": "Creature labels",
+      "category": "Inspection",
+      "description": "Label visible creatures in the world",
+      "presentation": "passive_overlay",
+      "default_visible": false
+    }
+  ],
+  "inspectors": [
+    {
+      "id": "creature.population",
+      "title": "Creature population",
+      "metrics": [
+        {
+          "id": "creature.active",
+          "label": "Active creatures",
+          "source": "game.creatures",
+          "unit": "count",
+          "max_age_frames": 60
+        },
+        {
+          "id": "creature.labeled",
+          "label": "Labeled creatures",
+          "source": "game.creatures",
+          "unit": "count",
+          "max_age_frames": 60
+        }
+      ]
+    },
+    {
+      "id": "farm.state",
+      "title": "Farming",
+      "metrics": [
+        {
+          "id": "farm.crops_growing",
+          "label": "Growing crops",
+          "source": "game.farming",
+          "unit": "count",
+          "max_age_frames": 60
+        },
+        {
+          "id": "farm.plots",
+          "label": "Tilled plots",
+          "source": "game.farming",
+          "unit": "count",
+          "max_age_frames": 60
+        },
+        {
+          "id": "farm.seeds",
+          "label": "Seeds carried",
+          "source": "game.farming",
+          "unit": "count",
+          "max_age_frames": 60
+        }
+      ]
+    }
+  ],
+  "capture_context": [
+    {
+      "id": "game.content_identity",
+      "description": "Semantic identities of the exported game data documents.",
+      "privacy": "public",
+      "default_included": true
+    },
+    {
+      "id": "game.objectives",
+      "description": "Objective ids and progress at capture time.",
+      "privacy": "public",
+      "default_included": true
+    },
+    {
+      "id": "game.package_revision",
+      "description": "Game repository revision and package identity.",
+      "privacy": "public",
+      "default_included": true
+    },
+    {
+      "id": "game.world_name",
+      "description": "Display name of the loaded world.",
+      "privacy": "private_world",
+      "default_included": false
+    },
+    {
+      "id": "game.world_seed",
+      "description": "Generation seed of the loaded world.",
+      "privacy": "private_world",
+      "default_included": false
+    }
+  ]
+}

@@ -1,4 +1,12 @@
-"""H1 authoring contracts, independent of runtime G2/S8 adoption."""
+"""H1 authoring contracts, independent of runtime G2/S8 adoption.
+
+The distant policy mirrors the engine DistantPolicy v1 reader
+(src/luminumbra_common/ai/DistantPolicy.cpp): `population` is required,
+`plant_species` is optional, and an authored `creature_species` table is an
+allowlist, so an authored empty table admits no distant creatures. An
+unauthored policy (empty tables, compiled-default caps) is therefore never
+delivered: the exporter omits it and the engine uses its compiled defaults.
+"""
 
 from lumlib.engine_inventory import (MAX_DOCUMENT_BYTES, load_inventory,
                                      parse_author_bytes, read_captured, validate_inventory)
@@ -18,18 +26,35 @@ MAX_POPULATION_TOTAL = 64
 MAX_RULE_ID_BYTES = 64
 U32_MAX = 4294967295
 U16_MAX = 65535
+# Engine DistantPolicy::kMaxCreatures; also the compiled default for every cap.
+MAX_CREATURES = 16384
 CREATURE_FIELDS = {
-    "coarse_need_rate_ppm": (0, U32_MAX),
-    "coarse_travel_m_per_cadence": (0, U32_MAX),
+    "coarse_need_rate_ppm": (0, 1000000),
+    "coarse_travel_m_per_cadence": (0, 512),
     "promote_distance_m": (0, U16_MAX),
     "lifespan_cadences": (0, U32_MAX),
     "reproduce_cadences": (0, U32_MAX),
 }
 PLANT_FIELDS = {"max_cadence_shift": (1, 8), "resume_cap_ticks": (0, 36000)}
+POPULATION_FIELDS = ("max_creatures", "max_per_species", "max_per_region")
+
+
+def default_population():
+    """The engine compiled population caps used when no policy document exists."""
+    return {field: MAX_CREATURES for field in POPULATION_FIELDS}
 
 
 def empty_policy():
-    return {"schema": POLICY_SCHEMA, "creature_species": {}, "plant_species": {}}
+    """The unauthored policy: no overrides and the compiled-default caps."""
+    return {"schema": POLICY_SCHEMA, "creature_species": {}, "population": default_population(),
+            "plant_species": {}}
+
+
+def is_unauthored(policy):
+    """True when the policy carries no overrides, so delivering it would only change
+    behaviour (an authored empty creature table admits no creatures). Callers omit it."""
+    return (not policy["creature_species"] and not policy.get("plant_species")
+            and policy["population"] == default_population())
 
 
 def _integer(value, low, high, where):
@@ -41,9 +66,11 @@ def check_policy(obj, inventory):
     """Validate candidate only; never mutate a previous parsed policy."""
     validate_inventory(inventory)
     check_schema_id(obj, POLICY_SCHEMA, "policy")
-    check_keys(obj, {"schema", "creature_species", "plant_species"}, set(), "policy")
+    check_keys(obj, {"schema", "creature_species", "population"}, {"plant_species"}, "policy")
     for key, kind, fields in (("creature_species", "creatures", CREATURE_FIELDS),
                                ("plant_species", "plants", PLANT_FIELDS)):
+        if key not in obj:
+            continue
         collection = obj[key]
         if not isinstance(collection, dict):
             raise SchemaError("%s: requires an object" % key)
@@ -56,6 +83,11 @@ def check_policy(obj, inventory):
             check_keys(block, set(fields), set(), key + "." + name)
             for field, (low, high) in fields.items():
                 _integer(block[field], low, high, name + "." + field)
+    limits = obj["population"]
+    check_keys(limits, set(POPULATION_FIELDS), set(), "population")
+    _integer(limits["max_creatures"], 1, MAX_CREATURES, "population.max_creatures")
+    for field in ("max_per_species", "max_per_region"):
+        _integer(limits[field], 1, limits["max_creatures"], "population." + field)
     return obj
 
 
@@ -121,7 +153,7 @@ def _registered(path, obj, ctx, expected, checker):
         if ctx.raw is not None:
             parse_author_bytes(ctx.raw, path)
         checker(obj, load_inventory(ctx.root))
-        if expected == POLICY_PATH and (obj["creature_species"] or obj["plant_species"]):
+        if expected == POLICY_PATH and not is_unauthored(obj):
             raise SchemaError("shipping policy overrides must remain empty until DS units/fallbacks are qualified; use fixtures")
     except (SchemaError, OSError, ValueError, RecursionError) as exc:
         return ["%s: %s" % (path, exc)]
