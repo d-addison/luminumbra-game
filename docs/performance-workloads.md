@@ -1,55 +1,103 @@
 # Performance workloads
 
-This page describes the camera traversal workloads used for render and streaming
-benchmarks, how their sources are validated, and what the native qualification
-still has to do. The engine baseline for this content is
-`b56cdba12e425ed2786778d5b02c98ba61466584`.
+This page describes the deterministic traversal workloads used for render and
+streaming benchmarks, how their sources are validated, and which evidence is
+still outstanding. The scripts mirror engine `devel` fixtures under
+`tools/perf/fixtures/` at preset revision 9.
 
 ## Purpose
 
-A workload is a scripted camera path with a fixed seed, preset and duration. The
-game repository keeps the workload source as JSON under `content/workloads/`.
-For a pinned workload with no events, the source emits a canonical
-`luminumbra.traversal.v1` text file under `content/workloads/traversal/`, which
-the engine client replays during a render benchmark.
+A workload is a scripted camera path with a fixed seed, preset, preset revision
+and duration. The game repository keeps the workload source as JSON under
+`content/workloads/`. A pinned source emits a canonical traversal text file
+under `content/workloads/traversal/`, which the engine client replays during a
+render benchmark: `luminumbra.traversal.v1` for a speed-driven camera polyline,
+or `luminumbra.traversal.v2` for a scripted workload with keyed camera ticks,
+actions and an optional `commit_and_bake` checkpoint.
 
 Only the source and the committed traversal are public. Render reports are
 private. A receipt under `content/receipts/` records hashes and verdicts of a
 native run, never the report itself.
 
+## Timing evidence belongs to engine v0.8.0
+
+All timing and profile evidence, and every A/B timing bar, moved to the engine
+milestone v0.8.0 (profiling and optimization), tracked by the engine issue for
+per-frame render timing distributions. This repository defines the
+deterministic workloads now (routes, seeds, presets, action counts and
+checkpoints). Captured reports, floor verdicts and receipts are produced under
+that milestone. Nothing here claims native evidence.
+
 ## The three workloads
 
-| Workload | Preset | Status | Traversal file | Notes |
-| --- | --- | --- | --- | --- |
-| `surface-flight` | `default` | pinned | committed | Engine reference surface flight, 60 s at 30 Hz along +X. |
-| `cave-walk` | `caverns` | pending-discovery | not yet | Camera benchmark through a cave (render and streaming cost). Not a walking simulation. |
-| `edited-world-tour` | `default` | pending-discovery | not yet | Scripted edits and snapshots; needs the engine traversal v2 event grammar. |
+All three are pinned, use seed `424242`, last 60 s at 30 ticks/second (1800
+ticks) and move at 8 m/s. Each emitted traversal equals its engine fixture byte
+for byte; the copies live in `tests/fixtures/` and the tests compare them.
 
-`surface-flight` pins the preset identity `026f24207a8ffc7e` and the content
-identity `16636010052247870746`. Its emitted text equals the committed
-`content/workloads/traversal/surface-flight.traversal` and the engine fixture
-byte for byte.
+| Workload | Engine workload | Preset (revision) | Preset identity | Content identity | Points | Actions | `commit_and_bake` | Engine fixture |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `surface-flight` | `camera-traversal` (traversal v1) | `default` (9) | `f204372e7e97450d` | `6842380690415991833` | 3 | 0 | none | `surface-flight.traversal` |
+| `cave-walk` | `cave` (traversal v2) | `cave_dense` (9) | `dd8b34e77fc8ee3d` | `14769766832214642539` | 4 | 15 (14 at tick 0, 1 at tick 120) | 180 | `far-cave-dense.traversal` |
+| `edited-world-tour` | `edit` (traversal v2) | `default` (9) | `f204372e7e97450d` | `6842380690415991833` | 6 | 28 (4 digs, 24 fills, last at 1360) | 1380 | `far-edited.traversal` |
 
-These workloads retain the frozen revision 6 preset contract. The fixtures
-`tests/fixtures/engine-default-preset-rev6.json` and
-`tests/fixtures/engine-caverns-preset-rev6.json` come from the engine's
-`worlds/atlas/presets-rev6/` directory and preserve the historical identity
-inputs. The unsuffixed preset fixtures track revision 7 for scene validation.
-The revision 7 `cave_dense` export does not repin these historical workloads.
+- `surface-flight` flies along +X at y 80 from x 8 to x 488.
+- `cave-walk` starts at 260 m and descends through a shaft that the tick-0
+  preparation digs open, into a gallery at y -24. A measured dig at tick 120
+  finishes the tunnel and `commit_and_bake` runs at tick 180. It measures render
+  and streaming cost only; it does not exercise walking, activation or wildlife.
+- `edited-world-tour` cuts a pit with four radius-5 m digs at (8, 8) from y 16
+  down to y -8. It then raises a ridge with radius-8 m fills at x 48, 56, 64 and
+  72 from y 8 to y 68, one every 40 ticks. `commit_and_bake` at tick 1380 commits
+  the edited snapshot. The camera orbits the site from 120 m and holds the final
+  pose from tick 1360. Engine traversal v2 has no snapshot action, so the
+  earlier snapshot events are replaced by that checkpoint.
 
-`cave-walk` pins the preset identity `ebf1507e76482151`, computed offline from the
-engine caverns preset. The native identity echo is the final check of that
-value. Its content identity is not yet known. Its path is recorded natively from
-discovered cave openings, so its points are null until that discovery runs.
-It does not exercise activation or persistent wildlife.
+Preset identities are recomputed by the tests from
+`tests/fixtures/engine-default-preset-rev9.json` and
+`tests/fixtures/engine-cave_dense-preset-rev9.json`, copies of the engine
+`worlds/atlas/presets/` files. Content identities are the engine's offline
+`ComputeTerrainParamsHash` values from its far-world fixture provenance; the
+native identity echo is still the final check. The revision 6 pins
+(`026f24207a8ffc7e`, `ebf1507e76482151`) remain valid only for legacy
+`luminumbra.game.workload.v1` sources, because new worlds use the revision 9
+presets and the revision 6 set serves old saves.
 
-`edited-world-tour` pins the default preset identity and has four scripted
-events: a fill above a tile's pristine maximum height at tick 300, a snapshot at
-tick 600, a dig at tick 900, and a snapshot at tick 1200. Its coordinates are
-chosen natively. Because the events need the engine traversal v2 grammar, the
-emitter refuses them.
+## Workload source rules (`luminumbra.game.workload.v2`)
 
-## Workload source rules (`luminumbra.game.workload.v1`)
+- Required keys: `schema`, `id`, `workload`, `description`, `preset`,
+  `preset_revision`, `seed`, `duration_seconds`, `tick_rate`, `speed_mps`,
+  `pins`, `status`, `points`, `actions`, `commit_and_bake`, `engine_reference`,
+  `native`. Unknown keys are refused.
+- `workload` is `camera-traversal` (emits traversal v1) or one of the engine
+  scripted kinds `cave`, `edit`, `region_crossing`, `save_load`, `menu_entry`
+  (emits traversal v2).
+- `preset_revision` is an integer in `[6, 9]`, the range the engine reader accepts.
+- `id`, `preset`, `seed`, `tick_rate`, `duration_seconds`, `speed_mps`, `pins`
+  and `native` follow the v1 rules below.
+- `engine_reference` is null or `tools/perf/fixtures/<name>.traversal`, the
+  engine fixture the source mirrors.
+- A pinned `camera-traversal` source has 5-number points `[x, y, z, yaw, pitch]`,
+  `actions` `[]` and `commit_and_bake` null. The v1 rules apply: no zero-length
+  segment, and the path is at least `duration_seconds * speed_mps` long.
+- A pinned scripted source has keyed points `[tick, x, y, z, yaw, pitch]` and
+  actions `[tick, name, x, y, z, radius]`. The engine reader rules apply:
+  - Point ticks start at 0, strictly increase and end at `expected_ticks`.
+    Coordinates are within 32000 and `abs(pitch) < 90`.
+  - At most 64 actions. Ticks are in `[0, expected_ticks)` and never decrease,
+    and nonzero ticks are distinct.
+  - `dig` and `fill` take a radius in `(0, 16]`. Other actions take a zero
+    position and radius. Only `cave` digs may run at tick 0.
+  - Action names must match the workload: `cave` is all digs starting at tick 0;
+    `edit` is digs and fills; `region_crossing` has none; `save_load` is
+    `save, reload`; `menu_entry` is `menu_open, settings_open, settings_close,
+    menu_close, main_menu, enter_world`.
+  - `commit_and_bake` is only for `cave` and `edit`. It follows the last action
+    tick (which must be nonzero) and is at most `expected_ticks`. A `cave` script
+    with a measured (nonzero) dig requires it.
+- A `pending-discovery` source has `points`, `actions` and `commit_and_bake` null.
+
+## Legacy workload source rules (`luminumbra.game.workload.v1`)
+
 
 - Required keys: `schema`, `id`, `kind`, `description`, `preset`, `seed`,
   `duration_seconds`, `tick_rate`, `speed_mps`, `pins`, `status`, `points`,
@@ -104,9 +152,9 @@ A pinned workload is also validated with the strict v1 traversal rules:
   that is not `pinned`, any workload with null pins, any workload whose
   `native.receipt` is null or does not resolve to a bound, release-valid
   receipt, and any event with null coordinates.
-- `emit` refuses pending workloads and workloads with events.
-- A pinned workload with events is valid as a source. It has no emitted
-  traversal until the engine traversal v2 grammar exists.
+- `emit` refuses pending workloads and v1 workloads with events.
+- A pinned v1 workload with events is valid as a source but has no emitted
+  traversal; scripted edits use `luminumbra.game.workload.v2` instead.
 
 ## Commands
 
@@ -118,8 +166,9 @@ python3 -I tools/traversal_tool.py identity PRESET_JSON
 ```
 
 - `validate` checks every file under `content/workloads/`.
-- `emit` prints (or writes) the canonical traversal for a pinned, event-free source.
-- `check` confirms that each pinned, event-free workload has a committed
+- `emit` prints (or writes) the canonical traversal for a pinned source (v2, or
+  v1 without events).
+- `check` confirms that each pinned, emittable workload has a committed
   `.traversal` file equal to its emitted text, and that each committed
   `.traversal` has an emittable source. It is `validate --allow-pending`.
 - `identity` prints the preset identity of an engine-format preset file. It
@@ -142,7 +191,7 @@ the receipt's identities. When `content/workloads/traversal/<workload>.traversal
 exists, `traversal_sha256` must equal its SHA-256. In release mode the verdict
 must be `pass`. No receipts are committed yet.
 
-## Qualification (owned by engine acceptance work)
+## Qualification (engine v0.8.0)
 
 The render floor and the qualification matrix belong to the engine acceptance
 work, not to this repository. The matrix is `tools/perf/qualification/matrix.json`
@@ -155,11 +204,13 @@ in the engine tree. The floor check is `validate_render_capture.py --enforce-flo
   floor verdict and the matrix cells must both be satisfied.
 
 Native commands for one cell use the client flags from the engine
-`docs/render-benchmark.md`:
+`docs/render-benchmark.md`. Traversal v1 (`surface-flight`) uses artifact
+schema v3; traversal v2 (`cave-walk`, `edited-world-tour`) needs artifact schema
+v4, selected explicitly:
 
 ```
-luminumbra_client_app --no-audio --render-benchmark OUT.json --render-benchmark-schema v3 --capture-size 3840x1600 --perf-profile quality --traversal content/workloads/traversal/<id>.traversal
-luminumbra_client_app --no-audio --render-benchmark OUT.json --render-benchmark-schema v3 --capture-size 3440x1440 --perf-profile performance --traversal content/workloads/traversal/<id>.traversal
+luminumbra_client_app --no-audio --hidden-window --render-benchmark OUT.json --render-benchmark-schema v3 --capture-size 3840x1600 --perf-profile quality --traversal content/workloads/traversal/surface-flight.traversal
+luminumbra_client_app --no-audio --hidden-window --render-benchmark OUT.json --render-benchmark-schema v4 --capture-size 3440x1440 --perf-profile performance --traversal content/workloads/traversal/<id>.traversal
 python3 tools/perf/validate_render_capture.py OUT.json --qualified-renderer 'NVIDIA GeForce RTX 5070 Ti' --traversal content/workloads/traversal/<id>.traversal --enforce-floor
 ```
 
@@ -168,15 +219,15 @@ The reports (`OUT.json`) stay private. Only `report_sha256` and
 
 ## Native handoff
 
-Everything in this table is execution-bound and has not been run.
+Everything in this table is execution-bound, belongs to engine milestone
+v0.8.0 and has not been run.
 
 | Item | Status | Owner | Candidate identity | Commands | Receipts to produce | Completion |
 | --- | --- | --- | --- | --- | --- | --- |
-| Qualified benchmark runs for `surface-flight` (4 cells) | NEEDS-NATIVE-RUN | Operator on the qualified machine | Release candidate git SHA plus archive SHA-256 | Native commands above, `<id>` = `surface-flight` | 4 traversal receipts, verdict `pass` | 4 receipts with verdict pass |
-| Qualified benchmark runs for `cave-walk` (4 cells) | NEEDS-NATIVE-RUN | Operator on the qualified machine | Release candidate git SHA plus archive SHA-256 | Discovery of cave openings, then native commands, `<id>` = `cave-walk` | 4 traversal receipts, verdict `pass` | 4 receipts with verdict pass |
-| Qualified benchmark runs for `edited-world-tour` (4 cells) | NEEDS-NATIVE-RUN | Operator on the qualified machine | Release candidate git SHA plus archive SHA-256 | Needs engine traversal v2 events, then native commands, `<id>` = `edited-world-tour` | 4 traversal receipts, verdict `pass` | 4 receipts with verdict pass |
-| Pin `cave-walk` content identity and points | NEEDS-NATIVE-RUN | Operator on the qualified machine | Engine baseline `b56cdba12e425ed2786778d5b02c98ba61466584` | Native identity echo and path discovery | Source update in `content/workloads/cave-walk.json` | Status moves to pinned with both pins |
-| Traversal v2 event grammar for `edited-world-tour` | NEEDS-NATIVE-RUN | Engine acceptance workstream | Engine baseline `b56cdba12e425ed2786778d5b02c98ba61466584` | Engine side, not in this repository | Emitter update for events | Emitter accepts events |
+| Qualified benchmark runs for `surface-flight` (4 cells) | NEEDS-NATIVE-RUN (v0.8.0) | Operator on the qualified machine | Release candidate git SHA plus archive SHA-256 | Native commands above, schema v3 | 4 traversal receipts, verdict `pass` | 4 receipts with verdict pass |
+| Qualified benchmark runs for `cave-walk` (4 cells) | NEEDS-NATIVE-RUN (v0.8.0) | Operator on the qualified machine | Release candidate git SHA plus archive SHA-256 | Native commands above, schema v4, `<id>` = `cave-walk` | 4 traversal receipts, verdict `pass` | 4 receipts with verdict pass |
+| Qualified benchmark runs for `edited-world-tour` (4 cells) | NEEDS-NATIVE-RUN (v0.8.0) | Operator on the qualified machine | Release candidate git SHA plus archive SHA-256 | Native commands above, schema v4, `<id>` = `edited-world-tour` | 4 traversal receipts, verdict `pass` | 4 receipts with verdict pass |
+| Native identity echo of the revision 9 pins | NEEDS-NATIVE-RUN | Operator on the qualified machine | Engine `devel` at the capture | Echoed `preset_identity` and `content_identity` of each run | None; a mismatch is a source update | Echoes equal the pins |
 
 Completion of the workload qualification is 12 traversal receipts with verdict
 `pass`, one per cell of the three traversals' 4-cell sets.

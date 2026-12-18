@@ -8,6 +8,7 @@ checks in this repository; the engine lives elsewhere.
 
 ```
 content/
+  audio/        environmental soundscape, acoustic profiles and event coverage
   presets/      engine-format generation presets (JSON, glob-validated)
   scenes/       scene definitions
   workloads/    workload definitions
@@ -16,6 +17,8 @@ content/
   ui/           game screen and HUD registrations
   diagnostics/  game commands, widgets, inspectors and capture context
   rules/        rule and content composition
+assets/
+  <name>/       release-pack specs (pack.json) and committed pins (runtime-manifest.json)
 tools/
   lumlib/       stdlib-only helpers shared by the scripts (schema loading, identity, traversal)
   validators/   content validator registry (one module per content family)
@@ -42,6 +45,12 @@ register through engine services; see [engine surfaces](engine-surfaces.md).
 Composition is checked against the engine SystemConfig pin in
 `tools/lumlib/engine_config_inventory.json`, refreshed with
 `tools/pin_engine_config.py`.
+
+Environmental audio uses `luminumbra.game.soundscape.v1`,
+`luminumbra.game.acoustic-profiles.v1` and `luminumbra.game.audio-event-coverage.v1`;
+see [audio authoring](audio-authoring.md).
+
+Release packs and their checks are described in [pack distribution](pack-distribution.md).
 
 ## Validator registry
 
