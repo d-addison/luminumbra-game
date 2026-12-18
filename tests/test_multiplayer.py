@@ -317,6 +317,130 @@ class AiPlayerTests(Base):
             mp.expand_roster(self.ai, "missing")
 
 
+class LockstepBotSlotTests(Base):
+    """Owner ruling: a seeded network bot may take one of the two lockstep slots."""
+
+    def ai_check(self, doc, flows=None):
+        flows = flows or self.flows
+        return mp.check_ai_players(doc, mp.session_capacity(flows), "player-biped", mp.session_bot_slots(flows))
+
+    def lockstep_scenario(self, doc):
+        return next(row for row in doc["scenarios"] if row["session_model"] == "lockstep")
+
+    def test_session_model_declares_one_bot_slot(self):
+        models = {row["id"]: row for row in self.flows["session_models"]}
+        self.assertEqual((models["lockstep"]["max_peers"], models["lockstep"]["max_bot_peers"]), (2, 1))
+        self.assertEqual(models["authoritative"]["max_bot_peers"], mp.MAX_BOTS_PER_HOST)
+        self.assertEqual(mp.session_bot_slots(self.flows), {"authoritative": 16, "lockstep": 1})
+        for value, fragment in ((2, "max_bot_peers"), (0, "max_bot_peers")):
+            with self.subTest(value=value):
+                doc = copy.deepcopy(self.flows)
+                doc["session_models"][1]["max_bot_peers"] = value
+                self.refuses(mp.check_flows, doc, fragment)
+        doc = copy.deepcopy(self.flows)
+        doc["session_models"][0]["max_bot_peers"] = 17
+        self.refuses(mp.check_flows, doc, "max_bot_peers")
+        doc = copy.deepcopy(self.flows)
+        del doc["session_models"][1]["max_bot_peers"]
+        self.refuses(mp.check_flows, doc, "max_bot_peers")
+
+    def test_one_human_one_bot_lockstep_is_accepted(self):
+        scenario = self.lockstep_scenario(self.ai)
+        self.assertEqual((scenario["humans"], sum(e["count"] for e in scenario["bots"])), (1, 1))
+        self.ai_check(self.ai)
+        roster = mp.expand_roster(self.ai, scenario["id"])
+        self.assertEqual([row["identity"] for row in roster], ["bot-lockstep-bot-peer-00"])
+        # The bot reconnects as an established lockstep peer with the same identity.
+        self.assertEqual(scenario["reconnects"][0]["bot"], 0)
+        self.assertEqual(roster, mp.expand_roster(copy.deepcopy(self.ai), scenario["id"]))
+        load = next(row for row in self.previews["load"] if row["session_model"] == "lockstep")
+        self.assertEqual((load["humans"], load["bots"]), (1, 1))
+        mp.check_previews(self.previews, self.flows, self.ai)
+        bots_slice = next(row for row in self.previews["previews"] if row["slice"] == "bots")
+        self.assertIn(scenario["id"], bots_slice["bot_scenarios"])
+        # Two humans with no bot still fill a lockstep session.
+        doc = copy.deepcopy(self.previews)
+        next(row for row in doc["load"] if row["session_model"] == "lockstep").update(humans=2, bots=0)
+        mp.check_previews(doc, self.flows, self.ai)
+
+    def test_lockstep_population_refusals(self):
+        cases = [
+            ({"humans": 0, "count": 2}, "lockstep bot slots 1"),
+            ({"humans": 0, "count": 1}, "exactly both slots"),
+            ({"humans": 1, "count": 2}, "lockstep capacity"),
+            ({"humans": 2, "count": 1}, "lockstep capacity"),
+        ]
+        for case, fragment in cases:
+            with self.subTest(case=case):
+                doc = copy.deepcopy(self.ai)
+                scenario = self.lockstep_scenario(doc)
+                scenario["humans"] = case["humans"]
+                scenario["bots"][0]["count"] = case["count"]
+                self.refuses(self.ai_check, doc, fragment)
+        doc = copy.deepcopy(self.previews)
+        next(row for row in doc["load"] if row["session_model"] == "lockstep").update(humans=0, bots=2)
+        self.refuses(mp.check_previews, doc, "lockstep bot slots 1", self.flows, self.ai)
+        # Without the flows document the built-in session models apply the same slot.
+        self.refuses(mp.check_previews, doc, "lockstep bot slots 1")
+
+
+class OwnerLimitTests(Base):
+    """Limits the lockstep ruling keeps unchanged: 16 bots per host, 64/16/256 list caps."""
+
+    def test_shipped_limits(self):
+        self.assertEqual(mp.MAX_BOTS_PER_HOST, 16)
+        self.assertEqual(self.ai["limits"]["max_bots_per_host"], 16)
+        self.assertEqual(mp.BROWSER_LIMITS["max_favorites"], 64)
+        self.assertEqual(mp.BROWSER_LIMITS["max_recent"], 16)
+        self.assertEqual(mp.BROWSER_LIMITS["max_entries"], 256)
+        limits = self.browser["limits"]
+        self.assertEqual((limits["max_favorites"], limits["max_recent"], limits["max_entries"]), (64, 16, 256))
+
+    def test_bots_per_host_cap(self):
+        check = lambda doc: mp.check_ai_players(doc, mp.session_capacity(self.flows), "player-biped",
+                                                 mp.session_bot_slots(self.flows))
+        doc = copy.deepcopy(self.ai)
+        doc["limits"]["max_bots_per_host"] = 17
+        self.refuses(check, doc, "limits.max_bots_per_host")
+        doc = copy.deepcopy(self.ai)
+        scenario = next(row for row in doc["scenarios"] if row["id"] == "pair-wander")
+        scenario["bots"][0]["count"] = 16
+        check(doc)
+        scenario["bots"][0]["count"] = 17
+        self.refuses(check, doc, "bots.count")
+        scenario["bots"] = [{"goal": "follow-human", "count": 8}, {"goal": "wander", "count": 9}]
+        self.refuses(check, doc, "17 bots exceed max_bots_per_host")
+        doc = copy.deepcopy(self.previews)
+        doc["load"][0].update(humans=1, bots=17, concurrent_joins=1)
+        self.refuses(mp.check_previews, doc, "max_bots_per_host", self.flows, self.ai)
+        doc["load"][0].update(bots=16)
+        mp.check_previews(doc, self.flows, self.ai)
+
+    def test_list_caps(self):
+        for key, cap in (("max_entries", 256), ("max_favorites", 64), ("max_recent", 16)):
+            with self.subTest(key=key):
+                doc = copy.deepcopy(self.browser)
+                doc["limits"][key] = cap
+                mp.check_browser(doc)
+                doc["limits"][key] = cap + 1
+                self.refuses(mp.check_browser, doc, "limits." + key)
+        favorites = [{"label": "f%d" % i, "endpoint": {"host": "10.1.0.%d" % i, "port": 7777}}
+                     for i in range(65)]
+        store = mp.empty_connections()
+        store["favorites"] = favorites[:64]
+        mp.check_connections(store)
+        store["favorites"] = favorites
+        self.refuses(mp.check_connections, store, "favorites")
+        recent = [{"sequence": 100 - i, "label": "r%d" % i, "endpoint": {"host": "10.2.0.%d" % i, "port": 7777},
+                   "source": "direct", "world_fingerprint": None, "returning": False, "last_result": "joined"}
+                  for i in range(17)]
+        store = mp.empty_connections()
+        store["recent"] = recent[:16]
+        mp.check_connections(store)
+        store["recent"] = recent
+        self.refuses(mp.check_connections, store, "recent")
+
+
 class PreviewTests(Base):
     def check(self, doc):
         return mp.check_previews(doc, self.flows, self.ai)

@@ -43,13 +43,17 @@ MAX_TICKS = 36000  # 20 minutes of 30 Hz ticks: a count bound, not a timing gate
 MAX_TEXT = 160
 MAX_LABEL = 64
 
+# Owner limits: at most 16 bots per host (owner ruling, game #15).
+MAX_BOTS_PER_HOST = 16
 # Session models. The authoritative cap is the body controller session bound of 64
 # covered character owners (engine docs/plans/body-controller.md, count budgets).
-# Lockstep is the engine's strict two-peer LockstepSession.
+# Lockstep is the engine's strict two-peer LockstepSession. Owner ruling (game #15/#16):
+# a seeded network bot may take one of the two lockstep slots, so 1 human + 1 bot is a
+# valid lockstep session; the other slot stays a human peer.
 SESSION_MODELS = {
-    "authoritative": {"engine_session": "replication", "max_peers": 64,
+    "authoritative": {"engine_session": "replication", "max_peers": 64, "max_bot_peers": MAX_BOTS_PER_HOST,
                       "first_time_admission": "any-tick", "returning_admission": "any-tick"},
-    "lockstep": {"engine_session": "lockstep", "max_peers": 2,
+    "lockstep": {"engine_session": "lockstep", "max_peers": 2, "max_bot_peers": 1,
                  "first_time_admission": "before-start",
                  "returning_admission": "established-peers-only"},
 }
@@ -102,7 +106,7 @@ MAX_DETAILED_RIGS = 32  # body plan rendering budget: 32 detailed rigs per frame
 
 GOAL_KINDS = {"follow-nearest-human", "visit-edits", "wade-shoreline", "wander"}
 STUCK_STEPS = {"back-off", "disconnect-reconnect", "pick-new-goal", "replan"}
-AI_LIMITS = {"max_bots_per_host": (1, 63), "decisions_per_tick": (1, 4),
+AI_LIMITS = {"max_bots_per_host": (1, MAX_BOTS_PER_HOST), "decisions_per_tick": (1, 4),
              "max_waypoints": (1, 64), "max_replans": (0, 16)}
 DISCOVERY_SOURCES = {"direct", "lan", "public"}
 
@@ -238,7 +242,7 @@ def check_flows(obj):
         raise SchemaError("session_models: requires exactly authoritative and lockstep")
     for row in models:
         where = "session_models." + row["id"]
-        check_keys(row, {"id", "engine_session", "max_peers", "first_time_admission",
+        check_keys(row, {"id", "engine_session", "max_peers", "max_bot_peers", "first_time_admission",
                          "returning_admission", "bots_count_in_capacity", "rule_text"}, set(), where)
         expected = SESSION_MODELS[row["id"]]
         for key in ("engine_session", "first_time_admission", "returning_admission"):
@@ -247,6 +251,9 @@ def check_flows(obj):
         _int(row["max_peers"], 2, expected["max_peers"], where + ".max_peers")
         if row["id"] == "lockstep" and row["max_peers"] != 2:
             raise SchemaError("%s.max_peers: lockstep is strictly two peers" % where)
+        _int(row["max_bot_peers"], 1, expected["max_bot_peers"], where + ".max_bot_peers")
+        if row["id"] == "lockstep" and row["max_bot_peers"] != 1:
+            raise SchemaError("%s.max_bot_peers: a seeded bot takes one of the two lockstep slots" % where)
         if _bool(row["bots_count_in_capacity"], where + ".bots_count_in_capacity") is not True:
             raise SchemaError("%s: bots must count against normal capacity" % where)
         _text(row["rule_text"], where + ".rule_text")
@@ -325,6 +332,13 @@ def check_flows(obj):
 
 def session_capacity(flows):
     return {row["id"]: row["max_peers"] for row in flows["session_models"]}
+
+
+def session_bot_slots(flows):
+    return {row["id"]: row["max_bot_peers"] for row in flows["session_models"]}
+
+
+DEFAULT_BOT_SLOTS = {key: value["max_bot_peers"] for key, value in SESSION_MODELS.items()}
 
 
 # ---------------------------------------------------------------- browser and connections (#13)
@@ -526,8 +540,9 @@ def select_variant(identity, appearance):
 
 # ---------------------------------------------------------------- AI players (#15)
 
-def check_ai_players(obj, capacity=None, profile=None):
+def check_ai_players(obj, capacity=None, profile=None, bot_slots=None):
     capacity = capacity or {key: value["max_peers"] for key, value in SESSION_MODELS.items()}
+    bot_slots = bot_slots or DEFAULT_BOT_SLOTS
     _check_header(obj, AI_SCHEMA, "ai_players", {"client", "limits", "goals", "stuck_recovery", "scenarios"})
     client = obj["client"]
     check_keys(client, {"process", "admission", "input", "profile", "counted_as", "discovery_sources"},
@@ -583,7 +598,7 @@ def check_ai_players(obj, capacity=None, profile=None):
             names.append(entry["goal"])
             total += _int(entry["count"], 1, limits["max_bots_per_host"], where + ".bots.count")
         _sorted_unique(names, where + ".bots")
-        _check_population(where, row["session_model"], humans, total, capacity, limits)
+        _check_population(where, row["session_model"], humans, total, capacity, limits, bot_slots)
         last = {}
         previous = 0
         for entry in _list(row["reconnects"], where + ".reconnects", 0, 16):
@@ -601,11 +616,13 @@ def check_ai_players(obj, capacity=None, profile=None):
     return obj
 
 
-def _check_population(where, model, humans, bots, capacity, limits):
+def _check_population(where, model, humans, bots, capacity, limits, bot_slots):
     if bots > limits["max_bots_per_host"]:
         raise SchemaError("%s: %d bots exceed max_bots_per_host" % (where, bots))
     if humans + bots > capacity[model]:
         raise SchemaError("%s: %d peers exceed %s capacity %d" % (where, humans + bots, model, capacity[model]))
+    if bots > bot_slots[model]:
+        raise SchemaError("%s: %d bots exceed the %s bot slots %d" % (where, bots, model, bot_slots[model]))
     if model == "lockstep" and humans + bots != 2:
         raise SchemaError("%s: lockstep fills exactly both slots" % where)
     if humans + bots < 1:
@@ -632,6 +649,7 @@ def expand_roster(ai_players, scenario_id):
 
 def check_previews(obj, flows=None, ai_players=None):
     capacity = session_capacity(flows) if flows else {k: v["max_peers"] for k, v in SESSION_MODELS.items()}
+    bot_slots = session_bot_slots(flows) if flows else DEFAULT_BOT_SLOTS
     flow_ids = {row["id"] for row in flows["flows"]} if flows else set(FLOW_STEPS)
     refusal_codes = {row["code"] for row in flows["refusals"]} if flows else REFUSAL_CODES
     scenarios = {row["id"] for row in ai_players["scenarios"]} if ai_players else None
@@ -714,7 +732,7 @@ def check_previews(obj, flows=None, ai_players=None):
         _int(row["seed"], 0, U32_MAX, where + ".seed")
         humans = _int(row["humans"], 0, 64, where + ".humans")
         bots = _int(row["bots"], 0, 64, where + ".bots")
-        _check_population(where, model, humans, bots, capacity, ai_limits)
+        _check_population(where, model, humans, bots, capacity, ai_limits, bot_slots)
         _int(row["concurrent_joins"], 1, humans + bots, where + ".concurrent_joins")
         _int(row["reconnect_cycles"], 0, 16, where + ".reconnect_cycles")
         _int(row["ticks"], 1, MAX_TICKS, where + ".ticks")
@@ -768,7 +786,8 @@ def validate_ai_players(path, obj, ctx):
         flows = _sibling(ctx.root, FLOWS_PATH, check_flows)
         appearance = _sibling(ctx.root, APPEARANCE_PATH, check_appearance)
         return check_ai_players(doc, session_capacity(flows) if flows else None,
-                                appearance["body"]["profile"] if appearance else None)
+                                appearance["body"]["profile"] if appearance else None,
+                                session_bot_slots(flows) if flows else None)
     return _registered(path, obj, ctx, AI_PATH, check)
 
 
@@ -776,7 +795,8 @@ def validate_previews(path, obj, ctx):
     def check(doc):
         flows = _sibling(ctx.root, FLOWS_PATH, check_flows)
         ai_players = _sibling(ctx.root, AI_PATH, check_ai_players,
-                              session_capacity(flows) if flows else None)
+                              session_capacity(flows) if flows else None, None,
+                              session_bot_slots(flows) if flows else None)
         return check_previews(doc, flows, ai_players)
     return _registered(path, obj, ctx, PREVIEWS_PATH, check)
 

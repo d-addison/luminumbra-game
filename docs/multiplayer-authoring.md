@@ -28,7 +28,13 @@ All six schemas are in `tools/validators/multiplayer.py`. The tests are in
   and admits first-time and returning players at any tick. `lockstep` is the
   engine's two-peer `LockstepSession`: first-time players are admitted only before
   the session starts, and only established peers may return. Bots count against
-  the normal capacity in both models.
+  the normal capacity in both models. Each session model also declares
+  `max_bot_peers`, the number of its peers that may be bots. In `lockstep` it is
+  exactly 1. By owner ruling, a seeded network bot may take one of the two
+  lockstep slots, so one human and one bot is a valid lockstep session (the
+  `lockstep-bot-peer` scenario and the `lockstep-pair` load row). Two humans
+  are also valid, but two bots are refused. In `authoritative` the bot slots
+  are bounded by the per-host bot cap of 16.
 - **Flows.** Steps have a fixed order. Every step before `spawn` can be cancelled;
   `spawn` and `active` cannot. Checkpoint transfer reports progress in bytes and
   catch-up reports it in ticks. Only the returning flow has `credential-check`.
@@ -43,6 +49,10 @@ All six schemas are in `tools/validators/multiplayer.py`. The tests are in
 - **Browser.** Only the public list depends on a directory. If the directory is
   down, every other source stays usable. Compatibility is the owner's network
   rule: the same game minor version, the exact protocol and the exact content.
+- **Owner limits.** At most 16 bots per host (`limits.max_bots_per_host` in the
+  AI players document cannot exceed 16). The browser list holds at most 256
+  entries, and the connection store at most 64 favourites and 16 recent
+  entries. The lockstep bot ruling does not change any of these limits.
 - **Connection store.** It holds up to 64 favourites and 16 recent entries. Recent
   entries are newest first with strictly decreasing sequence numbers. Endpoints
   are unique, and a host is either a canonical IP address or a lowercase DNS name.
@@ -60,7 +70,8 @@ All six schemas are in `tools/validators/multiplayer.py`. The tests are in
   and body-intent input, uses the player avatar profile, and is reported as a
   bot. Stuck recovery never teleports; it ends with disconnect and reconnect.
   `expand_roster` gives each bot a stable identity (`bot-<scenario>-<index>`) and
-  a per-bot seed, so a reconnecting bot keeps its identity.
+  a per-bot seed, so a reconnecting bot keeps its identity. A bot in a lockstep
+  slot is an established peer, so it may reconnect like a human peer.
 - **Previews.** The slices run in a fixed order: avatar, admission, rejoin,
   browser, bots. Each later slice keeps the earlier flows, and the bots slice
   covers both session models. The fault matrix must cover every committed fault,

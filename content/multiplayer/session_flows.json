@@ -13,6 +13,7 @@
       "id": "authoritative",
       "engine_session": "replication",
       "max_peers": 64,
+      "max_bot_peers": 16,
       "first_time_admission": "any-tick",
       "returning_admission": "any-tick",
       "bots_count_in_capacity": true,
@@ -22,10 +23,11 @@
       "id": "lockstep",
       "engine_session": "lockstep",
       "max_peers": 2,
+      "max_bot_peers": 1,
       "first_time_admission": "before-start",
       "returning_admission": "established-peers-only",
       "bots_count_in_capacity": true,
-      "rule_text": "Exactly two peers start the session together. Only those two established peers can reconnect."
+      "rule_text": "Exactly two peers start the session together; a seeded bot may take one of the two slots. Only those two established peers can reconnect."
     }
   ],
   "flows": [
