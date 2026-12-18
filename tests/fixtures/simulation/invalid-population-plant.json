@@ -3,7 +3,7 @@
   "rules": [
     {
       "id": "grovestrider-herd",
-      "species": "wheat",
+      "species": "annual",
       "biomes": [
         "plains",
         "wetland"

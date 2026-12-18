@@ -15,7 +15,7 @@
     "max_per_region": 16384
   },
   "plant_species": {
-    "wheat": {
+    "annual": {
       "max_cadence_shift": 8,
       "resume_cap_ticks": 36000
     }

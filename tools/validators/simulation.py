@@ -3,9 +3,12 @@
 The distant policy mirrors the engine DistantPolicy v1 reader
 (src/luminumbra_common/ai/DistantPolicy.cpp): `population` is required,
 `plant_species` is optional, and an authored `creature_species` table is an
-allowlist, so an authored empty table admits no distant creatures. An
-unauthored policy (empty tables, compiled-default caps) is therefore never
-delivered: the exporter omits it and the engine uses its compiled defaults.
+allowlist, so an authored empty table admits no distant creatures.
+
+The shipping policy is authored (owner ruling on game issue #31): it carries
+first-pass coarse rates for every pinned creature, so the allowlist is the
+complete creature inventory, and the exporter delivers it. Delivering it appends
+`:distant-v1:<identity>` to the preset content hash, which is accepted.
 """
 
 from lumlib.engine_inventory import (MAX_DOCUMENT_BYTES, load_inventory,
@@ -55,6 +58,21 @@ def is_unauthored(policy):
     behaviour (an authored empty creature table admits no creatures). Callers omit it."""
     return (not policy["creature_species"] and not policy.get("plant_species")
             and policy["population"] == default_population())
+
+
+def check_shipping_policy(obj, inventory):
+    """The shipping policy must be authored and allow every pinned creature.
+
+    An authored creature table is an engine allowlist: a pinned species left out
+    of it would silently get no distant simulation, and an empty table would
+    admit none at all.
+    """
+    if is_unauthored(obj):
+        raise SchemaError("shipping policy must be authored; an unauthored policy is not delivered")
+    missing = sorted({row["name"] for row in inventory["creatures"]} - set(obj["creature_species"]))
+    if missing:
+        raise SchemaError("shipping policy must allow every pinned creature; missing: " + ", ".join(missing))
+    return obj
 
 
 def _integer(value, low, high, where):
@@ -152,9 +170,10 @@ def _registered(path, obj, ctx, expected, checker):
         # validate_content supplies the same bytes it parsed, avoiding a second read.
         if ctx.raw is not None:
             parse_author_bytes(ctx.raw, path)
-        checker(obj, load_inventory(ctx.root))
-        if expected == POLICY_PATH and not is_unauthored(obj):
-            raise SchemaError("shipping policy overrides must remain empty until DS units/fallbacks are qualified; use fixtures")
+        inventory = load_inventory(ctx.root)
+        checker(obj, inventory)
+        if expected == POLICY_PATH:
+            check_shipping_policy(obj, inventory)
     except (SchemaError, OSError, ValueError, RecursionError) as exc:
         return ["%s: %s" % (path, exc)]
     return []

@@ -45,6 +45,13 @@ ROW_KINDS = {
     "mountains": "coverage",
     "archipelago": "coverage",
 }
+# Engine station discovery (tools/gates/far_horizon_manifest.py, queries()) only
+# places these kinds on these presets: a mouth on default and cave_dense, an arch
+# on cave_dense alone. Every preset gets deep-interior and horizon-16km queries.
+DISCOVERY_PRESETS = {
+    "mouth": ("cave_dense", "default"),
+    "arch": ("cave_dense",),
+}
 
 
 class StationError(ValueError):
@@ -183,7 +190,11 @@ def plan(scene_set, preset, seed):
             continue
         if row["id"] not in ROW_KINDS:
             raise StationError("%s: row '%s' has no engine station kind" % (group, row["id"]))
-        result.append((row["id"], ROW_KINDS[row["id"]], row["pose"]))
+        kind = ROW_KINDS[row["id"]]
+        if kind in DISCOVERY_PRESETS and preset not in DISCOVERY_PRESETS[kind]:
+            raise StationError("%s: row '%s' kind '%s' is placed by engine discovery only on %s, not '%s'"
+                               % (group, row["id"], kind, ", ".join(DISCOVERY_PRESETS[kind]), preset))
+        result.append((row["id"], kind, row["pose"]))
     if not result:
         raise StationError("no scene-set row uses preset '%s' with seed %d" % (preset, seed))
     return result

@@ -104,7 +104,7 @@ supplied game/engine revision pins. The engine revision must match H1's inventor
 ```sh
 python3 -I -B tools/validate_content.py --root . --allow-pending
 python3 -I -B tools/export_game_data.py --root . --output staging/h2-candidate \
-  --engine-revision 4c15419e9ba064c94e2933df73106991d92f1623 \
+  --engine-revision fe22e6bb8eb7a5acbb05586103d85502755e56c9 \
   --game-revision d912c04aa2453d995d5c0c517ca1f66d860c7e46
 ```
 
@@ -118,6 +118,7 @@ h2-candidate/
   bundle/
     export-receipt.json
     runtime/
+      data/common/sim/distant_policy.json
       data/common/sim/region_population.json
       data/common/items/items.json
 ```

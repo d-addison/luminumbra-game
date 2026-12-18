@@ -2,9 +2,72 @@
   "schema": "luminumbra.game.region-population.v1",
   "rules": [
     {
+      "id": "ashen-corvid-flock",
+      "species": "ashen_corvid",
+      "biomes": ["desert", "plains", "tundra"],
+      "count": 3,
+      "max_attempts": 12
+    },
+    {
+      "id": "dusk-heron-pair",
+      "species": "dusk_heron",
+      "biomes": ["plains", "wetland"],
+      "count": 2,
+      "max_attempts": 8
+    },
+    {
+      "id": "ember-skink-bask",
+      "species": "ember_skink",
+      "biomes": ["alpine", "desert"],
+      "count": 3,
+      "max_attempts": 12
+    },
+    {
+      "id": "glimmer-finch-flock",
+      "species": "glimmer_finch",
+      "biomes": ["plains", "wetland"],
+      "count": 4,
+      "max_attempts": 16
+    },
+    {
+      "id": "gloomstalker-lone",
+      "species": "gloomstalker",
+      "biomes": ["alpine", "tundra"],
+      "count": 1,
+      "max_attempts": 8
+    },
+    {
       "id": "grovestrider-herd",
       "species": "grovestrider",
       "biomes": ["plains", "wetland"],
+      "count": 2,
+      "max_attempts": 8
+    },
+    {
+      "id": "lumen-moth-swarm",
+      "species": "lumen_moth",
+      "biomes": ["plains", "wetland"],
+      "count": 4,
+      "max_attempts": 16
+    },
+    {
+      "id": "mire-lurker-lone",
+      "species": "mire_lurker",
+      "biomes": ["wetland"],
+      "count": 1,
+      "max_attempts": 8
+    },
+    {
+      "id": "ridgeback-stalker-lone",
+      "species": "ridgeback_stalker",
+      "biomes": ["alpine", "tundra"],
+      "count": 1,
+      "max_attempts": 8
+    },
+    {
+      "id": "tide-grazer-herd",
+      "species": "tide_grazer",
+      "biomes": ["desert", "wetland"],
       "count": 2,
       "max_attempts": 8
     }

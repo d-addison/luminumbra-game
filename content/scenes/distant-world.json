@@ -1,7 +1,7 @@
 {
   "schema": "luminumbra.game.scene-set.v1",
   "id": "distant-world",
-  "description": "Distant-world scene set for issue 30: four distance stations on the cave-dense and caverns presets, two control fixtures, and three far-horizon smoke rows. Poses, hashes and dispositions are filled only by the native discovery and qualification runs.",
+  "description": "Distant-world scene set for issue 30: four distance stations on the cave-dense and default presets, two control fixtures, and three far-horizon smoke rows. Poses, hashes and dispositions are filled only by the native discovery and qualification runs.",
   "settle_limit_seconds": 90,
   "profiles": ["quality", "performance"],
   "displays": ["3840x1600", "3440x1440"],
@@ -43,9 +43,9 @@
     },
     {
       "id": "arch-8km",
-      "preset": "caverns",
+      "preset": "cave_dense",
       "seed": 424242,
-      "intent": "Natural arch on the caverns preset at 8 km, beyond the 4 km noise-cave cutoff.",
+      "intent": "Natural arch on the cave-dense preset at 8 km, beyond the 4 km noise-cave cutoff, where engine station discovery places it.",
       "expected_features": ["arch", "cave-opening-beyond-4km"],
       "distance_m": 8000,
       "pose": null,

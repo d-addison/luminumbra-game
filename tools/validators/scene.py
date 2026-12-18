@@ -237,7 +237,7 @@ REQUIREMENTS = {
 STATIONS = (
     ("tunnel-interior", "cave_dense", 0),
     ("cave-mouth-2km", "cave_dense", 2000),
-    ("arch-8km", "caverns", 8000),
+    ("arch-8km", "cave_dense", 8000),
     ("horizon-16km", "default", 16000),
 )
 CONTROLS = (

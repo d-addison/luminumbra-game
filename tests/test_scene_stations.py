@@ -158,7 +158,7 @@ class SceneSetManifestTests(unittest.TestCase):
 
     def test_worlds_and_pending_rows_are_refused(self):
         worlds = stations.worlds(self.scene_set)
-        self.assertEqual(worlds, [("cave_dense", 424242), ("caverns", 424242), ("default", 424242),
+        self.assertEqual(worlds, [("cave_dense", 424242), ("default", 424242),
                                   ("mountains", 424242), ("archipelago", 424242)])
         for preset, seed in worlds:
             with self.subTest(preset=preset):
@@ -166,6 +166,20 @@ class SceneSetManifestTests(unittest.TestCase):
                     stations.build_manifest(self.scene_set, preset, seed)
         with self.assertRaisesRegex(stations.StationError, "no scene-set row"):
             stations.build_manifest(self.scene_set, "flat_lands", 424242)
+
+    def test_discovery_placed_kinds_only_plan_on_engine_discovery_presets(self):
+        # #30: engine discovery places the arch on cave_dense only, so the arch row lives there.
+        planned = stations.plan(self.scene_set, "cave_dense", 424242)
+        self.assertIn(("arch-8km", "arch", None), planned)
+        self.assertEqual(stations.DISCOVERY_PRESETS, {"mouth": ("cave_dense", "default"), "arch": ("cave_dense",)})
+        for row_id, preset in (("arch-8km", "caverns"), ("arch-8km", "default"), ("cave-mouth-2km", "mountains")):
+            moved = copy.deepcopy(self.scene_set)
+            for _, row in stations.scene_rows(moved):
+                if row["id"] == row_id:
+                    row["preset"] = preset
+            with self.subTest(row=row_id, preset=preset):
+                with self.assertRaisesRegex(stations.StationError, "placed by engine discovery only on"):
+                    stations.plan(moved, preset, 424242)
 
     def test_partial_discovery_still_refuses_the_world(self):
         partial = discovered(self.scene_set, {"tunnel-interior": POSE, "cave-mouth-2km": POSE})

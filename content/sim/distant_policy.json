@@ -1,10 +1,90 @@
 {
   "schema": "luminumbra.distant_policy.v1",
-  "creature_species": {},
+  "creature_species": {
+    "ashen_corvid": {
+      "coarse_need_rate_ppm": 12,
+      "coarse_travel_m_per_cadence": 2,
+      "promote_distance_m": 320,
+      "lifespan_cadences": 108000,
+      "reproduce_cadences": 18000
+    },
+    "dusk_heron": {
+      "coarse_need_rate_ppm": 12,
+      "coarse_travel_m_per_cadence": 2,
+      "promote_distance_m": 320,
+      "lifespan_cadences": 108000,
+      "reproduce_cadences": 18000
+    },
+    "ember_skink": {
+      "coarse_need_rate_ppm": 16,
+      "coarse_travel_m_per_cadence": 1,
+      "promote_distance_m": 192,
+      "lifespan_cadences": 72000,
+      "reproduce_cadences": 9000
+    },
+    "glimmer_finch": {
+      "coarse_need_rate_ppm": 16,
+      "coarse_travel_m_per_cadence": 2,
+      "promote_distance_m": 192,
+      "lifespan_cadences": 72000,
+      "reproduce_cadences": 9000
+    },
+    "gloomstalker": {
+      "coarse_need_rate_ppm": 8,
+      "coarse_travel_m_per_cadence": 1,
+      "promote_distance_m": 512,
+      "lifespan_cadences": 162000,
+      "reproduce_cadences": 0
+    },
+    "grovestrider": {
+      "coarse_need_rate_ppm": 10,
+      "coarse_travel_m_per_cadence": 1,
+      "promote_distance_m": 512,
+      "lifespan_cadences": 108000,
+      "reproduce_cadences": 18000
+    },
+    "lumen_moth": {
+      "coarse_need_rate_ppm": 16,
+      "coarse_travel_m_per_cadence": 1,
+      "promote_distance_m": 192,
+      "lifespan_cadences": 72000,
+      "reproduce_cadences": 9000
+    },
+    "mire_lurker": {
+      "coarse_need_rate_ppm": 8,
+      "coarse_travel_m_per_cadence": 1,
+      "promote_distance_m": 512,
+      "lifespan_cadences": 162000,
+      "reproduce_cadences": 0
+    },
+    "ridgeback_stalker": {
+      "coarse_need_rate_ppm": 8,
+      "coarse_travel_m_per_cadence": 1,
+      "promote_distance_m": 512,
+      "lifespan_cadences": 162000,
+      "reproduce_cadences": 0
+    },
+    "tide_grazer": {
+      "coarse_need_rate_ppm": 10,
+      "coarse_travel_m_per_cadence": 1,
+      "promote_distance_m": 512,
+      "lifespan_cadences": 108000,
+      "reproduce_cadences": 18000
+    }
+  },
   "population": {
     "max_creatures": 16384,
     "max_per_species": 16384,
     "max_per_region": 16384
   },
-  "plant_species": {}
+  "plant_species": {
+    "annual": {
+      "max_cadence_shift": 3,
+      "resume_cap_ticks": 900
+    },
+    "perennial": {
+      "max_cadence_shift": 5,
+      "resume_cap_ticks": 2700
+    }
+  }
 }
