@@ -14,6 +14,8 @@ content/
   workloads/    workload definitions
   sim/          simulation parameters
   items/        item definitions
+  multiplayer/  session flows, server browser, AI players and preview matrices
+  players/      player avatar appearance
 assets/
   <name>/       release-pack specs (pack.json) and committed pins (runtime-manifest.json)
 tools/
@@ -37,6 +39,12 @@ H1 simulation authoring uses the accepted engine policy identifier
 for its separate inventory pin, exact schemas, export transaction and runtime gates.
 H2 uses `luminumbra.game.items.v1`; see [item authoring](items-authoring.md) for its
 type identities, strict catalogue limits, shared export and pending runtime gates.
+The v0.4 multiplayer groundwork uses `luminumbra.game.mp-session-flows.v1`,
+`luminumbra.game.mp-browser.v1`, `luminumbra.game.mp-connections.v1` (user profile
+data, never shipped in `content/`), `luminumbra.game.avatar-appearance.v1`,
+`luminumbra.game.ai-players.v1` and `luminumbra.game.mp-previews.v1`. See
+[multiplayer authoring](multiplayer-authoring.md) for their rules and engine blockers.
+
 Environmental audio uses `luminumbra.game.soundscape.v1`,
 `luminumbra.game.acoustic-profiles.v1` and `luminumbra.game.audio-event-coverage.v1`;
 see [audio authoring](audio-authoring.md).

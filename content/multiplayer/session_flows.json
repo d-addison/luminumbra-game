@@ -1,0 +1,109 @@
+{
+  "schema": "luminumbra.game.mp-session-flows.v1",
+  "status": "pending-engine",
+  "blocked_by": [
+    "d-addison/luminumbra#80",
+    "d-addison/luminumbra#81",
+    "d-addison/luminumbra#82",
+    "d-addison/luminumbra#2232",
+    "d-addison/luminumbra-game#10"
+  ],
+  "session_models": [
+    {
+      "id": "authoritative",
+      "engine_session": "replication",
+      "max_peers": 64,
+      "first_time_admission": "any-tick",
+      "returning_admission": "any-tick",
+      "bots_count_in_capacity": true,
+      "rule_text": "The host keeps ticking. New and returning players can join at any tick while a slot is free."
+    },
+    {
+      "id": "lockstep",
+      "engine_session": "lockstep",
+      "max_peers": 2,
+      "first_time_admission": "before-start",
+      "returning_admission": "established-peers-only",
+      "bots_count_in_capacity": true,
+      "rule_text": "Exactly two peers start the session together. Only those two established peers can reconnect."
+    }
+  ],
+  "flows": [
+    {
+      "id": "host",
+      "session_models": ["authoritative", "lockstep"],
+      "steps": [
+        {"kind": "world-load", "progress": "bytes", "cancellable": true},
+        {"kind": "host-listen", "progress": "none", "cancellable": true},
+        {"kind": "advertise", "progress": "none", "cancellable": true},
+        {"kind": "active", "progress": "none", "cancellable": false}
+      ]
+    },
+    {
+      "id": "join-first-time",
+      "session_models": ["authoritative", "lockstep"],
+      "steps": [
+        {"kind": "resolve-endpoint", "progress": "indeterminate", "cancellable": true},
+        {"kind": "transport-connect", "progress": "indeterminate", "cancellable": true},
+        {"kind": "hello", "progress": "indeterminate", "cancellable": true},
+        {"kind": "admission", "progress": "indeterminate", "cancellable": true},
+        {"kind": "checkpoint-transfer", "progress": "bytes", "cancellable": true},
+        {"kind": "catch-up", "progress": "ticks", "cancellable": true},
+        {"kind": "spawn", "progress": "none", "cancellable": false},
+        {"kind": "active", "progress": "none", "cancellable": false}
+      ]
+    },
+    {
+      "id": "reconnect-returning",
+      "session_models": ["authoritative", "lockstep"],
+      "steps": [
+        {"kind": "resolve-endpoint", "progress": "indeterminate", "cancellable": true},
+        {"kind": "transport-connect", "progress": "indeterminate", "cancellable": true},
+        {"kind": "hello", "progress": "indeterminate", "cancellable": true},
+        {"kind": "credential-check", "progress": "indeterminate", "cancellable": true},
+        {"kind": "admission", "progress": "indeterminate", "cancellable": true},
+        {"kind": "checkpoint-transfer", "progress": "bytes", "cancellable": true},
+        {"kind": "catch-up", "progress": "ticks", "cancellable": true},
+        {"kind": "spawn", "progress": "none", "cancellable": false},
+        {"kind": "active", "progress": "none", "cancellable": false}
+      ]
+    }
+  ],
+  "identity": {
+    "storage": "per-world-credential-store",
+    "in_connection_store": false,
+    "first_time_label": "Join as a new player",
+    "returning_label": "Rejoin as your saved player"
+  },
+  "refusals": [
+    {"code": "body-mismatch", "engine": "existing", "actions": ["update-game", "back"], "text": "This server uses a different player body setup. Update the game or choose another server."},
+    {"code": "cancelled", "engine": "existing", "actions": ["back"], "text": "You cancelled the connection."},
+    {"code": "content-mismatch", "engine": "existing", "actions": ["choose-other", "back"], "text": "This server runs different world content. Install the matching content or choose another server."},
+    {"code": "disconnected", "engine": "existing", "actions": ["retry", "back"], "text": "The connection closed before you could join."},
+    {"code": "full", "engine": "d-addison/luminumbra#81", "actions": ["wait", "choose-other", "back"], "text": "The server is full. Wait for a free slot or choose another server."},
+    {"code": "history-expired", "engine": "d-addison/luminumbra#82", "actions": ["retry", "back"], "text": "Your catch-up history expired. Retry to rejoin from a newer checkpoint."},
+    {"code": "malformed", "engine": "existing", "actions": ["retry", "back"], "text": "The server sent data the game could not read."},
+    {"code": "protocol-mismatch", "engine": "existing", "actions": ["update-game", "back"], "text": "This server uses a different network protocol version. Update the game or choose another server."},
+    {"code": "returning-only", "engine": "d-addison/luminumbra#81", "actions": ["choose-other", "back"], "text": "This server only admits returning players."},
+    {"code": "session-mismatch", "engine": "existing", "actions": ["back"], "text": "This server runs a different seed, preset or tick rate."},
+    {"code": "timeout", "engine": "existing", "actions": ["retry", "back"], "text": "The server did not answer in time."},
+    {"code": "unknown-identity", "engine": "d-addison/luminumbra#82", "actions": ["back"], "text": "The server does not recognise your saved player."},
+    {"code": "unreachable", "engine": "existing", "actions": ["retry", "back"], "text": "The server could not be reached."}
+  ],
+  "body_reject_reasons": {
+    "BodyDigest": "body-mismatch",
+    "FeatureCaps": "body-mismatch",
+    "Features": "body-mismatch",
+    "ItemDigest": "body-mismatch",
+    "Lead": "body-mismatch",
+    "Malformed": "malformed",
+    "ModuleDigest": "body-mismatch",
+    "PolicyEpoch": "body-mismatch",
+    "Precision": "body-mismatch",
+    "Residency": "body-mismatch",
+    "RigDigest": "body-mismatch",
+    "RulesRevision": "protocol-mismatch",
+    "TickRate": "session-mismatch",
+    "Version": "protocol-mismatch"
+  }
+}
