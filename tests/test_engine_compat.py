@@ -200,9 +200,18 @@ class CaptureToolTests(unittest.TestCase):
         keys = [{"enum": k, "section": "sim", "residency": "hashed", "json_name": k}
                 for k in ec.SIM_KEYS]
         schema.write_text(json.dumps({"keys": keys, "params": []}))
-        self.server = base / "fake_server"
-        self.server.write_text("#!%s -I\n%s" % (sys.executable, FAKE_SERVER), encoding="utf-8", newline="\n")
-        self.server.chmod(self.server.stat().st_mode | stat.S_IXUSR)
+        if os.name == "nt":
+            # Windows cannot run a shebang script; launch it through a batch wrapper.
+            script = base / "fake_server.py"
+            script.write_text(FAKE_SERVER, encoding="utf-8", newline="\n")
+            self.server = base / "fake_server.cmd"
+            self.server.write_text('@"%s" -I "%s" %%*\r\n' % (sys.executable, script),
+                                   encoding="utf-8", newline="")
+        else:
+            self.server = base / "fake_server"
+            self.server.write_text("#!%s -I\n%s" % (sys.executable, FAKE_SERVER),
+                                   encoding="utf-8", newline="\n")
+            self.server.chmod(self.server.stat().st_mode | stat.S_IXUSR)
         self.out = base / "repo" / ec.FIXTURE_DIR
         self.base = base
 
