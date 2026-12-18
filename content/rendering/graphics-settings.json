@@ -1,0 +1,109 @@
+{
+  "schema": "luminumbra.game.graphics-settings.v1",
+  "description": "Game-facing graphics presets, hardware tier mapping and explained option states for issue 24. Presets resolve to an engine base preset plus engine-validated overrides. Nothing here is accepted: real callbacks, persistence and the hardware matrix need engine capability settings and native captures.",
+  "engine_contract": {
+    "engine_ref": "c5285042e1b5ee30417a412a2f91ff4a32f1c363",
+    "presets_source": "src/luminumbra_common/core/GraphicsPresets.cpp",
+    "classifier_source": "src/luminumbra_common/core/GraphicsPresetClassifier.cpp",
+    "preset_revision": 4,
+    "classifier_rules_revision": 1,
+    "persisted_sections": ["user.graphics", "user.video"]
+  },
+  "status": "pending-engine",
+  "blockers": ["d-addison/luminumbra#94", "d-addison/luminumbra-game#22"],
+  "presets": [
+    {
+      "id": "low",
+      "label": "Low",
+      "engine_base_preset": "low",
+      "intent": "Baseline for the GTX 1060 / RX 580 floor: reduced render scale, sparse grass and a 1.5 km far terrain radius.",
+      "overrides": {},
+      "status": "proposed"
+    },
+    {
+      "id": "medium",
+      "label": "Medium",
+      "engine_base_preset": "medium",
+      "intent": "Mainstream cards: 0.8 render scale and a 2.25 km far terrain radius.",
+      "overrides": {},
+      "status": "proposed"
+    },
+    {
+      "id": "vista",
+      "label": "Vista",
+      "engine_base_preset": "medium",
+      "intent": "Long-view exploration on mainstream cards: the full 3 km far terrain radius paid for with thinner near grass.",
+      "overrides": {"far_terrain_radius_m": 3000.0, "grass_density": 0.6, "grass_fade_start_m": 24.0, "grass_fade_end_m": 56.0},
+      "status": "proposed"
+    },
+    {
+      "id": "high",
+      "label": "High",
+      "engine_base_preset": "high",
+      "intent": "Native render scale with near terrain refinement and dense grass.",
+      "overrides": {},
+      "status": "proposed"
+    },
+    {
+      "id": "ultra",
+      "label": "Ultra",
+      "engine_base_preset": "ultra",
+      "intent": "Every engine quality lever at its maximum supported value.",
+      "overrides": {},
+      "status": "proposed"
+    }
+  ],
+  "hardware_tiers": [
+    {
+      "id": "floor",
+      "engine_recommended_preset": "low",
+      "default_game_preset": "low",
+      "reference_gpus": ["GTX 1060", "RX 580"],
+      "lighting_tier": null,
+      "note": "Minimum supported hardware. The engine v0.9.0 lighting tier ids are not defined yet (engine issue 2462); lighting_tier stays null until they are."
+    },
+    {
+      "id": "mainstream",
+      "engine_recommended_preset": "medium",
+      "default_game_preset": "medium",
+      "reference_gpus": ["GTX 1660 SUPER", "RTX 2060", "RX 5600 XT"],
+      "lighting_tier": null,
+      "note": "Vista is offered as the long-view alternative on this tier."
+    },
+    {
+      "id": "performance",
+      "engine_recommended_preset": "high",
+      "default_game_preset": "high",
+      "reference_gpus": ["RTX 3060 TI", "RTX 3070", "RX 6700 XT"],
+      "lighting_tier": null,
+      "note": "Native render scale tier."
+    },
+    {
+      "id": "enthusiast",
+      "engine_recommended_preset": "ultra",
+      "default_game_preset": "ultra",
+      "reference_gpus": ["RTX 5070 TI"],
+      "lighting_tier": null,
+      "note": "Optional hybrid ray tracing would attach here once engine issues 2462 and 102 define it."
+    }
+  ],
+  "options": [
+    {"id": "preset", "section": "user.graphics", "state": "available", "explanation": "Selects an engine base preset; game presets add overrides."},
+    {"id": "detect-hardware", "section": "user.graphics", "state": "available", "explanation": "Applies the engine classifier recommendation (minimum of GPU, CPU thread and VRAM ceilings)."},
+    {"id": "render_scale", "section": "user.graphics", "state": "available", "explanation": "Engine override, 0.5 to 1.0; history resets when it changes."},
+    {"id": "grass_density", "section": "user.graphics", "state": "available", "explanation": "Engine override, 0.1 to 2.0."},
+    {"id": "far_terrain_radius_m", "section": "user.graphics", "state": "available", "explanation": "Engine override, 768 to 3000 m; views beyond 3 km need the far-world ladder qualification."},
+    {"id": "shadow_resolution", "section": "user.graphics", "state": "available", "explanation": "Engine override: 1024, 1536 or 2048."},
+    {"id": "volumetric_quality", "section": "user.graphics", "state": "available", "explanation": "Engine override: 0 or 1."},
+    {"id": "ui_blur", "section": "user.graphics", "state": "available", "explanation": "Engine override: off, half or full."},
+    {"id": "window_mode", "section": "user.video", "state": "available", "explanation": "Windowed, borderless or fullscreen."},
+    {"id": "resolution", "section": "user.video", "state": "available", "explanation": "Native or WxH."},
+    {"id": "vsync", "section": "user.video", "state": "available", "explanation": "On or off; benchmark and scenario runs force it off."},
+    {"id": "frame_cap", "section": "user.video", "state": "available", "explanation": "Unlimited, 30, 60, 120, 144, 165 or 240."},
+    {"id": "backend", "section": null, "state": "unavailable", "explanation": "The shipping client renders with OpenGL only; backend selection waits for the production backend and capability settings.", "blockers": ["d-addison/luminumbra#93", "d-addison/luminumbra#94"]},
+    {"id": "present_mode", "section": null, "state": "unavailable", "explanation": "No engine present-mode setting exists yet.", "blockers": ["d-addison/luminumbra#94"]},
+    {"id": "scene_msaa", "section": null, "state": "unavailable", "explanation": "The scene is antialiased by TAAU; only UI MSAA exists.", "blockers": ["d-addison/luminumbra#94"]},
+    {"id": "hardware-change-fallback", "section": "user.graphics", "state": "fallback", "explanation": "When detected hardware changes, the saved preset is kept only if every override still validates; otherwise the engine recommendation is applied and the reason is shown.", "blockers": ["d-addison/luminumbra#94"]}
+  ],
+  "evidence": null
+}

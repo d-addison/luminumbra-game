@@ -8,11 +8,21 @@ checks in this repository; the engine lives elsewhere.
 
 ```
 content/
+  audio/        environmental soundscape, acoustic profiles and event coverage
   presets/      engine-format generation presets (JSON, glob-validated)
   scenes/       scene definitions
   workloads/    workload definitions
   sim/          simulation parameters
   items/        item definitions
+  motion/       motion-history fixtures and history-reset trigger catalogue
+  ui/           game screen and HUD registrations
+  diagnostics/  game commands, widgets, inspectors and capture context
+  rules/        rule and content composition
+  rendering/    graphics presets, render acceptance scenes and parity data
+  multiplayer/  session flows, server browser, AI players and preview matrices
+  players/      player avatar appearance
+assets/
+  <name>/       release-pack specs (pack.json) and committed pins (runtime-manifest.json)
 tools/
   lumlib/       stdlib-only helpers shared by the scripts (schema loading, identity, traversal)
   validators/   content validator registry (one module per content family)
@@ -34,6 +44,27 @@ H1 simulation authoring uses the accepted engine policy identifier
 for its separate inventory pin, exact schemas, export transaction and runtime gates.
 H2 uses `luminumbra.game.items.v1`; see [item authoring](items-authoring.md) for its
 type identities, strict catalogue limits, shared export and pending runtime gates.
+The screen, diagnostics and composition manifests describe what the game will
+register through engine services; see [engine surfaces](engine-surfaces.md).
+Composition is checked against the engine SystemConfig pin in
+`tools/lumlib/engine_config_inventory.json`, refreshed with
+`tools/pin_engine_config.py`.
+
+The v0.7.0 rendering data uses `luminumbra.game.graphics-settings.v1`,
+`luminumbra.game.render-scene-acceptance.v1` and `luminumbra.game.render-parity-matrix.v1`;
+see [rendering foundation data](rendering-foundation.md).
+
+The v0.4 multiplayer groundwork uses `luminumbra.game.mp-session-flows.v1`,
+`luminumbra.game.mp-browser.v1`, `luminumbra.game.mp-connections.v1` (user profile
+data, never shipped in `content/`), `luminumbra.game.avatar-appearance.v1`,
+`luminumbra.game.ai-players.v1` and `luminumbra.game.mp-previews.v1`. See
+[multiplayer authoring](multiplayer-authoring.md) for their rules and engine blockers.
+
+Environmental audio uses `luminumbra.game.soundscape.v1`,
+`luminumbra.game.acoustic-profiles.v1` and `luminumbra.game.audio-event-coverage.v1`;
+see [audio authoring](audio-authoring.md).
+
+Release packs and their checks are described in [pack distribution](pack-distribution.md).
 
 ## Validator registry
 
@@ -149,7 +180,7 @@ The engine baseline pin for this content is
 engine revision is not valid under this layout until it is re-validated against
 the pin.
 
-The `cave_dense` preset export supersedes that preset baseline with revision 7;
+The `cave_dense` preset export supersedes that preset baseline with revision 9;
 see [distant-world scenes](distant-world-scenes.md#the-cave_dense-preset) for its
 canonical preset checksum and file hash. Historical traversal workloads retain
 their frozen revision 6 fixtures and pins.
@@ -157,3 +188,6 @@ their frozen revision 6 fixtures and pins.
 H1 species and biome content instead use the separately reviewed S5/S6 inventory
 pin `4c15419e9ba064c94e2933df73106991d92f1623` in
 `tools/lumlib/engine_inventory.json`; it does not repin existing terrain/workloads.
+
+Motion-history fixtures in `content/motion/` pin the engine motion contract
+revision separately; see [motion-history fixtures](motion-history-fixtures.md).

@@ -1,0 +1,133 @@
+{
+  "schema": "luminumbra.game.reconstruction-options.v1",
+  "description": "Reconstruction, resolution, latency and frame-generation options for issue 25. Only options the engine supports today are available; every other option is unavailable with its blocker, default off and a named fallback, so no unavailable feature can appear active. Native raster rendering at full scale stays available on all hardware.",
+  "engine_ref": "c5285042e1b5ee30417a412a2f91ff4a32f1c363",
+  "status": "pending-engine",
+  "blockers": ["d-addison/luminumbra#100", "d-addison/luminumbra#97", "d-addison/luminumbra#98", "d-addison/luminumbra#99"],
+  "native_baseline": {"render-scale": 1.0, "taau": true, "vsync": true, "frame-cap": 0},
+  "options": [
+    {
+      "id": "render-scale",
+      "group": "resolution",
+      "state": "available",
+      "engine_source": "GraphicsValues.render_scale override; SceneRenderScale.h resets history on every live change",
+      "values": {"min": 0.5, "max": 1.0},
+      "requires": [],
+      "fallback": null,
+      "explanation": "Fixed render scale from 0.5 to 1.0. Presets set 0.67 (low), 0.8 (medium) or 1.0."
+    },
+    {
+      "id": "taau",
+      "group": "reconstruction",
+      "state": "engine-fixed",
+      "engine_source": "GraphicsValues.taau and systems.json render.taau.enabled",
+      "values": {"choices": [true]},
+      "requires": [],
+      "fallback": null,
+      "explanation": "Temporal anti-aliasing and upsampling is always on; the engine exposes no user toggle. Shown as information, not as a control."
+    },
+    {
+      "id": "vsync",
+      "group": "latency",
+      "state": "available",
+      "engine_source": "user.video.vsync; FramePacing.h ResolveFramePacing",
+      "values": {"choices": [false, true]},
+      "requires": [],
+      "fallback": null,
+      "explanation": "Vertical sync. Benchmark, scenario and profiling runs force it off."
+    },
+    {
+      "id": "frame-cap",
+      "group": "latency",
+      "state": "available",
+      "engine_source": "user.video.frame_cap; FramePacing.h kFrameCaps",
+      "values": {"choices": [0, 30, 60, 120, 144, 165, 240]},
+      "requires": [],
+      "fallback": null,
+      "explanation": "Frame cap; 0 means unlimited. Benchmark, scenario and profiling runs force it to unlimited."
+    },
+    {
+      "id": "dynamic-resolution",
+      "group": "resolution",
+      "state": "unavailable",
+      "engine_source": null,
+      "values": {"choices": [false]},
+      "requires": [["taau"]],
+      "fallback": "render-scale",
+      "blockers": ["d-addison/luminumbra#98"],
+      "explanation": "Dynamic resolution needs valid reconstruction history across scale changes. Until then the fixed render scale applies."
+    },
+    {
+      "id": "fsr",
+      "group": "reconstruction",
+      "state": "unavailable",
+      "engine_source": null,
+      "values": {"choices": [false]},
+      "requires": [],
+      "fallback": "taau",
+      "blockers": ["d-addison/luminumbra#97"],
+      "explanation": "Cross-vendor upscaler, not integrated. TAAU stays active."
+    },
+    {
+      "id": "dlss-super-resolution",
+      "group": "reconstruction",
+      "state": "unavailable",
+      "engine_source": null,
+      "values": {"choices": [false]},
+      "requires": [],
+      "fallback": "taau",
+      "blockers": ["d-addison/luminumbra#93", "d-addison/luminumbra#97"],
+      "explanation": "NVIDIA upscaler, needs the production backend and SDK integration. TAAU stays active."
+    },
+    {
+      "id": "xess",
+      "group": "reconstruction",
+      "state": "unavailable",
+      "engine_source": null,
+      "values": {"choices": [false]},
+      "requires": [],
+      "fallback": "taau",
+      "blockers": ["d-addison/luminumbra#97"],
+      "explanation": "Cross-vendor upscaler, not integrated. TAAU stays active."
+    },
+    {
+      "id": "nvidia-reflex",
+      "group": "latency",
+      "state": "unavailable",
+      "engine_source": null,
+      "values": {"choices": [false]},
+      "requires": [],
+      "fallback": "frame-cap",
+      "blockers": ["d-addison/luminumbra#93", "d-addison/luminumbra#99"],
+      "explanation": "Latency reduction, not integrated. A frame cap is the available alternative."
+    },
+    {
+      "id": "amd-anti-lag",
+      "group": "latency",
+      "state": "unavailable",
+      "engine_source": null,
+      "values": {"choices": [false]},
+      "requires": [],
+      "fallback": "frame-cap",
+      "blockers": ["d-addison/luminumbra#93", "d-addison/luminumbra#99"],
+      "explanation": "Latency reduction, not integrated. A frame cap is the available alternative."
+    },
+    {
+      "id": "frame-generation",
+      "group": "frame-generation",
+      "state": "unavailable",
+      "engine_source": null,
+      "values": {"choices": [false]},
+      "requires": [["dlss-super-resolution", "fsr", "xess"], ["amd-anti-lag", "nvidia-reflex"]],
+      "fallback": "taau",
+      "blockers": ["d-addison/luminumbra#100"],
+      "explanation": "Optional frame generation, only after a supported upscaler, a latency control, qualified base frames and UI composition. Generated frames never hide slow base rendering."
+    }
+  ],
+  "hardware_change": [
+    {"when": "option-unsupported", "action": "use-fallback", "notify": true},
+    {"when": "requirement-unsupported", "action": "use-fallback", "notify": true},
+    {"when": "backend-unavailable", "action": "use-native-baseline", "notify": true}
+  ],
+  "evidence": null
+}

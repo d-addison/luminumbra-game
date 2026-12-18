@@ -1,0 +1,187 @@
+{
+  "schema": "luminumbra.game.lighting-tiers.v1",
+  "engine_contract": {
+    "engine_ref": "c5285042e1b5ee30417a412a2f91ff4a32f1c363",
+    "sources": [
+      "res/shaders/lighting_pass.frag",
+      "src/luminumbra_client/rendering/RenderPipeline.h",
+      "src/luminumbra_client/rendering/passes/FroxelPass.h",
+      "src/luminumbra_client/rendering/passes/ShadowPass.h",
+      "src/luminumbra_client/rendering/passes/SsaoPass.h"
+    ],
+    "tier_issue": "d-addison/luminumbra#2462"
+  },
+  "status": "pending-engine",
+  "blockers": [
+    "d-addison/luminumbra#101",
+    "d-addison/luminumbra#102",
+    "d-addison/luminumbra#2458",
+    "d-addison/luminumbra#2462",
+    "d-addison/luminumbra#2463",
+    "d-addison/luminumbra#2476",
+    "d-addison/luminumbra-game#22"
+  ],
+  "features": [
+    {
+      "id": "ambient-occlusion",
+      "required": false,
+      "raster": {"state": "available", "engine_source": "src/luminumbra_client/rendering/passes/SsaoPass.h", "blockers": []},
+      "rt": null
+    },
+    {
+      "id": "emissive-materials",
+      "required": true,
+      "raster": {"state": "available", "engine_source": "res/shaders/lighting_pass.frag", "blockers": []},
+      "rt": null
+    },
+    {
+      "id": "global-illumination",
+      "required": true,
+      "raster": {"state": "available", "engine_source": "res/shaders/lighting_pass.frag", "blockers": []},
+      "rt": {"state": "pending-engine", "blockers": ["d-addison/luminumbra#102", "d-addison/luminumbra#2471", "d-addison/luminumbra#2472"]}
+    },
+    {
+      "id": "local-lights",
+      "required": true,
+      "raster": {"state": "available", "engine_source": "res/shaders/lighting_pass.frag", "blockers": []},
+      "rt": null
+    },
+    {
+      "id": "reflections",
+      "required": false,
+      "raster": {"state": "available", "engine_source": "res/shaders/lighting_pass.frag", "blockers": []},
+      "rt": {"state": "pending-engine", "blockers": ["d-addison/luminumbra#102", "d-addison/luminumbra#2470", "d-addison/luminumbra#2472"]}
+    },
+    {
+      "id": "sun-shadows",
+      "required": true,
+      "raster": {"state": "available", "engine_source": "src/luminumbra_client/rendering/passes/ShadowPass.h", "blockers": []},
+      "rt": {"state": "pending-engine", "blockers": ["d-addison/luminumbra#102", "d-addison/luminumbra#2469", "d-addison/luminumbra#2472"]}
+    },
+    {
+      "id": "volumetrics",
+      "required": false,
+      "raster": {"state": "available", "engine_source": "src/luminumbra_client/rendering/passes/FroxelPass.h", "blockers": []},
+      "rt": null
+    }
+  ],
+  "tiers": [
+    {
+      "id": "low",
+      "floor": true,
+      "rt": false,
+      "floor_hardware": ["GeForce GTX 1060", "Radeon RX 580"],
+      "required_capabilities": [],
+      "fallback_tier": null,
+      "notify_on_fallback": true,
+      "features": {
+        "ambient-occlusion": "raster",
+        "emissive-materials": "raster",
+        "global-illumination": "raster",
+        "local-lights": "raster",
+        "reflections": "raster",
+        "sun-shadows": "raster",
+        "volumetrics": "off"
+      }
+    },
+    {
+      "id": "high",
+      "floor": false,
+      "rt": false,
+      "floor_hardware": [],
+      "required_capabilities": [],
+      "fallback_tier": "low",
+      "notify_on_fallback": true,
+      "features": {
+        "ambient-occlusion": "raster",
+        "emissive-materials": "raster",
+        "global-illumination": "raster",
+        "local-lights": "raster",
+        "reflections": "raster",
+        "sun-shadows": "raster",
+        "volumetrics": "raster"
+      }
+    },
+    {
+      "id": "ultra-rt",
+      "floor": false,
+      "rt": true,
+      "floor_hardware": [],
+      "required_capabilities": ["acceleration-structures", "ray-queries"],
+      "fallback_tier": "high",
+      "notify_on_fallback": true,
+      "features": {
+        "ambient-occlusion": "raster",
+        "emissive-materials": "raster",
+        "global-illumination": "rt",
+        "local-lights": "raster",
+        "reflections": "rt",
+        "sun-shadows": "rt",
+        "volumetrics": "raster"
+      }
+    }
+  ],
+  "colour_reference_tier": "low",
+  "scenes": [
+    {
+      "id": "crystal-night-emissive",
+      "aspects": ["emissive"],
+      "source": {"kind": "engine-scenario", "ref": "material_visual_smoke"},
+      "tiers": ["high", "low", "ultra-rt"],
+      "captures": ["baseline-image", "enhanced-image", "temporal"],
+      "status": "pending-engine",
+      "blockers": ["d-addison/luminumbra#101", "d-addison/luminumbra#2462", "d-addison/luminumbra#2463"],
+      "evidence": null
+    },
+    {
+      "id": "edited-cave-interior",
+      "aspects": ["edited-terrain", "interior"],
+      "source": {"kind": "game-workload", "ref": "content/workloads/cave-walk.json"},
+      "tiers": ["high", "low", "ultra-rt"],
+      "captures": ["baseline-image", "enhanced-image", "temporal"],
+      "status": "pending-engine",
+      "blockers": ["d-addison/luminumbra#101", "d-addison/luminumbra#102", "d-addison/luminumbra#2462"],
+      "evidence": null
+    },
+    {
+      "id": "edited-world-relight",
+      "aspects": ["edited-terrain", "streamed-terrain"],
+      "source": {"kind": "game-workload", "ref": "content/workloads/edited-world-tour.json"},
+      "tiers": ["high", "low", "ultra-rt"],
+      "captures": ["baseline-image", "enhanced-image", "temporal"],
+      "status": "pending-engine",
+      "blockers": ["d-addison/luminumbra#101", "d-addison/luminumbra#102", "d-addison/luminumbra#2462"],
+      "evidence": null
+    },
+    {
+      "id": "foliage-canopy",
+      "aspects": ["foliage"],
+      "source": {"kind": "engine-scenario", "ref": "foliage_visual_smoke"},
+      "tiers": ["high", "low", "ultra-rt"],
+      "captures": ["baseline-image", "enhanced-image", "temporal"],
+      "status": "pending-engine",
+      "blockers": ["d-addison/luminumbra#101", "d-addison/luminumbra#102", "d-addison/luminumbra#2462"],
+      "evidence": null
+    },
+    {
+      "id": "streamed-terrain-day-cycle",
+      "aspects": ["streamed-terrain"],
+      "source": {"kind": "engine-scenario", "ref": "timeofday_sweep_smoke"},
+      "tiers": ["high", "low", "ultra-rt"],
+      "captures": ["baseline-image", "enhanced-image", "temporal"],
+      "status": "pending-engine",
+      "blockers": ["d-addison/luminumbra#101", "d-addison/luminumbra#102", "d-addison/luminumbra#2462"],
+      "evidence": null
+    },
+    {
+      "id": "wildlife-animated",
+      "aspects": ["animated-wildlife"],
+      "source": {"kind": "engine-scenario", "ref": "skinned_mesh_visual_smoke"},
+      "tiers": ["high", "low", "ultra-rt"],
+      "captures": ["baseline-image", "enhanced-image", "temporal"],
+      "status": "pending-engine",
+      "blockers": ["d-addison/luminumbra#101", "d-addison/luminumbra#102", "d-addison/luminumbra#2462"],
+      "evidence": null
+    }
+  ]
+}

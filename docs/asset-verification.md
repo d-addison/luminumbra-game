@@ -25,6 +25,12 @@ leaf LODs contain 60,500 triangles. The conversion documentation records the
 curvature approximation and the rejected canopy simplifications. Authored cutouts,
 color, normal and surface maps remain in the verified member manifest.
 
+Against the engine's later `luminumbra.canopy.v1` caps, the pack's full-tree
+mesh levels have 116,496, 90,597 and 74,498 triangles, over the 12,000, 6,000 and
+2,000 caps. It stays the default tree pack and is not a canopy v1 binding. The
+[canopy conversion page](canopy-conversion.md#canopy-v1-qualification) has the
+generated counts and the commands that re-measure them from the published archive.
+
 These findings complete the source/runtime download verification work packages.
 Final composed-game visual/performance acceptance, signed engine v0.3.0 publication
 and the new private preview remain separate open work. No private audio or Steam
