@@ -1,51 +1,59 @@
 {
-  "schema": "luminumbra.game.workload.v1",
+  "schema": "luminumbra.game.workload.v2",
   "id": "edited-world-tour",
-  "kind": "camera-traversal",
-  "description": "Scripted edits (fill above a tile's pristine maximum height, dig) with snapshots; needs the engine traversal v2 event grammar; coordinates are chosen natively.",
+  "workload": "edit",
+  "description": "Edited-world tour on default (preset revision 9): four radius-5 m digs cut a pit at (8, 8), then radius-8 m fills at x 48 to 72 raise a ridge from y 8 to y 68; commit_and_bake at tick 1380 commits the edited snapshot. The camera orbits the site from 120 m, then holds the final pose from tick 1360. Byte-equal to the engine far-edited fixture.",
   "preset": "default",
+  "preset_revision": 9,
   "seed": 424242,
   "duration_seconds": 60,
   "tick_rate": 30,
   "speed_mps": 8,
   "pins": {
-    "preset_identity": "026f24207a8ffc7e",
-    "content_identity": null
+    "preset_identity": "f204372e7e97450d",
+    "content_identity": "6842380690415991833"
   },
-  "status": "pending-discovery",
-  "points": null,
-  "events": [
-    {
-      "id": "edit-fill-above-pristine",
-      "tick": 300,
-      "kind": "edit",
-      "x": null,
-      "y": null,
-      "z": null,
-      "radius_m": 6,
-      "mode": "fill"
-    },
-    {
-      "id": "snapshot-1",
-      "tick": 600,
-      "kind": "snapshot"
-    },
-    {
-      "id": "edit-dig-1",
-      "tick": 900,
-      "kind": "edit",
-      "x": null,
-      "y": null,
-      "z": null,
-      "radius_m": 4,
-      "mode": "dig"
-    },
-    {
-      "id": "snapshot-2",
-      "tick": 1200,
-      "kind": "snapshot"
-    }
+  "status": "pinned",
+  "points": [
+    [0, 24, 120, 64, -74, -54],
+    [450, 96, 120, 32, -157, -53],
+    [900, 64, 120, -48, -247, -53],
+    [1350, -24, 120, -16, -339, -50],
+    [1360, -23, 120, -15, -341, -50],
+    [1800, -23, 120, -15, -341, -50]
   ],
+  "actions": [
+    [280, "dig", 8, 16, 8, 5],
+    [320, "dig", 8, 8, 8, 5],
+    [360, "dig", 8, 0, 8, 5],
+    [400, "dig", 8, -8, 8, 5],
+    [440, "fill", 48, 8, 8, 8],
+    [480, "fill", 48, 20, 8, 8],
+    [520, "fill", 48, 32, 8, 8],
+    [560, "fill", 48, 44, 8, 8],
+    [600, "fill", 48, 56, 8, 8],
+    [640, "fill", 48, 68, 8, 8],
+    [680, "fill", 56, 8, 8, 8],
+    [720, "fill", 56, 20, 8, 8],
+    [760, "fill", 56, 32, 8, 8],
+    [800, "fill", 56, 44, 8, 8],
+    [840, "fill", 56, 56, 8, 8],
+    [880, "fill", 56, 68, 8, 8],
+    [920, "fill", 64, 8, 8, 8],
+    [960, "fill", 64, 20, 8, 8],
+    [1000, "fill", 64, 32, 8, 8],
+    [1040, "fill", 64, 44, 8, 8],
+    [1080, "fill", 64, 56, 8, 8],
+    [1120, "fill", 64, 68, 8, 8],
+    [1160, "fill", 72, 8, 8, 8],
+    [1200, "fill", 72, 20, 8, 8],
+    [1240, "fill", 72, 32, 8, 8],
+    [1280, "fill", 72, 44, 8, 8],
+    [1320, "fill", 72, 56, 8, 8],
+    [1360, "fill", 72, 68, 8, 8]
+  ],
+  "commit_and_bake": 1380,
+  "engine_reference": "tools/perf/fixtures/far-edited.traversal",
   "native": {
     "commands": "docs/performance-workloads.md",
     "receipt": null

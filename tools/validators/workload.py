@@ -1,10 +1,13 @@
 """Validators for camera traversal workloads and traversal receipts.
 
-Workload sources live in content/workloads/<id>.json (schema
-luminumbra.game.workload.v1). A committed traversal lives in
+Workload sources live in content/workloads/<id>.json. Schema
+luminumbra.game.workload.v1 is the legacy camera polyline (preset revision 6);
+luminumbra.game.workload.v2 names the engine workload kind and the preset
+revision, and emits traversal v1 (camera-traversal) or traversal v2 (cave, edit,
+region_crossing, save_load, menu_entry). A committed traversal lives in
 content/workloads/traversal/<id>.traversal and must equal the emitter output of
-its pinned, event-free source byte for byte. Receipts live in
-content/receipts/*.json (schema luminumbra.game.traversal-receipt.v1).
+its pinned source byte for byte. Receipts live in content/receipts/*.json
+(schema luminumbra.game.traversal-receipt.v1).
 
 Each checker reports the first rule it finds broken. Problems are returned as
 "PATH: reason" lines.
@@ -20,6 +23,7 @@ from lumlib import schema, traversal
 from lumlib.schema import SchemaError
 
 WORKLOAD_SCHEMA = "luminumbra.game.workload.v1"
+WORKLOAD_SCHEMA_V2 = "luminumbra.game.workload.v2"
 RECEIPT_SCHEMA = "luminumbra.game.traversal-receipt.v1"
 
 WORKLOAD_DIR = "content/workloads"
@@ -65,6 +69,31 @@ PIN_KEYS = frozenset(("preset_identity", "content_identity"))
 EDIT_KEYS = frozenset(("id", "tick", "kind", "x", "y", "z", "radius_m", "mode"))
 SNAPSHOT_KEYS = frozenset(("id", "tick", "kind"))
 NATIVE_KEYS = frozenset(("commands", "receipt"))
+WORKLOAD_V2_KEYS = frozenset(
+    (
+        "schema",
+        "id",
+        "workload",
+        "description",
+        "preset",
+        "preset_revision",
+        "seed",
+        "duration_seconds",
+        "tick_rate",
+        "speed_mps",
+        "pins",
+        "status",
+        "points",
+        "actions",
+        "commit_and_bake",
+        "engine_reference",
+        "native",
+    )
+)
+# The v2 source kind that emits a traversal v1 camera polyline.
+CAMERA_WORKLOAD = "camera-traversal"
+V2_WORKLOADS = (CAMERA_WORKLOAD,) + traversal.SCRIPTED_KINDS
+ENGINE_REFERENCE_RE = re.compile(r"tools/perf/fixtures/[a-z0-9][a-z0-9-]*\.traversal")
 RECEIPT_KEYS = frozenset(
     (
         "schema",
@@ -315,6 +344,9 @@ def check_workload(obj, stem: str, where: str, allow_pending: bool, release: boo
 
     ROOT is the content root; release mode needs it to resolve native.receipt.
     """
+    if isinstance(obj, dict) and obj.get("schema") == WORKLOAD_SCHEMA_V2:
+        _check_workload_v2(obj, stem, where, allow_pending, release, root)
+        return
     schema.check_schema_id(obj, WORKLOAD_SCHEMA, where)
     schema.check_keys(obj, WORKLOAD_KEYS, set(), where)
 
@@ -360,6 +392,125 @@ def check_workload(obj, stem: str, where: str, allow_pending: bool, release: boo
             raise WorkloadError(str(exc)) from None
 
 
+def _v2_point(row, index: int, scripted: bool):
+    label = "points[%d]" % index
+    if scripted:
+        if not isinstance(row, list) or len(row) != 6:
+            raise WorkloadError("%s must be [tick, x, y, z, yaw, pitch]" % label)
+        if not _is_int(row[0]):
+            raise WorkloadError("%s tick must be an integer" % label)
+        return (row[0],) + tuple(_number_text(value, label) for value in row[1:])
+    return _point_tokens(row, index)
+
+
+def _v2_action(row, index: int):
+    label = "actions[%d]" % index
+    if not isinstance(row, list) or len(row) != 6:
+        raise WorkloadError("%s must be [tick, name, x, y, z, radius]" % label)
+    if not _is_int(row[0]):
+        raise WorkloadError("%s tick must be an integer" % label)
+    if row[1] not in traversal.ACTION_NAMES:
+        raise WorkloadError("%s name must be one of %s" % (label, ", ".join(traversal.ACTION_NAMES)))
+    return (row[0], row[1]) + tuple(_number_text(value, label) for value in row[2:])
+
+
+def _traversal_of_v2(obj):
+    """Build the lumlib v1 Traversal or v2 ScriptedTraversal for a pinned v2 source."""
+    duration_text, expected_ticks = _duration(obj["duration_seconds"])
+    header = dict(
+        duration=duration_text,
+        tick_rate=traversal.REQUIRED_TICK_RATE,
+        speed=_number_text(obj["speed_mps"], "speed_mps"),
+        seed=obj["seed"],
+        preset=obj["preset"],
+        preset_revision=obj["preset_revision"],
+        preset_identity=obj["pins"]["preset_identity"],
+        content_identity=obj["pins"]["content_identity"],
+        expected_ticks=expected_ticks,
+    )
+    scripted = obj["workload"] != CAMERA_WORKLOAD
+    points = tuple(_v2_point(row, index, scripted) for index, row in enumerate(obj["points"]))
+    if not scripted:
+        return traversal.Traversal(points=points, **header)
+    actions = tuple(_v2_action(row, index) for index, row in enumerate(obj["actions"]))
+    return traversal.ScriptedTraversal(
+        workload=obj["workload"],
+        points=points,
+        actions=actions,
+        commit_and_bake=obj["commit_and_bake"],
+        **header,
+    )
+
+
+def _check_workload_v2(obj, stem: str, where: str, allow_pending: bool, release: bool, root) -> None:
+    schema.check_keys(obj, WORKLOAD_V2_KEYS, set(), where)
+    if not schema.is_kebab(obj["id"]):
+        raise WorkloadError("id must be lowercase kebab-case")
+    if obj["id"] != stem:
+        raise WorkloadError("id must equal the file stem '%s'" % stem)
+    kind = obj["workload"]
+    if kind not in V2_WORKLOADS:
+        raise WorkloadError("workload must be one of %s" % ", ".join(V2_WORKLOADS))
+    if not isinstance(obj["description"], str) or not obj["description"].strip():
+        raise WorkloadError("description must be a non-empty string")
+    if not isinstance(obj["preset"], str) or _PRESET_RE.fullmatch(obj["preset"]) is None:
+        raise WorkloadError("preset must be non-empty and use only [a-z0-9_-]")
+    revision = obj["preset_revision"]
+    if not _is_int(revision) or not traversal.MIN_PRESET_REVISION <= revision <= traversal.MAX_PRESET_REVISION:
+        raise WorkloadError(
+            "preset_revision must be an integer in [%d, %d]"
+            % (traversal.MIN_PRESET_REVISION, traversal.MAX_PRESET_REVISION)
+        )
+    seed = obj["seed"]
+    if not _is_int(seed) or not 0 <= seed <= traversal.MAX_SEED:
+        raise WorkloadError("seed must be an integer in [0, 4294967295]")
+    if not _is_int(obj["tick_rate"]) or obj["tick_rate"] != traversal.REQUIRED_TICK_RATE:
+        raise WorkloadError("tick_rate must be 30")
+    _duration(obj["duration_seconds"])
+    if Decimal(_number_text(obj["speed_mps"], "speed_mps")) <= 0:
+        raise WorkloadError("speed_mps must be greater than 0")
+    reference = obj["engine_reference"]
+    if reference is not None and (not isinstance(reference, str) or ENGINE_REFERENCE_RE.fullmatch(reference) is None):
+        raise WorkloadError("engine_reference must be null or tools/perf/fixtures/<name>.traversal")
+
+    status = obj["status"]
+    if status not in (STATUS_PINNED, STATUS_PENDING):
+        raise WorkloadError("status must be 'pinned' or 'pending-discovery'")
+    if release and status != STATUS_PINNED:
+        raise WorkloadError("release mode requires status 'pinned'")
+    if status == STATUS_PENDING and not allow_pending:
+        raise WorkloadError("status pending-discovery is not allowed in this mode")
+    _check_pins(obj["pins"], status, where)
+    _check_native(obj["native"], where, release)
+
+    if status == STATUS_PENDING:
+        for key in ("points", "actions", "commit_and_bake"):
+            if obj[key] is not None:
+                raise WorkloadError("pending-discovery workload must have %s null" % key)
+    else:
+        if not isinstance(obj["points"], list):
+            raise WorkloadError("pinned workload needs a points array")
+        if not isinstance(obj["actions"], list):
+            raise WorkloadError("pinned workload needs an actions array")
+        if kind == CAMERA_WORKLOAD and (obj["actions"] or obj["commit_and_bake"] is not None):
+            raise WorkloadError("camera-traversal workloads take no actions and no commit_and_bake")
+        if len(obj["points"]) > traversal.MAX_POINTS:
+            raise WorkloadError("points may contain at most 1024 entries")
+        if len(obj["actions"]) > traversal.MAX_ACTIONS:
+            raise WorkloadError("actions may contain at most 64 entries")
+        try:
+            built = _traversal_of_v2(obj)
+            if isinstance(built, traversal.ScriptedTraversal):
+                traversal.validate_scripted(built)
+            else:
+                traversal.validate(built)
+        except traversal.TraversalError as exc:
+            raise WorkloadError(str(exc)) from None
+
+    if release and obj["native"]["receipt"] is not None:
+        _check_release_receipt(obj["native"]["receipt"], obj["id"], root)
+
+
 def _missing_traversal_problem(obj, stem: str, where: str, root):
     """Return the problem line when a pinned, event-free source has no committed traversal.
 
@@ -400,6 +551,14 @@ def emit_text(obj, stem: str, where: str) -> str:
     if isinstance(obj, dict) and obj.get("status") == STATUS_PENDING:
         raise WorkloadError(PENDING_EMIT_REFUSAL)
     check_workload(obj, stem, where, allow_pending=False, release=False)
+    if obj.get("schema") == WORKLOAD_SCHEMA_V2:
+        built = _traversal_of_v2(obj)
+        try:
+            if isinstance(built, traversal.ScriptedTraversal):
+                return traversal.emit_scripted(built)
+            return traversal.emit(built)
+        except traversal.TraversalError as exc:
+            raise WorkloadError(str(exc)) from None
     if obj["events"]:
         raise WorkloadError(EVENTS_REFUSAL)
     try:
@@ -431,7 +590,7 @@ def _read_json(full: str, rel: str):
 def traversal_text_problems(rel: str, text: str, root: str) -> list:
     """Return problems for a committed .traversal file at posix path rel."""
     try:
-        traversal.parse(text)
+        traversal.parse_any(text)
     except traversal.TraversalError as exc:
         return ["%s: %s" % (rel, exc)]
     stem = posixpath.basename(rel)[: -len(TRAVERSAL_SUFFIX)]
@@ -574,7 +733,7 @@ def check_receipt(path, obj, ctx):
 
 
 def check_workload_source(path, obj, ctx):
-    """Validator for luminumbra.game.workload.v1 files under content/workloads/."""
+    """Validator for luminumbra.game.workload.v1 and v2 files under content/workloads/."""
     if posixpath.dirname(path) != WORKLOAD_DIR:
         return ["%s: workload sources must live in %s/" % (path, WORKLOAD_DIR)]
     stem = posixpath.basename(path)[: -len(JSON_SUFFIX)]
@@ -588,6 +747,7 @@ def check_traversal_file(path, text, ctx):
 
 SCHEMAS = {
     WORKLOAD_SCHEMA: check_workload_source,
+    WORKLOAD_SCHEMA_V2: check_workload_source,
     RECEIPT_SCHEMA: check_receipt,
 }
 
