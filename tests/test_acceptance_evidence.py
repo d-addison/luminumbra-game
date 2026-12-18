@@ -358,6 +358,13 @@ class SchemaRuleTest(_BundleTest):
         doc["schema"] = "luminumbra.game.acceptance-evidence.v4"
         self.assertProblem(doc, "future schema version")
 
+    def test_superseded_v2_schema_refused(self):
+        doc = self.bundle()
+        doc["schema"] = "luminumbra.game.acceptance-evidence.v2"
+        problems = validate_bundle(doc)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("cannot qualify acceptance", problems[0])
+
     def test_old_schema_without_recurrence_fields_is_not_defaulted(self):
         doc = self.bundle()
         doc["schema"] = "luminumbra.game.acceptance-evidence.v1"
@@ -732,6 +739,21 @@ class DefaultOffPolicyDetectorTest(_BundleTest):
         doc = self.bundle()
         del doc["startup_checks"]["no_audio_reversed_session"]
         self.assertProblem(doc, "startup_checks: missing key 'no_audio_reversed_session'")
+
+    def test_default_off_v2_evidence_is_refused_with_one_reason(self):
+        doc = _default_off_bundle()
+        doc["schema"] = "luminumbra.game.acceptance-evidence.v2"
+        for release in (False, True):
+            with self.subTest(release=release):
+                problems = validate_bundle(doc, release=release)
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn("bundle: schema luminumbra.game.acceptance-evidence.v2 records the superseded default-off audio policy", problems[0])
+                self.assertIn("record a luminumbra.game.acceptance-evidence.v3 bundle", problems[0])
+
+    def test_recorded_default_off_bundle_is_refused(self):
+        problems = validate_bundle(load_json_file(FIXTURES / "invalid-default-off-audio.json"))
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("superseded default-off audio policy", problems[0])
 
 
 class SwitchCoverageTest(_BundleTest):
@@ -2583,6 +2605,7 @@ class FixtureTest(unittest.TestCase):
         ("invalid-no-historical.json", False, "historical: needs at least 1 item(s)", False),
         ("invalid-private-extension.json", False, "private file extension '.wav'", False),
         ("invalid-old-schema.json", False, "bundle: unknown schema", False),
+        ("invalid-default-off-audio.json", False, "bundle: schema luminumbra.game.acceptance-evidence.v2 records the superseded default-off audio policy", False),
         ("invalid-missing-historical-recurrence-status.json", False, "historical[0]: missing key 'recurrence_status'", False),
         ("invalid-missing-historical-closure-sha256.json", False, "historical[0]: missing key 'closure_sha256'", False),
         ("invalid-malformed-recurrence.json", False, "historical[0].recurrence_status: must be one of", False),
@@ -2600,11 +2623,6 @@ class FixtureTest(unittest.TestCase):
         ("invalid-malformed-diagnostics.json", False, "unresolved_diagnostics[0]: must be a string", False),
         ("invalid-missing-diagnostics.json", False, "bundle: missing key 'unresolved_diagnostics'", False),
     )
-
-    AUDIO_POLICY_FIXTURES = frozenset([
-        "valid.json", "valid-closed-recurrence.json",
-        "invalid-audio-off-without-flag.json", "invalid-preview-audio.json",
-    ])
 
     def test_each_invalid_fixture_triggers_its_rule(self):
         for name, release, text, release_only in self.CASES:
@@ -2638,11 +2656,11 @@ class FixtureTest(unittest.TestCase):
                     versions = ("v4",)
                 elif name == "invalid-old-schema.json":
                     versions = ("v1",)
-                elif name in self.AUDIO_POLICY_FIXTURES:
-                    versions = ("v3",)
+                elif name == "invalid-default-off-audio.json":
+                    # The superseded default-off contract, kept to prove it is refused.
+                    versions = ("v2",)
                 else:
-                    # Still migrating from the superseded default-off v2 contract.
-                    versions = ("v2", "v3")
+                    versions = ("v3",)
                 self.assertIn(
                     doc["schema"],
                     ["luminumbra.game.acceptance-evidence." + version for version in versions],
