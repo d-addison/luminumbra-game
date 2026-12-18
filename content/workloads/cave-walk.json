@@ -1,20 +1,44 @@
 {
-  "schema": "luminumbra.game.workload.v1",
+  "schema": "luminumbra.game.workload.v2",
   "id": "cave-walk",
-  "kind": "camera-traversal",
-  "description": "Camera benchmark through a cave (render and streaming cost); it is NOT a walking simulation and does not exercise activation or persistent wildlife; the path is recorded natively from discovered cave openings.",
-  "preset": "caverns",
+  "workload": "cave",
+  "description": "Cave walk on cave_dense (preset revision 9): the camera starts at 260 m and descends through a shaft opened by tick-0 preparation digs into a gallery at y -24; a measured dig at tick 120 finishes the tunnel and commit_and_bake runs at tick 180. Camera benchmark for render and streaming cost only; it does not exercise walking, activation or wildlife. Byte-equal to the engine far-cave-dense fixture.",
+  "preset": "cave_dense",
+  "preset_revision": 9,
   "seed": 424242,
   "duration_seconds": 60,
   "tick_rate": 30,
-  "speed_mps": 4,
+  "speed_mps": 8,
   "pins": {
-    "preset_identity": "ebf1507e76482151",
-    "content_identity": null
+    "preset_identity": "dd8b34e77fc8ee3d",
+    "content_identity": "14769766832214642539"
   },
-  "status": "pending-discovery",
-  "points": null,
-  "events": [],
+  "status": "pinned",
+  "points": [
+    [0, 8, 260, 8, 0, -60],
+    [600, 8, -24, 8, 0, 0],
+    [1200, 56, -24, 8, 0, 0],
+    [1800, 56, -24, 8, 0, 0]
+  ],
+  "actions": [
+    [0, "dig", 8, 240, 8, 16],
+    [0, "dig", 8, 216, 8, 16],
+    [0, "dig", 8, 192, 8, 16],
+    [0, "dig", 8, 168, 8, 16],
+    [0, "dig", 8, 144, 8, 16],
+    [0, "dig", 8, 120, 8, 16],
+    [0, "dig", 8, 96, 8, 16],
+    [0, "dig", 8, 72, 8, 16],
+    [0, "dig", 8, 48, 8, 16],
+    [0, "dig", 8, 24, 8, 16],
+    [0, "dig", 8, 0, 8, 16],
+    [0, "dig", 8, -24, 8, 16],
+    [0, "dig", 24, -24, 8, 16],
+    [0, "dig", 40, -24, 8, 16],
+    [120, "dig", 56, -24, 8, 16]
+  ],
+  "commit_and_bake": 180,
+  "engine_reference": "tools/perf/fixtures/far-cave-dense.traversal",
   "native": {
     "commands": "docs/performance-workloads.md",
     "receipt": null

@@ -75,7 +75,7 @@ class NegativeParseTests(unittest.TestCase):
         self.assertRejects(_with_line(2, "tick_rate 60"), "tick_rate must be 30")
 
     def test_revision_5(self):
-        self.assertRejects(_with_line(6, "preset_revision 5"), "preset_revision must be 6")
+        self.assertRejects(_with_line(6, "preset_revision 5"), "preset_revision must be in [6, 9]")
 
     def test_identity_too_short(self):
         self.assertRejects(_with_line(7, "preset_identity 026f24207a8ffc7"), "preset_identity")
