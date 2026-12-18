@@ -51,6 +51,9 @@ runtime review. Its proposed API manifest is not evidence that every binding exi
 Script or content changes may require a controlled session restart; live reload
 must have an explicit state and compatibility contract before it is advertised.
 
+[Engine-hosted content inventory](engine-hosted-content.md) lists the authored
+content that still lives in the engine tree, who owns it and what blocks each move.
+
 ## Acceptance
 
 - Engine-only graphical and headless hosts build/run with game code/content absent.
