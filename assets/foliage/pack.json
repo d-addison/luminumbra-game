@@ -1,0 +1,23 @@
+{
+  "schema": "luminumbra.game.release-pack.v1",
+  "pack": "foliage-profiles",
+  "type": "tuning",
+  "version": "1.0.0",
+  "tag": "foliage-profiles-v1.0.0",
+  "archive": "foliage-profiles-v1.0.0.tar.gz",
+  "install_dir": "game-assets/foliage/1.0.0",
+  "manifest": "assets/foliage/runtime-manifest.json",
+  "members": [
+    {
+      "from": "content/foliage/",
+      "to": "data/common/foliage/"
+    }
+  ],
+  "compatibility": {
+    "asset_manifest": "luminumbra.game.asset-packs.v1",
+    "engine_min": "0.3.3",
+    "formats": [
+      "luminumbra.foliage_scatter.v1"
+    ]
+  }
+}

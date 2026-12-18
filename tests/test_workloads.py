@@ -26,6 +26,12 @@ _WORKLOAD_PATH = "content/workloads/surface-flight.json"
 _TRAVERSAL_PATH = "content/workloads/traversal/surface-flight.traversal"
 _RECEIPT_PATH = "content/receipts/receipt-01.json"
 _CAVERNS_PATH = _FIXTURES / "engine-caverns-preset-rev6.json"
+# Committed workload sources (workload.v2) emit these engine fixtures byte for byte.
+_COMMITTED_FIXTURES = {
+    "surface-flight": "engine-surface-flight-rev9.traversal",
+    "cave-walk": "engine-far-cave-dense.traversal",
+    "edited-world-tour": "engine-far-edited.traversal",
+}
 
 
 def _surface_flight():
@@ -151,10 +157,9 @@ class CommittedWorkloadTests(unittest.TestCase):
     def test_committed_content_validates_with_allow_pending(self):
         self.assertEqual(validate_content.validate_tree(str(_REPO), allow_pending=True, release=False), [])
 
-    def test_committed_pending_workloads_are_refused_without_flag(self):
+    def test_committed_workloads_are_pinned(self):
         problems = validate_content.validate_tree(str(_REPO), allow_pending=False, release=False)
-        self.assertTrue(any("cave-walk.json" in p and "pending-discovery" in p for p in problems))
-        self.assertTrue(any("edited-world-tour.json" in p for p in problems))
+        self.assertEqual([p for p in problems if p.startswith("content/workloads/")], [])
 
     def test_check_passes_on_repo_root(self):
         code, out, _ = _run("check", "--root", str(_REPO))
@@ -164,10 +169,18 @@ class CommittedWorkloadTests(unittest.TestCase):
     def test_surface_flight_base_is_valid(self):
         self.assertEqual(_problems(_surface_flight()), [])
 
-    def test_emit_surface_flight_matches_fixture(self):
-        code, out, err = _run("emit", str(_REPO / "content" / "workloads" / "surface-flight.json"))
-        self.assertEqual(code, 0, err)
-        self.assertEqual(out.encode("utf-8"), _FIXTURE_BYTES)
+    def test_emit_committed_workloads_match_engine_fixtures(self):
+        for stem, fixture in _COMMITTED_FIXTURES.items():
+            with self.subTest(stem=stem):
+                code, out, err = _run("emit", str(_REPO / "content" / "workloads" / (stem + ".json")))
+                self.assertEqual(code, 0, err)
+                self.assertEqual(out.encode("utf-8"), (_FIXTURES / fixture).read_bytes())
+
+    def test_committed_traversals_equal_engine_fixtures(self):
+        for stem, fixture in _COMMITTED_FIXTURES.items():
+            with self.subTest(stem=stem):
+                committed = _REPO / "content" / "workloads" / "traversal" / (stem + ".traversal")
+                self.assertEqual(committed.read_bytes(), (_FIXTURES / fixture).read_bytes())
 
     def test_emit_output_file_matches_fixture_bytes(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -176,12 +189,12 @@ class CommittedWorkloadTests(unittest.TestCase):
                 "emit", str(_REPO / "content" / "workloads" / "surface-flight.json"), "-o", str(target)
             )
             self.assertEqual(code, 0, err)
-            self.assertEqual(target.read_bytes(), _FIXTURE_BYTES)
+            self.assertEqual(target.read_bytes(), (_FIXTURES / _COMMITTED_FIXTURES["surface-flight"]).read_bytes())
 
     def test_pending_cave_walk_is_valid_with_allow_pending(self):
         self.assertEqual(_problems(_pending(), stem="cave-walk", allow_pending=True), [])
 
-    def test_identity_prints_cave_walk_pin(self):
+    def test_identity_prints_legacy_caverns_pin(self):
         code, out, err = _run("identity", str(_CAVERNS_PATH))
         self.assertEqual(code, 0, err)
         self.assertEqual(out.strip(), "ebf1507e76482151")
@@ -199,7 +212,7 @@ class WorkloadSourceTests(unittest.TestCase):
 
     def test_future_schema_is_refused(self):
         obj = _surface_flight()
-        obj["schema"] = "luminumbra.game.workload.v2"
+        obj["schema"] = "luminumbra.game.workload.v3"
         with self.assertRaises(SchemaError) as ctx:
             workload.check_workload(obj, "surface-flight", _WORKLOAD_PATH, False, False)
         self.assertIn("future schema version", str(ctx.exception))

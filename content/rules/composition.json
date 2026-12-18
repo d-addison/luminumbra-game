@@ -1,0 +1,132 @@
+{
+  "schema": "luminumbra.game.rules-composition.v1",
+  "status": "pending-engine-seam",
+  "blocked_by": [
+    "d-addison/luminumbra#106",
+    "d-addison/luminumbra#105",
+    "d-addison/luminumbra#79"
+  ],
+  "mirrors": {
+    "engine_revision": "c5285042e1b5ee30417a412a2f91ff4a32f1c363",
+    "sources": [
+      "src/luminumbra_common/core/ConfigSchema.json",
+      "src/luminumbra_common/core/SystemConfig.h",
+      "data/common/systems.json",
+      "src/luminumbra_common/mods/ModManifest.h",
+      "src/luminumbra_common/scripting/SimScriptHost.h"
+    ]
+  },
+  "package": {
+    "id": "luminumbra.game",
+    "version": "0.1.0-dev",
+    "tier": "sim_data"
+  },
+  "systems": {
+    "sim": {
+      "plant_growth": {
+        "enabled": true
+      },
+      "erosion": {
+        "enabled": true
+      },
+      "ecology": {
+        "enabled": true
+      },
+      "wildlife_foliage": {
+        "enabled": true
+      },
+      "thirst": {
+        "enabled": true
+      },
+      "scavenging": {
+        "enabled": true
+      },
+      "reproduction": {
+        "enabled": true
+      },
+      "foraging": {
+        "enabled": true
+      },
+      "hydrology_weather": {
+        "enabled": true
+      },
+      "weather_events": {
+        "enabled": true
+      },
+      "aether_state": {
+        "enabled": true
+      },
+      "water_high_res": {
+        "enabled": true
+      },
+      "active_regions": {
+        "enabled": true
+      }
+    },
+    "render": {
+      "moonlight": {
+        "enabled": true
+      },
+      "tree_wind": {
+        "enabled": true
+      },
+      "plant_procgen": {
+        "enabled": true
+      },
+      "taau": {
+        "enabled": true
+      },
+      "sky_lut_gpu": {
+        "enabled": true
+      },
+      "circadian": {
+        "enabled": true
+      },
+      "creature_spawn": {
+        "enabled": true
+      },
+      "foraging_colony": {
+        "enabled": true
+      },
+      "live_weather": {
+        "enabled": true
+      },
+      "aether_tap": {
+        "enabled": true
+      },
+      "snow_cover": {
+        "enabled": true
+      },
+      "far_world_ladder": {
+        "enabled": true
+      }
+    }
+  },
+  "content_modules": [
+    {
+      "path": "content/diagnostics/diagnostics.json",
+      "schema": "luminumbra.game.diagnostics.v1",
+      "residency": "render"
+    },
+    {
+      "path": "content/items/items.json",
+      "schema": "luminumbra.game.items.v1",
+      "residency": "sim"
+    },
+    {
+      "path": "content/sim/distant_policy.json",
+      "schema": "luminumbra.distant_policy.v1",
+      "residency": "sim"
+    },
+    {
+      "path": "content/sim/region_population.json",
+      "schema": "luminumbra.game.region-population.v1",
+      "residency": "sim"
+    },
+    {
+      "path": "content/ui/screens.json",
+      "schema": "luminumbra.game.ui-screens.v1",
+      "residency": "render"
+    }
+  ]
+}

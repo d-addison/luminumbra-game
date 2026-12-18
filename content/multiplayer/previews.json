@@ -1,0 +1,89 @@
+{
+  "schema": "luminumbra.game.mp-previews.v1",
+  "status": "pending-engine",
+  "blocked_by": [
+    "d-addison/luminumbra#85",
+    "d-addison/luminumbra#2233"
+  ],
+  "previews": [
+    {
+      "id": "p1-visible-avatar",
+      "slice": "avatar",
+      "flows": ["host", "join-first-time"],
+      "appearance": true,
+      "browser": false,
+      "bot_scenarios": [],
+      "session_models": ["authoritative"],
+      "blocked_by": ["d-addison/luminumbra#84", "d-addison/luminumbra#2391"]
+    },
+    {
+      "id": "p2-two-clients",
+      "slice": "admission",
+      "flows": ["host", "join-first-time"],
+      "appearance": true,
+      "browser": false,
+      "bot_scenarios": [],
+      "session_models": ["authoritative"],
+      "blocked_by": ["d-addison/luminumbra#81", "d-addison/luminumbra#2232"]
+    },
+    {
+      "id": "p3-checkpoint-rejoin",
+      "slice": "rejoin",
+      "flows": ["host", "join-first-time", "reconnect-returning"],
+      "appearance": true,
+      "browser": false,
+      "bot_scenarios": [],
+      "session_models": ["authoritative", "lockstep"],
+      "blocked_by": ["d-addison/luminumbra#80", "d-addison/luminumbra#82"]
+    },
+    {
+      "id": "p4-discovery-browser",
+      "slice": "browser",
+      "flows": ["host", "join-first-time", "reconnect-returning"],
+      "appearance": true,
+      "browser": true,
+      "bot_scenarios": [],
+      "session_models": ["authoritative", "lockstep"],
+      "blocked_by": ["d-addison/luminumbra#83"]
+    },
+    {
+      "id": "p5-bots",
+      "slice": "bots",
+      "flows": ["host", "join-first-time", "reconnect-returning"],
+      "appearance": true,
+      "browser": true,
+      "bot_scenarios": ["lockstep-bot-peer", "mixed-edits", "pair-wander"],
+      "session_models": ["authoritative", "lockstep"],
+      "blocked_by": ["d-addison/luminumbra#85", "d-addison/luminumbra-game#15"]
+    }
+  ],
+  "evidence": [
+    "count-report",
+    "engine-revision",
+    "fault-report",
+    "game-revision",
+    "launch-instructions",
+    "native-captures",
+    "process-logs",
+    "state-hashes"
+  ],
+  "faults": [
+    {"id": "client-kill", "kind": "client-kill", "session_models": ["authoritative", "lockstep"], "expect": "host-continues"},
+    {"id": "content-mismatch", "kind": "incompatible-content", "session_models": ["authoritative", "lockstep"], "expect": "refusal:content-mismatch"},
+    {"id": "directory-down", "kind": "directory-down", "session_models": ["authoritative", "lockstep"], "expect": "lan-direct-usable"},
+    {"id": "history-expired", "kind": "expired-history", "session_models": ["authoritative", "lockstep"], "expect": "rejoin-from-checkpoint"},
+    {"id": "interrupted-transfer", "kind": "interrupted-transfer", "session_models": ["authoritative", "lockstep"], "expect": "clean-refusal"},
+    {"id": "loss-reorder-heavy", "kind": "network-conditions", "session_models": ["authoritative", "lockstep"], "latency_ticks": 5, "jitter_ticks": 2, "drop_one_in": 10, "expect": "converge"},
+    {"id": "loss-reorder-mild", "kind": "network-conditions", "session_models": ["authoritative", "lockstep"], "latency_ticks": 2, "jitter_ticks": 1, "drop_one_in": 20, "expect": "converge"},
+    {"id": "protocol-mismatch", "kind": "incompatible-protocol", "session_models": ["authoritative", "lockstep"], "expect": "refusal:protocol-mismatch"},
+    {"id": "server-full", "kind": "capacity", "session_models": ["authoritative", "lockstep"], "expect": "refusal:full"},
+    {"id": "server-kill", "kind": "server-kill", "session_models": ["authoritative", "lockstep"], "expect": "clients-report-disconnected"},
+    {"id": "wrong-credential", "kind": "wrong-credential", "session_models": ["authoritative", "lockstep"], "expect": "refusal:unknown-identity"}
+  ],
+  "load": [
+    {"id": "eight-humans", "session_model": "authoritative", "seed": 17, "humans": 8, "bots": 0, "concurrent_joins": 4, "reconnect_cycles": 2, "ticks": 3600},
+    {"id": "humans-and-bots", "session_model": "authoritative", "seed": 41, "humans": 2, "bots": 14, "concurrent_joins": 8, "reconnect_cycles": 3, "ticks": 3600},
+    {"id": "lockstep-pair", "session_model": "lockstep", "seed": 97, "humans": 1, "bots": 1, "concurrent_joins": 2, "reconnect_cycles": 2, "ticks": 3600}
+  ],
+  "load_report": ["accepted", "attempted", "duplicates", "peak-bots", "peak-humans", "reconnects", "refused"]
+}
