@@ -71,5 +71,8 @@ terrain-quality assertions and other default-off policies. No obsolete
 world migration or legacy loading is introduced. A necessary format change requires
 separate explanation and review, not altered expectations hidden in extraction.
 
+The [extraction plan](extraction-plan.md) maps current engine modules to their
+targets and names the engine seams each move needs.
+
 See the [coordinated roadmap](roadmap.md) for dependencies, ownership, acceptance
 issues and provisional release allocations.
