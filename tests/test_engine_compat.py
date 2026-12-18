@@ -201,7 +201,7 @@ class CaptureToolTests(unittest.TestCase):
                 for k in ec.SIM_KEYS]
         schema.write_text(json.dumps({"keys": keys, "params": []}))
         self.server = base / "fake_server"
-        self.server.write_text("#!%s -I\n%s" % (sys.executable, FAKE_SERVER))
+        self.server.write_text("#!%s -I\n%s" % (sys.executable, FAKE_SERVER), encoding="utf-8", newline="\n")
         self.server.chmod(self.server.stat().st_mode | stat.S_IXUSR)
         self.out = base / "repo" / ec.FIXTURE_DIR
         self.base = base
