@@ -64,16 +64,16 @@ class Fixture:
     def put_engine(self, rel, text):
         path = self.engine / rel
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
+        path.write_bytes(text.encode("utf-8"))
 
     def put_game(self, rel, text):
         path = self.game / rel
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
+        path.write_bytes(text.encode("utf-8"))
 
     def write(self, families):
         text = json.dumps(record(families), indent=2) + "\n"
-        (self.game / RECORD_PATH).write_text(text, encoding="utf-8")
+        (self.game / RECORD_PATH).write_bytes(text.encode("utf-8"))
 
     def check(self, update=False):
         return checker.check(str(self.game), str(self.engine), update)
@@ -84,7 +84,7 @@ class Fixture:
         problems, updated = self.check(update=True)
         if problems:
             raise AssertionError(problems)
-        (self.game / RECORD_PATH).write_text(json.dumps(updated, indent=2) + "\n", encoding="utf-8")
+        (self.game / RECORD_PATH).write_bytes((json.dumps(updated, indent=2) + "\n").encode("utf-8"))
         return updated
 
 
