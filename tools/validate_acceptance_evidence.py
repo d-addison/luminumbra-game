@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate an acceptance evidence bundle (luminumbra.game.acceptance-evidence.v2).
+"""Validate an acceptance evidence bundle (luminumbra.game.acceptance-evidence.v3).
 
 Usage:
   python3 -I -B tools/validate_acceptance_evidence.py BUNDLE.json --structure-only
@@ -9,7 +9,7 @@ Usage:
 Exactly one of --structure-only or --artifact-root DIR is required. --structure-only
 checks the bundle without the artifact store and says so on its last line.
 --artifact-root DIR also recomputes every hash the bundle names against
-DIR/sha256/<hex> and checks that each audio-off journal contains the marker the
+DIR/sha256/<hex> and checks that each null-audio journal contains the marker the
 operator supplies with --audio-off-marker TEXT. The marker is required with
 --artifact-root and refused with --structure-only. --release adds the release
 gate (open defects, open blocking limitations, open candidate hang recurrences,

@@ -30,23 +30,37 @@ the historical terrain/workload baseline documented in `content-layout.md`.
 | `content/sim/distant_policy.json` | `data/common/sim/distant_policy.json` | `luminumbra.distant_policy.v1` |
 | `content/sim/region_population.json` | `data/common/sim/region_population.json` | `luminumbra.game.region-population.v1` |
 
-Policy root keys are exactly `schema`, `creature_species`, `plant_species`.
-Species collections are objects keyed by exact names from the pinned inventory,
-including underscores. Omission of a species selects a consumer fallback; a
-present block requires every field. The shipping policy is empty. Validators and
-export refuse nonempty shipping overrides until DS publishes reviewed units,
-rounding, saturation, eligibility, promotion behavior and fallback values.
-Nonempty test examples live only in `tests/fixtures/simulation/` and are not tuning.
+Policy root keys mirror the engine `DistantPolicy` v1 reader on devel:
+`schema`, `creature_species` and `population` are required, `plant_species` is
+optional, and nothing else is allowed. Species collections are objects keyed by
+exact names from the pinned inventory, including underscores; a present block
+requires every field. An authored `creature_species` table is an **allowlist**:
+the engine admits only the listed species, so an authored empty table admits no
+distant creatures at all. Only an absent document selects the engine's compiled
+defaults (every species, every cap 16,384). The shipping policy is therefore
+*unauthored*: empty tables plus the compiled-default caps. Validators accept it,
+and the exporter validates it and then omits it from the bundle, so the engine
+falls back to its compiled defaults. Validators and export refuse any other
+shipping policy (species rows, plant rows or non-default caps) until DS publishes
+reviewed units, rounding, saturation, eligibility, promotion behaviour and
+fallback values. Nonempty test examples live only in `tests/fixtures/simulation/`
+and are not tuning.
 
 | Block | Required integer field | Inclusive range |
 |---|---|---|
-| Creature | `coarse_need_rate_ppm` | 0..4294967295 |
-| Creature | `coarse_travel_m_per_cadence` | 0..4294967295 |
+| Creature | `coarse_need_rate_ppm` | 0..1000000 |
+| Creature | `coarse_travel_m_per_cadence` | 0..512 |
 | Creature | `promote_distance_m` | 0..65535 |
 | Creature | `lifespan_cadences` | 0..4294967295 |
 | Creature | `reproduce_cadences` | 0..4294967295 |
 | Plant | `max_cadence_shift` | 1..8 |
 | Plant | `resume_cap_ticks` | 0..36000 |
+| Population | `max_creatures` | 1..16384 |
+| Population | `max_per_species` | 1..`max_creatures` |
+| Population | `max_per_region` | 1..`max_creatures` |
+
+The policy without `population` (the pre-parity shape) is refused: the engine
+reader would reject it as `Invalid distant policy` and fail the preset load.
 
 Population root keys are exactly `schema`, `rules`; each rule requires exactly
 `id`, `species`, `biomes`, `count`, `max_attempts`. IDs are unique lowercase
@@ -131,12 +145,12 @@ h1-candidate/
   bundle/
     export-receipt.json
     runtime/
-      data/common/sim/distant_policy.json
       data/common/sim/region_population.json
       data/common/items/items.json
 ```
 
-Only `bundle/runtime/` is a runtime copy root. Inventory, receipt, identity
+The unauthored shipping policy is not in the bundle (see above). Only
+`bundle/runtime/` is a runtime copy root. Inventory, receipt, identity
 sidecars and acceptance evidence are excluded from it. Engine copies are a later,
 separate reviewed operation. Each receipt row records source/destination path,
 byte count, raw SHA-256 and semantic identity; the receipt also records independent
@@ -166,8 +180,35 @@ exclusive-reservation contract; rollback never recursively deletes the output.
 | `resume_cap_ticks: true` or population `count: true` | Integer refusal |
 | Unknown biome or plant/item population species | Reference refusal before publication |
 | Nonempty valid policy fixture copied into shipping path | Empty-policy shipping boundary refusal |
+| Shipping policy without `population` | Missing-key refusal (the engine would refuse the preset) |
+| Shipping policy with non-default `population` caps | Empty-policy shipping boundary refusal |
 | Existing output directory/file/symlink | Refusal; existing bytes unchanged |
 | Item names `costarring` and `liquid` (H2) | Both FNV32 1582148253; the H2 validator/export extension refuses this collision |
+
+## Engine seams and open work (game issue #31)
+
+Checked against engine devel on 2026-12-18:
+
+- **Activation.** `sim.active_regions` is already on by default in the engine,
+  so the game ships no activation override. Region activation, Active versus
+  Coarse stepping and the five distance tiers follow the engine
+  `docs/active-regions.md` and `docs/distant-world.md` contracts.
+- **Rates.** The policy fields above are the only rate seam. Coarse travel is
+  quantised per cadence; Active regions step every tick, so 1 m per step at
+  30 ticks/s is 30 m/s. Choosing real values (need, travel, promotion distance,
+  lifespan, reproduction, plant cadence shift and resume cap) is an owner
+  decision, and so is delivering any policy at all: an authored policy appends
+  `:distant-v1:<identity>` to the preset content hash, so it changes world
+  content identity.
+- **Region populator.** `content/sim/region_population.json` is validated and
+  exported, but nothing in the engine consumes it yet. The `RegionPopulator`,
+  promotion and demotion are engine issue #137 slice D, which is not built.
+  Runtime consumption, packaged population, restart and Frozen behaviour stay
+  `BLOCKED` on that slice and then `NEEDS-NATIVE-RUN`.
+- **Inventory refresh.** The pinned inventory predates engine devel: plants are
+  now annual or perennial and the atlas biome table adds badlands, highlands,
+  woodland and strand. Refresh the pin (see "Inventory and identities") before
+  authoring population rules for those biomes or plant rates.
 
 ## CI coverage and later runtime checks
 

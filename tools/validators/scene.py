@@ -1,7 +1,7 @@
 """Validators for distant-world presets, the scene set, and scene receipts.
 
-Presets are engine-format files in content/presets/<name>.json (schema_rev 7,
-no added keys). Each preset has a sidecar content/presets/<name>.identity.json
+Presets are engine-format files in content/presets/<name>.json (schema_rev 9,
+the engine devel preset revision, no added keys). Each preset has a sidecar content/presets/<name>.identity.json
 (luminumbra.game.preset-identity.v1) that holds the sha256 of the preset bytes
 and the preset identity token. The presets glob owns every file in
 content/presets/, sidecars included.
@@ -29,7 +29,7 @@ import stat
 from dataclasses import replace
 from decimal import Decimal
 
-from lumlib import identity, schema
+from lumlib import identity, schema, stations
 from lumlib.schema import SchemaError
 
 _WINDOWS_METADATA = os.name == "nt"
@@ -37,7 +37,7 @@ _WINDOWS_METADATA = os.name == "nt"
 PRESET_DIR = "content/presets"
 JSON_SUFFIX = ".json"
 IDENTITY_SUFFIX = ".identity.json"
-PRESET_REV = 7
+PRESET_REV = 9
 IDENTITY_SCHEMA = "luminumbra.game.preset-identity.v1"
 IDENTITY_KEYS = frozenset(("schema", "preset", "file_sha256", "preset_identity"))
 ENGINE_PRESETS = frozenset(("default", "caverns", "mountains", "archipelago"))
@@ -73,6 +73,8 @@ PRESET_SHAPE = {
         "lacunarity": _NUMBER,
         "height_offset": _NUMBER,
         "island_mask_enabled": _BOOL,
+        "island_mask_frequency": _NUMBER,
+        "surface_sampling_revision": _INTEGER,
         "shaping": {
             "continentalness_frequency": _NUMBER,
             "erosion_frequency": _NUMBER,
@@ -149,6 +151,8 @@ CAVE_DENSE_KEYS = {
             "height_offset",
             "shaping",
             "island_mask_enabled",
+            "island_mask_frequency",
+            "surface_sampling_revision",
             "hydro",
         )
     ),
@@ -869,6 +873,12 @@ def _check_row(where, row, keys, row_id, preset, ctx):
         _fail(where, "intent must be a non-empty string")
     _check_status(where, row["status"], ctx)
     _check_pose(where, row["pose"], row["status"])
+    if row["pose"] is not None:
+        # A discovered pose must also be one the engine station manifest reader accepts.
+        try:
+            stations.check_pose(row["pose"], stations.ROW_KINDS.get(row_id), "pose")
+        except stations.StationError as exc:
+            _fail(where, str(exc))
     _check_qualification(where, row["qualification"])
     _check_dispositions(where, row["dispositions"])
     if row["status"] == STATUS_PENDING:

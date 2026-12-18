@@ -7,6 +7,9 @@ The initial repository supplies independently versioned, verified game asset pac
 See the [coordinated roadmap](docs/roadmap.md) for populated milestones, current
 verification and release status, and the [accepted engine/game boundary](docs/engine-game-boundary.md)
 for reusable modules and script/component/data authoring without rebuilding engine C++.
+[Standalone launchers](docs/standalone-launchers.md) describes the headless server
+skeleton built against a pinned, installed engine SDK, and the engine pieces still
+missing for a real client and server.
 
 [H1 simulation authoring](docs/simulation-authoring.md) supplies empty coarse-policy
 overrides, bounded creature population rules, a pinned public species/biome inventory

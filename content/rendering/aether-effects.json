@@ -1,0 +1,158 @@
+{
+  "schema": "luminumbra.game.aether-effects.v1",
+  "status": "proposed",
+  "approvals": {
+    "accessibility": null,
+    "art": null,
+    "budgets": null,
+    "field-mapping": null
+  },
+  "blockers": [
+    "d-addison/luminumbra#103",
+    "d-addison/luminumbra#2474",
+    "d-addison/luminumbra#2475",
+    "d-addison/luminumbra-game#27"
+  ],
+  "engine_contract": {
+    "engine_ref": "c5285042e1b5ee30417a412a2f91ff4a32f1c363",
+    "sources": [
+      "data/common/particles/ambient_motes.json",
+      "res/shaders/lighting_pass.frag",
+      "src/luminumbra_client/rendering/RenderPipeline.h",
+      "src/luminumbra_client/rendering/passes/ParticlePass.h"
+    ],
+    "particle_limits": {
+      "curve_points": 5,
+      "max_emitters": 256,
+      "max_instances": 65536,
+      "max_streak_aspect": 16
+    },
+    "ambient_instances_per_biome": 4096
+  },
+  "game_share": {
+    "emitters": 64,
+    "instances": 4096
+  },
+  "field": {
+    "channels": [
+      {"id": "energy", "range": [0, 1], "meaning": "aether concentration"},
+      {"id": "polarity", "range": [-1, 1], "meaning": "Lumin to Umbra balance"}
+    ],
+    "derived": [
+      {"id": "flow", "from": "energy", "meaning": "direction and strength of the concentration gradient"}
+    ]
+  },
+  "adapters": [
+    {
+      "id": "engine-material-modulation",
+      "state": "legacy-engine-named",
+      "engine_api": "RenderPipeline::set_aether_material_modulation",
+      "blockers": ["d-addison/luminumbra#103"]
+    },
+    {
+      "id": "engine-particle-emitter",
+      "state": "available",
+      "engine_api": "luminumbra.particle_emitter.v1",
+      "blockers": []
+    },
+    {
+      "id": "engine-surface-glow-tap",
+      "state": "legacy-engine-named",
+      "engine_api": "RenderPipeline::update_aether_field_dual",
+      "blockers": ["d-addison/luminumbra#103"]
+    },
+    {
+      "id": "field-to-render",
+      "state": "pending-engine",
+      "engine_api": null,
+      "blockers": ["d-addison/luminumbra#103", "d-addison/luminumbra#2474", "d-addison/luminumbra#2475"]
+    }
+  ],
+  "effects": [
+    {
+      "id": "aether-crystals",
+      "kind": "material-emissive",
+      "adapter": "field-to-render",
+      "interim_adapter": "engine-material-modulation",
+      "mapping": {"energy": "emissive-gain", "flow": null, "polarity": "hue"},
+      "response_curve": [0, 0.1, 0.3, 0.6, 1],
+      "surface_scope": "emissive-materials-only",
+      "materials": ["LuminCrystal"],
+      "max_emissive_gain": 1,
+      "colour_rgb": [0.45, 0.4, 0.95],
+      "pulse_hz": 0.25,
+      "budget": {"emitters": 0, "instances": 0},
+      "reduced_motion": {"motion_scale": 0, "pulse_hz": 0, "streak_aspect": 1}
+    },
+    {
+      "id": "aether-currents",
+      "kind": "particles",
+      "adapter": "field-to-render",
+      "interim_adapter": "engine-particle-emitter",
+      "mapping": {"energy": "density", "flow": "streak", "polarity": "hue"},
+      "response_curve": [0, 0.05, 0.25, 0.6, 1],
+      "blend": "additive",
+      "max_streak_aspect": 6,
+      "colour_rgb": [0.5, 0.42, 0.92],
+      "alpha_max": 0.3,
+      "pulse_hz": 0,
+      "budget": {"emitters": 24, "instances": 1536},
+      "reduced_motion": {"motion_scale": 0.25, "pulse_hz": 0, "streak_aspect": 1}
+    },
+    {
+      "id": "aether-motes",
+      "kind": "particles",
+      "adapter": "field-to-render",
+      "interim_adapter": "engine-particle-emitter",
+      "mapping": {"energy": "density", "flow": "drift", "polarity": "hue"},
+      "response_curve": [0, 0.1, 0.35, 0.7, 1],
+      "blend": "additive",
+      "max_streak_aspect": 1,
+      "colour_rgb": [0.55, 0.48, 0.95],
+      "alpha_max": 0.35,
+      "pulse_hz": 0.5,
+      "budget": {"emitters": 16, "instances": 2048},
+      "reduced_motion": {"motion_scale": 0.25, "pulse_hz": 0, "streak_aspect": 1}
+    }
+  ],
+  "accessibility": {
+    "max_pulse_hz": 3,
+    "intensity_setting": true,
+    "reduced_motion_setting": true,
+    "non_emissive_colour": "unchanged"
+  },
+  "authority": {
+    "presentation_only": true,
+    "feeds_hash": false
+  },
+  "costs": null,
+  "scenes": [
+    {
+      "id": "cave-concentration-ramp",
+      "source": {"kind": "game-workload", "ref": "content/workloads/cave-walk.json"},
+      "field_states": ["high", "low", "off"],
+      "captures": ["after-image", "before-image", "hash-on-off", "temporal"],
+      "status": "pending-engine",
+      "blockers": ["d-addison/luminumbra#103", "d-addison/luminumbra#2475"],
+      "evidence": null
+    },
+    {
+      "id": "emitter-determinism",
+      "source": {"kind": "engine-scenario", "ref": "particle_emitter_determinism_smoke"},
+      "field_states": ["high", "off"],
+      "captures": ["after-image", "before-image", "hash-on-off", "temporal"],
+      "status": "pending-engine",
+      "blockers": ["d-addison/luminumbra#2474", "d-addison/luminumbra#2475"],
+      "evidence": null
+    },
+    {
+      "id": "surface-crystal-field",
+      "source": {"kind": "game-workload", "ref": "content/workloads/surface-flight.json"},
+      "field_states": ["high", "low", "off"],
+      "captures": ["after-image", "before-image", "hash-on-off", "temporal"],
+      "status": "pending-engine",
+      "blockers": ["d-addison/luminumbra#103", "d-addison/luminumbra#2475", "d-addison/luminumbra-game#27"],
+      "evidence": null
+    }
+  ]
+}

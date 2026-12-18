@@ -64,7 +64,7 @@ must have an explicit state and compatibility contract before it is advertised.
 - CI enforces target/header/schema/content dependency direction; registered UI,
   commands, inspectors and render/audio adapters have safe lifetimes and authority.
 
-Preset exports use revision 7, including the engine's enabled terrain defaults;
+Preset exports use revision 9, including the engine's enabled terrain defaults;
 frozen traversal workloads preserve revision 6 and their historical pins.
 Preserve LMR1 v2, FSD2 payload v3, canonical in-memory serialization,
 terrain-quality assertions and other default-off policies. No obsolete

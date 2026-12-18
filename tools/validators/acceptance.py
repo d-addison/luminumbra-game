@@ -1,4 +1,11 @@
-"""Acceptance evidence bundle: schema luminumbra.game.acceptance-evidence.v2.
+"""Acceptance evidence bundle: schema luminumbra.game.acceptance-evidence.v3.
+
+v3 follows the engine's amended audio policy: ordinary client startup has audio
+on (audio_mode device), --no-audio selects the null backend (audio_mode null) and
+wins over --enable-audio in either order, and the preview launcher passes
+--no-audio. v2 encoded the superseded default-off policy, in which ordinary
+startup selected null audio. During the fixture migration v2 bundles keep their
+original rules; they are refused once every fixture is v3.
 
 validate_bundle checks a parsed bundle: structure, cross-field rules, and a
 whole-document scan for private material. Session array order establishes the
@@ -7,13 +14,13 @@ Distinct session artifact roles must have distinct digests. With release=True it
 open defects, open blocking limitations, open candidate hang recurrences, and
 every nonempty unresolved diagnostics list. artifact_hashes lists the hashes a
 bundle names, and verify_artifacts reads the content-addressed store
-DIR/sha256/<hex>, recomputes every hash, and checks that audio-off session
+DIR/sha256/<hex>, recomputes every hash, and checks that null-audio session
 journals contain the audio-off marker the operator supplies, that each session
-command agrees with its declared no_audio_flag, that no null-audio session
-enables audio, that the no-audio precedence command carries both --enable-audio
-and --no-audio, and that the null-audio startup command carries neither. Commands
-are parsed with shlex (posix) into argv, and a flag counts only when an argument
-equals it exactly; command artifacts are capped at 64 KiB.
+command agrees with its declared no_audio_flag, that the ordinary startup command
+carries no audio flag, and that the two no-audio startup commands carry both
+--enable-audio and --no-audio, one in each order. Commands are parsed with shlex
+(posix) into argv, and a flag counts only when an argument equals it exactly;
+command artifacts are capped at 64 KiB.
 
 The bundle stores hashes and counts only; the store holds the artifacts. The
 checks establish consistency and artifact integrity, not native authenticity
@@ -38,14 +45,18 @@ from lumlib.diagnostics import CONTROL, printable
 from lumlib.schema import SchemaError, check_keys, check_schema_id, is_kebab
 from validate_public_tree import ABSOLUTE_PATH_PATTERNS
 
-SCHEMA_ID = "luminumbra.game.acceptance-evidence.v2"
+SCHEMA_ID = "luminumbra.game.acceptance-evidence.v3"
+# Superseded default-off audio policy; accepted with its original rules only while
+# the fixtures migrate to v3.
+LEGACY_SCHEMA_ID = "luminumbra.game.acceptance-evidence.v2"
 HANG_EXIT_CODE = 0xCFFFFFFF
 MIN_SCENES = 6
 MIN_SWITCH_SESSIONS = 2
 MAX_NOTE_LENGTH = 200
 SESSION_KINDS = ("create", "edit", "save", "restart", "load", "switch", "refusal", "preview")
 SAVE_FLOW_KINDS = ("create", "edit", "save", "restart", "load")
-AUDIO_MODES = ("null", "off")
+AUDIO_MODES = ("device", "null")
+LEGACY_AUDIO_MODES = ("null", "off")
 DISPOSITIONS = ("accepted", "fixed", "open", "waived")
 LIMITATION_STATUSES = ("open", "closed")
 HISTORICAL_KIND = "application-hang"
@@ -80,7 +91,17 @@ SESSION_KEYS = frozenset(
     ]
 )
 REFUSAL_KEYS = frozenset(["refusal_code", "saves", "saves_unchanged"])
-STARTUP_KEYS = frozenset(["no_audio_precedence_session", "null_audio_nonzero_master_session"])
+# Each startup role: the key naming the session, its audio_mode and its no_audio_flag.
+# The keys match the engine acceptance driver's ordinary, no_audio and
+# no_audio_reversed runtime snapshots.
+STARTUP_ROLES = (
+    ("ordinary_session", "device", False),
+    ("no_audio_session", "null", True),
+    ("no_audio_reversed_session", "null", True),
+)
+STARTUP_KEYS = frozenset(role[0] for role in STARTUP_ROLES)
+STARTUP_KINDS = ("restart", "load")
+LEGACY_STARTUP_KEYS = frozenset(["no_audio_precedence_session", "null_audio_nonzero_master_session"])
 
 _HEX64 = re.compile(r"[0-9a-f]{64}")
 _HEX40 = re.compile(r"[0-9a-f]{40}")
@@ -313,7 +334,7 @@ def _check_refusal_saves(problems, value, path, saves_by_name):
                 )
 
 
-def _check_sessions(problems, value, path, codes, saves_by_name):
+def _check_sessions(problems, value, path, codes, saves_by_name, legacy=False):
     if not _list(problems, value, path):
         return
     seen = set()
@@ -338,22 +359,10 @@ def _check_sessions(problems, value, path, codes, saves_by_name):
         _hex(problems, session["journal_sha256"], _join(here, "journal_sha256"))
         _check_exit_code(problems, session, here, codes)
 
-        audio = session["audio_mode"]
-        flag = session["no_audio_flag"]
-        if audio not in AUDIO_MODES:
-            problems.append("%s: must be null or off" % _join(here, "audio_mode"))
-        if not isinstance(flag, bool):
-            problems.append("%s: must be true or false" % _join(here, "no_audio_flag"))
-        if not _is_number(session["saved_master"]):
-            problems.append(
-                "%s: must be a finite non-negative number" % _join(here, "saved_master")
-            )
-        if audio == "off" and flag is False:
-            problems.append("%s: audio_mode off requires no_audio_flag true" % here)
-        if audio == "null" and flag is True:
-            problems.append("%s: audio_mode null requires no_audio_flag false" % here)
-        if session["kind"] == "preview" and not (audio == "off" and flag is True):
-            problems.append("%s: preview requires audio_mode off and no_audio_flag true" % here)
+        if legacy:
+            _check_session_audio_v2(problems, session, here)
+        else:
+            _check_session_audio(problems, session, here)
         if kind == "refusal":
             refusal_code = session["refusal_code"]
             if not isinstance(refusal_code, str) or not refusal_code:
@@ -369,6 +378,43 @@ def _check_sessions(problems, value, path, codes, saves_by_name):
             "%s: at least %d sessions of kind 'switch' are required, found %d"
             % (_where(path), MIN_SWITCH_SESSIONS, switches)
         )
+
+
+def _check_session_audio_common(problems, session, here, modes):
+    if session["audio_mode"] not in modes:
+        problems.append("%s: must be %s or %s" % ((_join(here, "audio_mode"),) + modes))
+    if not isinstance(session["no_audio_flag"], bool):
+        problems.append("%s: must be true or false" % _join(here, "no_audio_flag"))
+    if not _is_number(session["saved_master"]):
+        problems.append(
+            "%s: must be a finite non-negative number" % _join(here, "saved_master")
+        )
+
+
+def _check_session_audio(problems, session, here):
+    """Ordinary startup plays through the device; only --no-audio selects null."""
+    _check_session_audio_common(problems, session, here, AUDIO_MODES)
+    audio = session["audio_mode"]
+    flag = session["no_audio_flag"]
+    if audio == "null" and flag is False:
+        problems.append("%s: audio_mode null requires no_audio_flag true" % here)
+    if audio == "device" and flag is True:
+        problems.append("%s: audio_mode device requires no_audio_flag false" % here)
+    if session["kind"] == "preview" and not (audio == "null" and flag is True):
+        problems.append("%s: preview requires audio_mode null and no_audio_flag true" % here)
+
+
+def _check_session_audio_v2(problems, session, here):
+    """Superseded default-off rules, kept only while v2 fixtures migrate."""
+    _check_session_audio_common(problems, session, here, LEGACY_AUDIO_MODES)
+    audio = session["audio_mode"]
+    flag = session["no_audio_flag"]
+    if audio == "off" and flag is False:
+        problems.append("%s: audio_mode off requires no_audio_flag true" % here)
+    if audio == "null" and flag is True:
+        problems.append("%s: audio_mode null requires no_audio_flag false" % here)
+    if session["kind"] == "preview" and not (audio == "off" and flag is True):
+        problems.append("%s: preview requires audio_mode off and no_audio_flag true" % here)
 
 
 def _check_save_flow(problems, value, path, sessions, saves_by_name):
@@ -462,8 +508,50 @@ def _session_artifact_collisions(doc):
 
 
 def _check_startup(problems, value, path, sessions_by_id):
-    """The startup checks name existing sessions whose audio state proves the rules."""
+    """Three distinct restart or load sessions prove the amended startup policy.
+
+    Ordinary startup has audio on. --no-audio wins over --enable-audio in both orders.
+    All three load the same nonzero saved master volume, which must not enable
+    playback when --no-audio is given.
+    """
     if not _keys(problems, value, path, STARTUP_KEYS):
+        return
+    named = {}
+    masters = []
+    for key, mode, flag in STARTUP_ROLES:
+        here = _join(path, key)
+        sid = value[key]
+        session = sessions_by_id.get(sid) if isinstance(sid, str) else None
+        if session is None:
+            problems.append("%s: unknown session %r" % (here, sid))
+            continue
+        if sid in named:
+            problems.append(
+                "%s: session %r is already named by %s" % (here, sid, _join(path, named[sid]))
+            )
+            continue
+        named[sid] = key
+        if not (
+            session.get("audio_mode") == mode
+            and session.get("no_audio_flag") is flag
+            and _is_number(session.get("saved_master"))
+            and session["saved_master"] > 0
+        ):
+            problems.append(
+                "%s: session %r must have audio_mode %s, no_audio_flag %s and saved_master above zero"
+                % (here, sid, mode, "true" if flag else "false")
+            )
+        elif session.get("kind") not in STARTUP_KINDS:
+            problems.append("%s: session %r must be a restart or load session" % (here, sid))
+        else:
+            masters.append(session["saved_master"])
+    if len(masters) == len(STARTUP_ROLES) and len(set(masters)) != 1:
+        problems.append("%s: startup sessions must share one saved_master" % _where(path))
+
+
+def _check_startup_v2(problems, value, path, sessions_by_id):
+    """Superseded default-off startup rules, kept only while v2 fixtures migrate."""
+    if not _keys(problems, value, path, LEGACY_STARTUP_KEYS):
         return
     first_path = _join(path, "null_audio_nonzero_master_session")
     first_id = value["null_audio_nonzero_master_session"]
@@ -787,8 +875,9 @@ def validate_bundle(doc, *, release=False):
     candidate hang recurrences, and every nonempty unresolved diagnostics list.
     Success does not establish native execution or human review.
     """
+    legacy = isinstance(doc, dict) and doc.get("schema") == LEGACY_SCHEMA_ID
     try:
-        check_schema_id(doc, SCHEMA_ID, "bundle")
+        check_schema_id(doc, LEGACY_SCHEMA_ID if legacy else SCHEMA_ID, "bundle")
     except SchemaError as exc:
         return [printable(exc)]
     problems = []
@@ -807,9 +896,10 @@ def validate_bundle(doc, *, release=False):
     if "policy" in doc:
         _check_policy(problems, doc["policy"], "policy")
     if "sessions" in doc:
-        _check_sessions(problems, doc["sessions"], "sessions", codes, saves_by_name)
+        _check_sessions(problems, doc["sessions"], "sessions", codes, saves_by_name, legacy)
     if "startup_checks" in doc:
-        _check_startup(problems, doc["startup_checks"], "startup_checks", sessions_by_id)
+        check_startup = _check_startup_v2 if legacy else _check_startup
+        check_startup(problems, doc["startup_checks"], "startup_checks", sessions_by_id)
     if "saves" in doc:
         _check_saves(problems, doc["saves"], "saves")
     if "save_flow" in doc:
@@ -1010,13 +1100,15 @@ def verify_artifacts(doc, root, marker):
 
     Every artifact the bundle names must exist and hash to its name. The streaming pass
     hashes each artifact once and also looks for MARKER, the operator-supplied audio-off
-    marker, in each audio-off session journal as UTF-8 bytes. Each verified session command
+    marker, in each null-audio session journal as UTF-8 bytes. Each verified session command
     is then read again, up to COMMAND_CAP bytes, and parsed into argv (see _command_argv).
-    A flag counts only when an argv element equals it exactly. An audio-off session needs
-    --no-audio; no_audio_flag must match --no-audio; a null session may not carry
-    --enable-audio; the precedence session carries both flags; the null-audio startup
-    session carries neither. Journals and commands are checked only when their hash verified.
-    Digest collisions between distinct session evidence roles are refused before any reads.
+    A flag counts only when an argv element equals it exactly. A null-audio session needs
+    --no-audio and no_audio_flag must match --no-audio. The ordinary startup session carries
+    neither audio flag; the no-audio startup session carries --enable-audio before
+    --no-audio and the reversed one carries --no-audio before --enable-audio. Journals and
+    commands are checked only when their hash verified. Digest collisions between distinct
+    session evidence roles are refused before any reads. A v2 bundle is checked with the
+    superseded default-off rules while the fixtures migrate.
     """
     collisions = _session_artifact_collisions(doc)
     if collisions:
@@ -1027,18 +1119,18 @@ def verify_artifacts(doc, root, marker):
     if reason is not None:
         return ["audio-off marker: %s" % reason]
     marker_bytes = marker.encode("utf-8")
+    legacy = doc.get("schema") == LEGACY_SCHEMA_ID
+    marked_mode = "off" if legacy else "null"
     sessions = doc.get("sessions") if isinstance(doc.get("sessions"), list) else []
     sessions_by_id = _index_by_name(sessions, "id")
     startup = doc.get("startup_checks")
     startup = startup if isinstance(startup, dict) else {}
-    precedence = _named_session(startup, "no_audio_precedence_session", sessions_by_id)
-    null_audio = _named_session(startup, "null_audio_nonzero_master_session", sessions_by_id)
     plain = {}
     commands = {}
     for index, session in enumerate(sessions):
         if not isinstance(session, dict):
             continue
-        if session.get("audio_mode") == "off":
+        if session.get("audio_mode") == marked_mode:
             _want(plain, session.get("journal_sha256"), marker_bytes)
         command = session.get("command_sha256")
         if isinstance(command, str):
@@ -1073,7 +1165,7 @@ def verify_artifacts(doc, root, marker):
     for index, session in enumerate(sessions):
         if not isinstance(session, dict):
             continue
-        audio_off = session.get("audio_mode") == "off"
+        audio_off = session.get("audio_mode") == marked_mode
         journal = session.get("journal_sha256")
         if audio_off and _verified(status, journal) and marker_bytes not in found[journal]:
             problems.append(
@@ -1084,16 +1176,49 @@ def verify_artifacts(doc, root, marker):
             continue
         here = "sessions[%d].command_sha256" % index
         has_no_audio = NO_AUDIO_FLAG in argv
-        has_enable_audio = ENABLE_AUDIO_FLAG in argv
         if audio_off and not has_no_audio:
             problems.append("%s: audio-off command lacks --no-audio" % here)
         elif session.get("no_audio_flag") is True and not has_no_audio:
             problems.append("%s: command lacks --no-audio but no_audio_flag is true" % here)
         elif session.get("no_audio_flag") is False and has_no_audio:
             problems.append("%s: command contains --no-audio but no_audio_flag is false" % here)
-        if session.get("audio_mode") == "null" and has_enable_audio:
+        if legacy and session.get("audio_mode") == "null" and ENABLE_AUDIO_FLAG in argv:
             problems.append("%s: command enables audio but audio_mode is null" % here)
 
+    if legacy:
+        problems.extend(_startup_commands_v2(startup, sessions_by_id, argv_of))
+    else:
+        problems.extend(_startup_commands(startup, sessions_by_id, argv_of))
+    return problems
+
+
+def _startup_commands(startup, sessions_by_id, argv_of):
+    """Judge the verified startup commands: no audio flag, then both orders of both flags."""
+    problems = []
+    ordinary = _argv_of(_named_session(startup, "ordinary_session", sessions_by_id), argv_of)
+    if ordinary is not None and (ENABLE_AUDIO_FLAG in ordinary or NO_AUDIO_FLAG in ordinary):
+        problems.append("startup_checks.ordinary_session: command carries an audio flag")
+    for key, first, second in (
+        ("no_audio_session", ENABLE_AUDIO_FLAG, NO_AUDIO_FLAG),
+        ("no_audio_reversed_session", NO_AUDIO_FLAG, ENABLE_AUDIO_FLAG),
+    ):
+        argv = _argv_of(_named_session(startup, key, sessions_by_id), argv_of)
+        if argv is None:
+            continue
+        here = "startup_checks." + key
+        missing = [flag for flag in (ENABLE_AUDIO_FLAG, NO_AUDIO_FLAG) if flag not in argv]
+        for flag in missing:
+            problems.append("%s: command lacks %s" % (here, flag))
+        if not missing and argv.index(first) > argv.index(second):
+            problems.append("%s: command must give %s before %s" % (here, first, second))
+    return problems
+
+
+def _startup_commands_v2(startup, sessions_by_id, argv_of):
+    """Superseded default-off startup command rules, kept only while v2 fixtures migrate."""
+    problems = []
+    precedence = _named_session(startup, "no_audio_precedence_session", sessions_by_id)
+    null_audio = _named_session(startup, "null_audio_nonzero_master_session", sessions_by_id)
     precedence_argv = _argv_of(precedence, argv_of)
     if precedence_argv is not None:
         if ENABLE_AUDIO_FLAG not in precedence_argv:
