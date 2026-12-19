@@ -208,6 +208,43 @@ class ItemsExportTests(unittest.TestCase):
         after = {p.relative_to(self.output): p.read_bytes() for p in self.output.rglob("*") if p.is_file()}
         self.assertEqual(after, before)
 
+    def test_pinned_kit_render_exports_only_when_parts_library_pins_it(self):
+        pinned_raw = (FIXTURES / "valid-render-pinned.json").read_bytes()
+        self.path.write_bytes(pinned_raw)
+        with patch.object(exporter.tempfile, "TemporaryDirectory") as staging:
+            with self.assertRaisesRegex(SchemaError, "unpinned kit"):
+                self.export()
+            staging.assert_not_called()
+        self.assert_no_output()
+
+        library = self.root / items.PARTS_LIBRARY_DIR
+        shutil.copytree(FIXTURES / "parts-library", library)
+        receipt = self.export()
+        runtime = self.output / "bundle/runtime"
+        self.assertEqual((runtime / "data/common/items/items.json").read_bytes(), pinned_raw)
+        self.assertEqual({p.relative_to(runtime).as_posix() for p in runtime.rglob("*") if p.is_file()},
+                         {"data/common/sim/distant_policy.json",
+                          "data/common/sim/region_population.json",
+                          "data/common/items/items.json"})
+        self.assertEqual(len(receipt["files"]), 3)
+
+        shutil.rmtree(self.output)
+        self.path.write_bytes((FIXTURES / "invalid-render-unknown-part.json").read_bytes())
+        with patch.object(exporter.tempfile, "TemporaryDirectory") as staging:
+            with self.assertRaisesRegex(SchemaError, "unknown part"):
+                self.export()
+            staging.assert_not_called()
+        self.assert_no_output()
+
+        self.path.write_bytes(pinned_raw)
+        manifest = library / "manifests/salvage-v1.json"
+        manifest.write_bytes(manifest.read_bytes().replace(b'"tin_cup"', b'"tin_cap"'))
+        with patch.object(exporter.tempfile, "TemporaryDirectory") as staging:
+            with self.assertRaisesRegex(SchemaError, "does not match its pin"):
+                self.export()
+            staging.assert_not_called()
+        self.assert_no_output()
+
 
 if __name__ == "__main__":
     unittest.main()

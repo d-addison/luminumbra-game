@@ -1,0 +1,16 @@
+{
+  "schema": "luminumbra.game.items.v1",
+  "items": [
+    {
+      "id": "farming-seed",
+      "despawn_after": 900,
+      "payload": 0
+    },
+    {
+      "id": "tin-cup",
+      "despawn_after": 0,
+      "payload": 3,
+      "render": {"model_id": "salvage-v1:tin_pot", "material_id": 0}
+    }
+  ]
+}

@@ -41,12 +41,16 @@ count encoded. `900` counts **due ageing updates**, equivalent to 30 seconds onl
 when the owning region is due every 30 Hz tick. Zero lifetime means never despawn.
 
 An optional render block has exactly `model_id` and `material_id`, both required.
-The validator checks a nonempty model string and strict u32 material ID, then
-refuses every rendering reference as unpinned. Even the proposed
-`{"model_id":"farming-seed","material_id":2}` cannot resolve yet. Slice 7 must
-implement/review the model resolver and procedural mesh; slice 8 must pin its
-public model/material inventory before adding and exporting the render block.
-No invented model registry, asset or rendering provenance is shipped here.
+`material_id` requires a strict u32 integer, and `model_id` must have the form
+`<kit key>:<part id>` matching the engine's `ItemCatalogue`: kit key
+`[a-z][a-z0-9_-]*-v[0-9]+(\.[0-9]+)*` and part ID `[a-z][a-z0-9_]{0,63}`, each
+at most 64 ASCII bytes. Resolution checks against `parts-library/pins.json` and
+each reviewed `parts-library/manifests/<key>.json` (matching the recorded byte
+size and SHA-256). The validator refuses malformed references (including bare
+names such as `{"model_id":"farming-seed","material_id":2}`), unpinned kits
+(including when no `parts-library/` is present), and unknown parts of a pinned
+kit with distinct reasons. No game kit is published as a `parts-<key>` release
+yet, so shipping `content/items/items.json` still omits `render`.
 
 `tools/lumlib/item_identity.py` calls the existing `identity.fnv1a32` over the exact
 ASCII item ID bytes: offset 2166136261, prime 16777619, wrapping modulo 2^32 at
@@ -137,7 +141,7 @@ outputs. See [H1 export guarantees](simulation-authoring.md#export-and-refusal-e
 | `farming-seed` with payload equal to a species ID | Generic seed payload-zero refusal |
 | Definitions `costarring` and `liquid` | Whole-catalogue collision refusal |
 | Item `fxdsatwp` | Zero type refusal, no zero-to-one remap |
-| Proposed or unknown model/material reference | Unpinned reference refusal before any publication |
+| Malformed, unpinned-kit, or unknown-part render reference | Distinct malformed / unpinned kit / unknown part refusal before any publication |
 | H1 policy species `grove-strider`, or unknown population biome | Shared bundle reference refusal |
 | Missing/malformed/nonregular item source | Required source refusal; no default catalogue synthesized |
 | Existing output directory, file, symlink or successful bundle | Refusal; existing bytes unchanged |

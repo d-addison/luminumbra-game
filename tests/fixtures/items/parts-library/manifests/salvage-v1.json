@@ -1,0 +1,13 @@
+{
+  "schema": "luminumbra.asset_kit.v1",
+  "kit_id": "salvage",
+  "material_version": 1,
+  "acoustic_version": 1,
+  "glbs": {
+    "near.glb": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "parts": [
+    {"id": "tin_cup", "kind": "prop", "lods": [{"level": 0, "glb": "near.glb"}]},
+    {"id": "glass_cup", "kind": "prop", "lods": [{"level": 0, "glb": "near.glb"}]}
+  ]
+}
