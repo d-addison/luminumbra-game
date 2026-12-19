@@ -1,0 +1,15 @@
+{
+  "salvage-v1": {
+    "world_content_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "members": {
+      "manifest.json": {
+        "size": 398,
+        "sha256": "9dfe73a4fec7082c71c5352aa6ef7e8bdae592a284ebecb8371e40ae40ee4094"
+      },
+      "near.glb": {
+        "size": 128,
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  }
+}

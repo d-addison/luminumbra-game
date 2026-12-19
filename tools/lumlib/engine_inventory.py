@@ -19,7 +19,7 @@ REVISION_RE = re.compile(r"[0-9a-f]{40}")
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
 
 
-def read_captured(path, *, optional=False):
+def read_captured(path, *, optional=False, max_bytes=MAX_DOCUMENT_BYTES):
     """Read one regular, nonsymlink file once, bounded even if it grows.
 
     Only a clean missing leaf is optional. Errors and nonregular files refuse.
@@ -33,7 +33,7 @@ def read_captured(path, *, optional=False):
         raise SchemaError("%s: missing file" % path) from None
     if not stat.S_ISREG(status.st_mode):
         raise SchemaError("%s: not a regular file" % path)
-    if status.st_size > MAX_DOCUMENT_BYTES:
+    if status.st_size > max_bytes:
         raise SchemaError("%s: exceeds byte limit" % path)
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     try:
@@ -41,10 +41,10 @@ def read_captured(path, *, optional=False):
             opened = os.fstat(handle.fileno())
             if not stat.S_ISREG(opened.st_mode):
                 raise SchemaError("%s: not a regular file" % path)
-            raw = handle.read(MAX_DOCUMENT_BYTES + 1)
+            raw = handle.read(max_bytes + 1)
     except OSError as exc:
         raise SchemaError("%s: cannot read file: %s" % (path, exc)) from None
-    if len(raw) > MAX_DOCUMENT_BYTES:
+    if len(raw) > max_bytes:
         raise SchemaError("%s: exceeds byte limit" % path)
     return raw
 

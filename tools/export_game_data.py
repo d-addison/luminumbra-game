@@ -21,6 +21,7 @@ from lumlib.diagnostics import SingleLineParser, printable  # noqa: E402
 from lumlib.engine_inventory import (INVENTORY_PATH, REVISION_RE, capture_source,
                                      parse_author_bytes, validate_inventory)  # noqa: E402
 from lumlib.identity import canonical_bytes, semantic_identity  # noqa: E402
+from lumlib.parts_library import load_optional_parts_library  # noqa: E402
 from validators.items import ITEMS_PATH, parse_items  # noqa: E402
 from validators.simulation import (POLICY_PATH, POPULATION_PATH, check_shipping_policy,
                                     parse_policy, parse_population)  # noqa: E402
@@ -66,10 +67,14 @@ def export(root, output, *, engine_revision, game_revision):
     inventory = validate_inventory(parse_author_bytes(raw_inventory, INVENTORY_PATH))
     if engine_revision != inventory["engine_revision"]:
         raise ExportError("engine revision differs from inventory pin; regenerate and review inventory first")
+    pinned_kits = load_optional_parts_library(root)
     captured, entries = [], []
     for source, destination, parser in MAPPINGS:
         raw = capture_source(root, source)
-        obj = parser(raw, inventory)
+        if source == ITEMS_PATH and parser is parse_items:
+            obj = parser(raw, inventory, pinned_kits=pinned_kits)
+        else:
+            obj = parser(raw, inventory)
         if source == POLICY_PATH:
             # The authored policy is delivered; it must allow every pinned creature.
             check_shipping_policy(obj, inventory)
